@@ -1,9 +1,7 @@
 const headerNavLinks = [
-  { href: '/', title: 'Home' },
-  { href: '/blog', title: 'Blog' },
-  { href: '/tags', title: 'Tags' },
-  { href: '/projects', title: 'Projects' },
-  { href: '/about', title: 'About' },
+  { href: '/', title: 'Trang chủ' },
+  { href: '/blog', title: 'Bài viết' },
+  { href: '/about', title: 'Giới thiệu' },
 ]
 
 export default headerNavLinks
