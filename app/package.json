@@ -13,6 +13,7 @@
   },
   "dependencies": {
     "@headlessui/react": "2.2.9",
+    "@law-blog/database": "workspace:*",
     "@next/bundle-analyzer": "15.5.12",
     "@tailwindcss/forms": "^0.5.11",
     "@tailwindcss/postcss": "^4.1.18",
@@ -24,7 +25,6 @@
     "gray-matter": "^4.0.3",
     "hast-util-from-html-isomorphic": "^2.0.0",
     "image-size": "2.0.2",
-    "@law-blog/database": "workspace:*",
     "next": "15.5.12",
     "next-contentlayer2": "0.5.8",
     "next-themes": "^0.4.6",
@@ -52,6 +52,7 @@
     "@eslint/js": "^9.18.0",
     "@svgr/webpack": "^8.1.0",
     "@types/mdx": "^2.0.13",
+    "@types/node": "^20.0.0",
     "@types/react": "^19.2.13",
     "@typescript-eslint/eslint-plugin": "^8.54.0",
     "@typescript-eslint/parser": "^8.54.0",
@@ -65,7 +66,7 @@
     "lint-staged": "^16.2.7",
     "prettier": "^3.8.1",
     "prettier-plugin-tailwindcss": "^0.7.2",
-    "typescript": "^5.9.3"
+    "typescript": "^5.5.4"
   },
   "lint-staged": {
     "*.+(js|jsx|ts|tsx)": [

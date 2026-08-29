@@ -8,9 +8,9 @@
     "start": "next start"
   },
   "dependencies": {
+    "@law-blog/database": "workspace:*",
     "next": "15.5.12",
     "react": "19.2.4",
-    "react-dom": "19.2.4",
-    "@law-blog/database": "workspace:*"
+    "react-dom": "19.2.4"
   }
 }
