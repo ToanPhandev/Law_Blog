@@ -4,6 +4,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { LayoutDashboard, Users, FileText, Settings, LogOut, Scale, Bell } from "lucide-react";
 import { signOut } from "next-auth/react";
+import { Theme } from "@/components/ui/theme";
 
 const navigation = [
   { name: "Tổng quan", href: "/dashboard", icon: LayoutDashboard },
@@ -16,18 +17,18 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
   const pathname = usePathname();
 
   return (
-    <div className="flex h-screen bg-gray-50/50">
+    <div className="flex h-screen bg-gray-50/50 dark:bg-slate-950 transition-colors">
       {/* Sidebar */}
-      <div className="w-64 bg-white border-r border-gray-200 flex flex-col shadow-sm">
-        <div className="h-16 flex items-center px-6 border-b border-gray-200 gap-3">
-          <div className="w-8 h-8 bg-[#1E3A8A] rounded-lg flex items-center justify-center">
+      <div className="w-64 bg-white dark:bg-slate-900 border-r border-gray-200 dark:border-slate-800 flex flex-col shadow-sm transition-colors">
+        <div className="h-16 flex items-center px-6 border-b border-gray-200 dark:border-slate-800 gap-3">
+          <div className="w-8 h-8 bg-blue-800 dark:bg-blue-600 rounded-lg flex items-center justify-center">
             <Scale className="w-5 h-5 text-white" />
           </div>
-          <span className="text-lg font-bold text-gray-900 tracking-tight">Law Blog</span>
+          <span className="text-lg font-bold text-gray-900 dark:text-slate-50 tracking-tight">Law Blog</span>
         </div>
         
         <div className="px-4 py-4">
-          <p className="text-xs font-medium text-gray-400 mb-2 px-2 uppercase tracking-wider">Quản trị</p>
+          <p className="text-xs font-medium text-gray-400 dark:text-slate-500 mb-2 px-2 uppercase tracking-wider">Quản trị</p>
           <nav className="space-y-1">
             {navigation.map((item) => {
               const isActive = pathname === item.href;
@@ -37,11 +38,11 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
                   href={item.href}
                   className={`flex items-center px-3 py-2 rounded-lg text-sm font-medium transition-colors ${
                     isActive 
-                      ? "bg-gray-100 text-gray-900" 
-                      : "text-gray-500 hover:bg-gray-50 hover:text-gray-900"
+                      ? "bg-gray-100 dark:bg-slate-800 text-gray-900 dark:text-slate-50" 
+                      : "text-gray-500 dark:text-slate-400 hover:bg-gray-50 dark:hover:bg-slate-800/50 hover:text-gray-900 dark:hover:text-slate-50"
                   }`}
                 >
-                  <item.icon className={`mr-3 h-5 w-5 ${isActive ? "text-gray-900" : "text-gray-400"}`} />
+                  <item.icon className={`mr-3 h-5 w-5 ${isActive ? "text-gray-900 dark:text-slate-50" : "text-gray-400 dark:text-slate-500"}`} />
                   {item.name}
                 </Link>
               );
@@ -49,10 +50,10 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
           </nav>
         </div>
 
-        <div className="mt-auto p-4 border-t border-gray-200">
+        <div className="mt-auto p-4 border-t border-gray-200 dark:border-slate-800">
           <button
             onClick={() => signOut({ callbackUrl: "/" })}
-            className="flex items-center w-full px-3 py-2 text-sm font-medium text-red-600 rounded-lg hover:bg-red-50 transition-colors"
+            className="flex items-center w-full px-3 py-2 text-sm font-medium text-red-600 dark:text-red-400 rounded-lg hover:bg-red-50 dark:hover:bg-red-500/10 transition-colors"
           >
             <LogOut className="mr-3 h-5 w-5" />
             Đăng xuất
@@ -63,16 +64,17 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
       {/* Main Content */}
       <div className="flex-1 flex flex-col overflow-hidden">
         {/* Header */}
-        <header className="h-16 bg-white border-b border-gray-200 flex items-center justify-between px-8 shadow-sm z-10">
-          <h1 className="text-lg font-semibold text-gray-900">
+        <header className="h-16 bg-white dark:bg-slate-900 border-b border-gray-200 dark:border-slate-800 flex items-center justify-between px-8 shadow-sm z-10 transition-colors">
+          <h1 className="text-lg font-semibold text-gray-900 dark:text-slate-50">
             {navigation.find(n => n.href === pathname)?.name || "Dashboard"}
           </h1>
           <div className="flex items-center gap-4">
-            <button className="text-gray-400 hover:text-gray-600 transition-colors relative">
+            <Theme variant="tabs" size="sm" themes={["light", "dark", "system"]} />
+            <button className="text-gray-400 dark:text-slate-500 hover:text-gray-600 dark:hover:text-slate-300 transition-colors relative">
               <Bell className="w-5 h-5" />
-              <span className="absolute top-0 right-0 w-2 h-2 bg-red-500 rounded-full border border-white"></span>
+              <span className="absolute top-0 right-0 w-2 h-2 bg-red-500 rounded-full border border-white dark:border-slate-900"></span>
             </button>
-            <div className="w-8 h-8 rounded-full bg-gray-200 border border-gray-300"></div>
+            <div className="w-8 h-8 rounded-full bg-gray-200 dark:bg-slate-700 border border-gray-300 dark:border-slate-600"></div>
           </div>
         </header>
 

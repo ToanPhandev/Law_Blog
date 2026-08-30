@@ -73,11 +73,11 @@ export function AuthModal({
       <DialogContent className="sm:max-w-[400px]">
         <div className="flex flex-col items-center gap-2">
           <div
-            className="flex size-11 shrink-0 items-center justify-center rounded-full border border-gray-200"
+            className="flex size-11 shrink-0 items-center justify-center rounded-full border border-gray-200 dark:border-slate-800"
             aria-hidden="true"
           >
             <svg
-              className="stroke-gray-800"
+              className="stroke-gray-800 dark:stroke-slate-300"
               xmlns="http://www.w3.org/2000/svg"
               width="20"
               height="20"
@@ -120,14 +120,14 @@ export function AuthModal({
             <div className="flex justify-between gap-2">
               <div className="flex items-center gap-2">
                 <Checkbox id={`${id}-remember`} />
-                <Label htmlFor={`${id}-remember`} className="font-normal text-gray-500">
+                <Label htmlFor={`${id}-remember`} className="font-normal text-gray-500 dark:text-slate-400">
                   Remember me
                 </Label>
               </div>
               <button 
                 type="button" 
                 onClick={() => setView("register")}
-                className="text-sm underline hover:no-underline text-gray-900"
+                className="text-sm underline hover:no-underline text-gray-900 dark:text-slate-50"
               >
                 Sign up instead?
               </button>
@@ -165,7 +165,7 @@ export function AuthModal({
               <button 
                 type="button" 
                 onClick={() => setView("login")}
-                className="text-sm underline hover:no-underline text-gray-900"
+                className="text-sm underline hover:no-underline text-gray-900 dark:text-slate-50"
               >
                 Already have an account?
               </button>

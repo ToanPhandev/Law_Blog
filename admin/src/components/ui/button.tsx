@@ -9,15 +9,15 @@ const buttonVariants = cva(
   {
     variants: {
       variant: {
-        default: "bg-gray-900 text-white shadow-sm shadow-black/5 hover:bg-gray-900/90",
+        default: "bg-gray-900 dark:bg-slate-50 text-white dark:text-slate-900 shadow-sm shadow-black/5 hover:bg-gray-900/90 dark:hover:bg-slate-50/90",
         destructive:
-          "bg-red-500 text-white shadow-sm shadow-black/5 hover:bg-red-500/90",
+          "bg-red-500 dark:bg-red-900 text-white dark:text-slate-50 shadow-sm shadow-black/5 hover:bg-red-500/90 dark:hover:bg-red-900/90",
         outline:
-          "border border-gray-200 bg-white shadow-sm shadow-black/5 hover:bg-gray-100 hover:text-gray-900",
+          "border border-gray-200 dark:border-slate-800 bg-white dark:bg-transparent shadow-sm shadow-black/5 hover:bg-gray-100 dark:hover:bg-slate-800 hover:text-gray-900 dark:hover:text-slate-50",
         secondary:
-          "bg-gray-100 text-gray-900 shadow-sm shadow-black/5 hover:bg-gray-100/80",
-        ghost: "hover:bg-gray-100 hover:text-gray-900",
-        link: "text-gray-900 underline-offset-4 hover:underline",
+          "bg-gray-100 dark:bg-slate-800 text-gray-900 dark:text-slate-50 shadow-sm shadow-black/5 hover:bg-gray-100/80 dark:hover:bg-slate-800/80",
+        ghost: "hover:bg-gray-100 dark:hover:bg-slate-800 hover:text-gray-900 dark:hover:text-slate-50",
+        link: "text-gray-900 dark:text-slate-50 underline-offset-4 hover:underline",
       },
       size: {
         default: "h-9 px-4 py-2",

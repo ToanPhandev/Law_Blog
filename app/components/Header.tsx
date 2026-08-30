@@ -3,8 +3,8 @@ import headerNavLinks from '@/data/headerNavLinks'
 import Logo from '@/data/logo.svg'
 import Link from './Link'
 import MobileNav from './MobileNav'
-import ThemeSwitch from './ThemeSwitch'
 import SearchButton from './SearchButton'
+import { Theme } from '@/components/ui/theme'
 
 const Header = () => {
   let headerClass = 'flex items-center w-full bg-white dark:bg-gray-950 justify-between py-10'
@@ -43,7 +43,7 @@ const Header = () => {
             ))}
         </div>
         <SearchButton />
-        <ThemeSwitch />
+        <Theme variant="tabs" size="sm" themes={["light", "dark", "system"]} />
         <MobileNav />
       </div>
     </header>
