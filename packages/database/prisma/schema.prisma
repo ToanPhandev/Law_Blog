@@ -18,11 +18,15 @@ enum Status {
   APPROVED
 }
 
+// Bảng 1: Người dùng & Tác giả
 model User {
   id        String   @id @default(uuid())
   email     String   @unique
   password  String   // Lưu mật khẩu đã mã hóa
   name      String?
+  avatar    String?  // Ảnh đại diện
+  bio       String?  @db.Text // Tiểu sử, chuyên môn luật sư
+  linkedIn  String?  // Link hồ sơ mạng xã hội công việc
   role      Role     @default(AUTHOR)
   status    Status   @default(PENDING)
   posts     Post[]
@@ -30,15 +34,80 @@ model User {
   updatedAt DateTime @updatedAt
 }
 
+// Bảng 2: Bài viết (Đã thêm SEO, Lượt xem, Tóm tắt)
 model Post {
-  id          String   @id @default(uuid())
-  title       String
-  slug        String   @unique
-  content     String   @db.Text // Chứa nội dung HTML của bài viết
-  coverImage  String?  // Đường link ảnh bìa từ Supabase Storage
-  published   Boolean  @default(false)
-  authorId    String
-  author      User     @relation(fields: [authorId], references: [id])
-  createdAt   DateTime @default(now())
-  updatedAt   DateTime @updatedAt
+  id             String          @id @default(uuid())
+  title          String
+  slug           String          @unique
+  excerpt        String?         @db.Text // Đoạn mô tả ngắn
+  content        String          @db.Text // Nội dung chính
+  coverImage     String?         // Ảnh bìa
+  published      Boolean         @default(false)
+  viewCount      Int             @default(0) // Đếm lượt xem
+  seoTitle       String?
+  seoDescription String?         @db.Text
+  authorId       String
+  author         User            @relation(fields: [authorId], references: [id])
+  
+  // Quan hệ với các bảng khác
+  categories     Category[]
+  tags           Tag[]
+  legalDocs      LegalDocument[] // Các văn bản pháp luật được nhắc đến
+  
+  createdAt      DateTime        @default(now())
+  updatedAt      DateTime        @updatedAt
+}
+
+// Bảng 3: Chuyên mục (VD: Luật Dân sự)
+model Category {
+  id        String   @id @default(uuid())
+  name      String   @unique
+  slug      String   @unique
+  posts     Post[]
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
+
+// Bảng 4: Thẻ tag (VD: #LyHon)
+model Tag {
+  id        String   @id @default(uuid())
+  name      String   @unique
+  slug      String   @unique
+  posts     Post[]
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
+
+// Bảng 5: Văn bản pháp luật
+model LegalDocument {
+  id            String   @id @default(uuid())
+  title         String   // Tên văn bản (VD: Bộ Luật Dân Sự 2015)
+  slug          String   @unique
+  documentNo    String?  // Số ký hiệu (VD: 91/2015/QH13)
+  issuingBody   String?  // Cơ quan ban hành (VD: Quốc hội)
+  effectiveDate DateTime?// Ngày có hiệu lực
+  pdfUrl        String?  // Link tải file PDF
+  content       String?  @db.Text // Tóm tắt nội dung chính
+  posts         Post[]
+  createdAt     DateTime @default(now())
+  updatedAt     DateTime @updatedAt
+}
+
+// Bảng 6: Khách hàng liên hệ / Cần tư vấn
+model Contact {
+  id        String   @id @default(uuid())
+  name      String
+  email     String
+  phone     String?
+  message   String   @db.Text // Vấn đề pháp lý cần tư vấn
+  isRead    Boolean  @default(false) // Trạng thái admin đã đọc/xử lý chưa
+  createdAt DateTime @default(now())
+}
+
+// Bảng 7: Đăng ký nhận bản tin
+model Subscriber {
+  id        String   @id @default(uuid())
+  email     String   @unique
+  isActive  Boolean  @default(true) // Người dùng có thể hủy đăng ký (false)
+  createdAt DateTime @default(now())
 }
