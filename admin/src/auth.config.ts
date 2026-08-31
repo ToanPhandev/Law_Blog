@@ -8,6 +8,7 @@ export const authConfig = {
     authorized({ auth, request: { nextUrl } }) {
       const isLoggedIn = !!auth?.user;
       const isAuthRoute = nextUrl.pathname === "/login" || nextUrl.pathname === "/register";
+      const isResetPasswordRoute = nextUrl.pathname === "/reset-password";
       const isApiAuthRoute = nextUrl.pathname.startsWith("/api/auth");
 
       if (isApiAuthRoute) return true;
@@ -18,7 +19,7 @@ export const authConfig = {
         return true;
       }
 
-      if (isAuthRoute) {
+      if (isAuthRoute || isResetPasswordRoute) {
         if (isLoggedIn) return Response.redirect(new URL("/dashboard", nextUrl));
         return true;
       }

@@ -4470,6 +4470,15 @@ __metadata:
   languageName: node
   linkType: hard
 
+"@types/node@npm:*, @types/node@npm:^26.4.0":
+  version: 26.4.0
+  resolution: "@types/node@npm:26.4.0"
+  dependencies:
+    undici-types: ~8.3.0
+  checksum: ee60581fe5562d7f09397fb142b9b36333f236905623c58940fe5f393d9412780c6cf061dac2050d10b97012d267a6ca40edde008b11263b30f2e4430a364bfb
+  languageName: node
+  linkType: hard
+
 "@types/node@npm:>=13.7.0":
   version: 26.3.0
   resolution: "@types/node@npm:26.3.0"
@@ -4488,12 +4497,12 @@ __metadata:
   languageName: node
   linkType: hard
 
-"@types/node@npm:^26.4.0":
-  version: 26.4.0
-  resolution: "@types/node@npm:26.4.0"
+"@types/nodemailer@npm:^8.0.1":
+  version: 8.0.1
+  resolution: "@types/nodemailer@npm:8.0.1"
   dependencies:
-    undici-types: ~8.3.0
-  checksum: ee60581fe5562d7f09397fb142b9b36333f236905623c58940fe5f393d9412780c6cf061dac2050d10b97012d267a6ca40edde008b11263b30f2e4430a364bfb
+    "@types/node": "*"
+  checksum: d06cfd8dd9437a1b788d5954ec2a364f30974954af462a7f399330112716b2515f08d8fc2f5ec362190fc7fe01e1c68348b0b18ffbdafd1adba7034403626153
   languageName: node
   linkType: hard
 
@@ -8481,6 +8490,7 @@ __metadata:
     "@tailwindcss/postcss": ^4.3.3
     "@types/bcryptjs": ^3.0.0
     "@types/node": ^26.4.0
+    "@types/nodemailer": ^8.0.1
     "@types/react": ^19.2.18
     "@types/react-dom": ^19.2.5
     bcryptjs: ^3.0.3
@@ -8491,6 +8501,7 @@ __metadata:
     next: 15.5.12
     next-auth: beta
     next-themes: ^0.4.6
+    nodemailer: ^9.1.0
     postcss: ^8.5.26
     react: 19.2.4
     react-dom: 19.2.4
@@ -10054,6 +10065,13 @@ __metadata:
   version: 2.0.53
   resolution: "node-releases@npm:2.0.53"
   checksum: 39e306de65dbc2b95bf18b11786844bb47e2c4e73dfd6cfb679c6b427acb0f360c862680e9437325ab0866b7dd357188c65f12205a73433f2dc783cea13bb985
+  languageName: node
+  linkType: hard
+
+"nodemailer@npm:^9.1.0":
+  version: 9.1.0
+  resolution: "nodemailer@npm:9.1.0"
+  checksum: d555e41ea48d149c1e85e9722a203399f8c28f17766528556369ea71d09c1ef670418589048ff084fc3825e36cc2c1e9586862dbd2949a8f073457eb24570de8
   languageName: node
   linkType: hard
 

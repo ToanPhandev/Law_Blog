@@ -3,13 +3,13 @@
 import { useState, useId } from "react";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription } from "../ui/dialog";
 import { useRouter } from "next/navigation";
-import { registerAction, loginAction } from "@/app/actions/auth";
+import { registerAction, loginAction, requestPasswordResetAction } from "@/app/actions/auth";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { Checkbox } from "@/components/ui/checkbox";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import { Clock, Scale } from "lucide-react";
+import { Clock, Scale, Eye, EyeOff } from "lucide-react";
 
 export function AuthModal({
   isOpen,
@@ -18,9 +18,11 @@ export function AuthModal({
   isOpen: boolean;
   setIsOpenAction: (val: boolean) => void;
 }) {
-  const [view, setView] = useState<"login" | "register" | "pending_approval">("login");
+  const [view, setView] = useState<"login" | "register" | "pending_approval" | "forgot_password" | "forgot_password_success">("login");
   const [pendingMessage, setPendingMessage] = useState("");
   const [loading, setLoading] = useState(false);
+  const [showLoginPassword, setShowLoginPassword] = useState(false);
+  const [showRegisterPassword, setShowRegisterPassword] = useState(false);
   const router = useRouter();
   const id = useId();
 
@@ -107,11 +109,15 @@ export function AuthModal({
               {view === "login" && "Chào mừng trở lại"}
               {view === "register" && "Tạo tài khoản mới"}
               {view === "pending_approval" && "Chờ phê duyệt"}
+              {view === "forgot_password" && "Khôi phục mật khẩu"}
+              {view === "forgot_password_success" && "Đã gửi Email"}
             </DialogTitle>
             <DialogDescription className="sm:text-center">
               {view === "login" && "Nhập thông tin xác thực để đăng nhập vào hệ thống."}
               {view === "register" && "Điền thông tin bên dưới để tham gia hệ thống Law Blog."}
               {view === "pending_approval" && pendingMessage}
+              {view === "forgot_password" && "Nhập địa chỉ email của bạn để nhận liên kết đặt lại mật khẩu."}
+              {view === "forgot_password_success" && "Vui lòng kiểm tra hòm thư của bạn."}
             </DialogDescription>
           </DialogHeader>
         </div>
@@ -125,16 +131,32 @@ export function AuthModal({
               </div>
               <div className="space-y-2">
                 <Label htmlFor={`${id}-password`}>Mật khẩu</Label>
-                <Input
-                  name="password"
-                  id={`${id}-password`}
-                  placeholder="Nhập mật khẩu của bạn"
-                  type="password"
-                  required
-                />
+                <div className="relative">
+                  <Input
+                    name="password"
+                    id={`${id}-password`}
+                    placeholder="Nhập mật khẩu của bạn"
+                    type={showLoginPassword ? "text" : "password"}
+                    required
+                  />
+                  <button
+                    type="button"
+                    onClick={() => setShowLoginPassword(!showLoginPassword)}
+                    className="absolute right-3 top-1/2 -translate-y-1/2 text-gray-500 hover:text-gray-700 dark:text-gray-400 dark:hover:text-gray-200 transition-colors"
+                  >
+                    {showLoginPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
+                  </button>
+                </div>
               </div>
             </div>
-            <div className="flex justify-end gap-2">
+            <div className="flex justify-between items-center px-1">
+              <button 
+                type="button" 
+                onClick={() => setView("forgot_password")}
+                className="text-sm font-medium text-blue-600 dark:text-blue-400 hover:underline"
+              >
+                Quên mật khẩu?
+              </button>
               <button 
                 type="button" 
                 onClick={() => setView("register")}
@@ -160,14 +182,23 @@ export function AuthModal({
               </div>
               <div className="space-y-2">
                 <Label htmlFor={`${id}-password-reg`}>Mật khẩu</Label>
-                <Input
-                  name="password"
-                  id={`${id}-password-reg`}
-                  placeholder="Tối thiểu 6 ký tự"
-                  type="password"
-                  minLength={6}
-                  required
-                />
+                <div className="relative">
+                  <Input
+                    name="password"
+                    id={`${id}-password-reg`}
+                    placeholder="Tối thiểu 6 ký tự"
+                    type={showRegisterPassword ? "text" : "password"}
+                    minLength={6}
+                    required
+                  />
+                  <button
+                    type="button"
+                    onClick={() => setShowRegisterPassword(!showRegisterPassword)}
+                    className="absolute right-3 top-1/2 -translate-y-1/2 text-gray-500 hover:text-gray-700 dark:text-gray-400 dark:hover:text-gray-200 transition-colors"
+                  >
+                    {showRegisterPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
+                  </button>
+                </div>
               </div>
             </div>
             <div className="flex justify-end gap-2">
@@ -183,6 +214,44 @@ export function AuthModal({
               {loading ? "Đang xử lý..." : "Tạo tài khoản"}
             </Button>
           </form>
+        ) : view === "forgot_password" ? (
+          <form className="space-y-5" onSubmit={async (e) => {
+            e.preventDefault();
+            setLoading(true);
+            const email = new FormData(e.currentTarget).get("email") as string;
+            
+            const res = await requestPasswordResetAction(email);
+            if (res.success) {
+              setView("forgot_password_success");
+            } else {
+              toast.error(res.error);
+            }
+            setLoading(false);
+          }}>
+            <div className="space-y-4">
+              <div className="space-y-2">
+                <Label htmlFor={`${id}-email-reset`}>Địa chỉ Email</Label>
+                <Input name="email" id={`${id}-email-reset`} placeholder="Nhập email của bạn" type="email" required />
+              </div>
+            </div>
+            <div className="flex flex-col gap-3 mt-4">
+              <Button type="submit" className="w-full" disabled={loading}>
+                {loading ? "Đang gửi..." : "Gửi link khôi phục"}
+              </Button>
+              <Button type="button" variant="ghost" className="w-full" onClick={() => setView("login")}>
+                Hủy
+              </Button>
+            </div>
+          </form>
+        ) : view === "forgot_password_success" ? (
+          <div className="flex flex-col gap-4 mt-2 text-center">
+            <p className="text-sm text-gray-600 dark:text-gray-300">
+              Một email chứa liên kết khôi phục mật khẩu đã được gửi đi. Vui lòng kiểm tra cả hộp thư rác (spam) nếu không tìm thấy.
+            </p>
+            <Button type="button" className="w-full mt-2" onClick={() => setView("login")}>
+              Quay lại Đăng nhập
+            </Button>
+          </div>
         ) : (
           <div className="flex flex-col gap-4 mt-2">
              <Button type="button" className="w-full" onClick={() => setView("login")}>
