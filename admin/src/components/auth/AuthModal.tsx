@@ -2,23 +2,24 @@
 
 import { useState, useId } from "react";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription } from "../ui/dialog";
-import { signIn } from "next-auth/react";
 import { useRouter } from "next/navigation";
-import { registerAction } from "@/app/actions/auth";
+import { registerAction, loginAction } from "@/app/actions/auth";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { Checkbox } from "@/components/ui/checkbox";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import { Clock, Scale } from "lucide-react";
 
 export function AuthModal({
   isOpen,
-  setIsOpen,
+  setIsOpenAction,
 }: {
   isOpen: boolean;
-  setIsOpen: (val: boolean) => void;
+  setIsOpenAction: (val: boolean) => void;
 }) {
-  const [view, setView] = useState<"login" | "register">("login");
+  const [view, setView] = useState<"login" | "register" | "pending_approval">("login");
+  const [pendingMessage, setPendingMessage] = useState("");
   const [loading, setLoading] = useState(false);
   const router = useRouter();
   const id = useId();
@@ -28,21 +29,26 @@ export function AuthModal({
     setLoading(true);
 
     const formData = new FormData(e.currentTarget);
-    const email = formData.get("email") as string;
-    const password = formData.get("password") as string;
 
     try {
-      const res = await signIn("credentials", {
-        email,
-        password,
-        redirect: false,
-      });
+      const res = await loginAction(null, formData);
 
       if (res?.error) {
-        toast.error(res.error.replace("Error: ", ""));
-      } else {
+        if (res.error === "PENDING_APPROVAL") {
+          setPendingMessage("Tài khoản của bạn đang được chờ phê duyệt.");
+          setView("pending_approval");
+        } else if (res.error === "INVALID_CREDENTIALS") {
+          toast.error("Email hoặc mật khẩu không chính xác.");
+        } else if (res.error === "INCOMPLETE_DATA") {
+          toast.error("Vui lòng nhập đầy đủ thông tin.");
+        } else if (res.error === "ACCESS_DENIED") {
+          toast.error("Bạn không có quyền truy cập.");
+        } else {
+          toast.error(`Đã có lỗi xảy ra. Vui lòng thử lại.`);
+        }
+      } else if (res?.success) {
         toast.success("Đăng nhập thành công!");
-        setIsOpen(false);
+        setIsOpenAction(false);
         router.push("/dashboard");
       }
     } catch (err) {
@@ -62,39 +68,50 @@ export function AuthModal({
     if (result?.error) {
       toast.error(result.error);
     } else {
-      toast.success("Đăng ký thành công! Vui lòng đợi Admin phê duyệt.");
-      setView("login");
+      setPendingMessage("Đã gửi thông tin đến người phê duyệt.");
+      setView("pending_approval");
     }
     setLoading(false);
   };
 
   return (
-    <Dialog open={isOpen} onOpenChange={setIsOpen}>
+    <Dialog open={isOpen} onOpenChange={(open) => {
+      setIsOpenAction(open);
+      if (!open) {
+        setTimeout(() => {
+          setView("login");
+          setPendingMessage("");
+        }, 200);
+      }
+    }}>
       <DialogContent className="sm:max-w-[400px]">
         <div className="flex flex-col items-center gap-2">
-          <div
-            className="flex size-11 shrink-0 items-center justify-center rounded-full border border-gray-200 dark:border-slate-800"
-            aria-hidden="true"
-          >
-            <svg
-              className="stroke-gray-800 dark:stroke-slate-300"
-              xmlns="http://www.w3.org/2000/svg"
-              width="20"
-              height="20"
-              viewBox="0 0 32 32"
+          {view === "pending_approval" ? (
+            <div
+              className="flex size-11 shrink-0 items-center justify-center rounded-full border border-blue-200 bg-blue-50 dark:border-blue-900 dark:bg-blue-900/20"
               aria-hidden="true"
             >
-              <circle cx="16" cy="16" r="12" fill="none" strokeWidth="8" />
-            </svg>
-          </div>
+              <Clock className="w-5 h-5 text-blue-600 dark:text-blue-400" />
+            </div>
+          ) : (
+            <div
+              className="flex size-11 shrink-0 items-center justify-center rounded-xl bg-[#1E3A8A] dark:bg-blue-600 shadow-sm"
+              aria-hidden="true"
+            >
+              <Scale className="w-6 h-6 text-white" />
+            </div>
+          )}
+          
           <DialogHeader>
             <DialogTitle className="sm:text-center">
-              {view === "login" ? "Welcome back" : "Create an account"}
+              {view === "login" && "Chào mừng trở lại"}
+              {view === "register" && "Tạo tài khoản mới"}
+              {view === "pending_approval" && "Chờ phê duyệt"}
             </DialogTitle>
             <DialogDescription className="sm:text-center">
-              {view === "login"
-                ? "Enter your credentials to login to your account."
-                : "Fill in the details below to join the Law Blog."}
+              {view === "login" && "Nhập thông tin xác thực để đăng nhập vào hệ thống."}
+              {view === "register" && "Điền thông tin bên dưới để tham gia hệ thống Law Blog."}
+              {view === "pending_approval" && pendingMessage}
             </DialogDescription>
           </DialogHeader>
         </div>
@@ -103,77 +120,75 @@ export function AuthModal({
           <form className="space-y-5" onSubmit={handleLogin}>
             <div className="space-y-4">
               <div className="space-y-2">
-                <Label htmlFor={`${id}-email`}>Email</Label>
-                <Input name="email" id={`${id}-email`} placeholder="hi@yourcompany.com" type="email" required />
+                <Label htmlFor={`${id}-email`}>Địa chỉ Email</Label>
+                <Input name="email" id={`${id}-email`} placeholder="email@vidu.com" type="email" required />
               </div>
               <div className="space-y-2">
-                <Label htmlFor={`${id}-password`}>Password</Label>
+                <Label htmlFor={`${id}-password`}>Mật khẩu</Label>
                 <Input
                   name="password"
                   id={`${id}-password`}
-                  placeholder="Enter your password"
+                  placeholder="Nhập mật khẩu của bạn"
                   type="password"
                   required
                 />
               </div>
             </div>
-            <div className="flex justify-between gap-2">
-              <div className="flex items-center gap-2">
-                <Checkbox id={`${id}-remember`} />
-                <Label htmlFor={`${id}-remember`} className="font-normal text-gray-500 dark:text-slate-400">
-                  Remember me
-                </Label>
-              </div>
+            <div className="flex justify-end gap-2">
               <button 
                 type="button" 
                 onClick={() => setView("register")}
                 className="text-sm underline hover:no-underline text-gray-900 dark:text-slate-50"
               >
-                Sign up instead?
+                Chưa có tài khoản? Đăng ký
               </button>
             </div>
             <Button type="submit" className="w-full" disabled={loading}>
-              {loading ? "Signing in..." : "Sign in"}
+              {loading ? "Đang đăng nhập..." : "Đăng nhập"}
             </Button>
           </form>
-        ) : (
+        ) : view === "register" ? (
           <form className="space-y-5" onSubmit={handleRegister}>
             <div className="space-y-4">
               <div className="space-y-2">
-                <Label htmlFor={`${id}-name`}>Full Name</Label>
-                <Input name="name" id={`${id}-name`} placeholder="John Doe" type="text" required />
+                <Label htmlFor={`${id}-name`}>Họ và tên</Label>
+                <Input name="name" id={`${id}-name`} placeholder="Nguyễn Văn A" type="text" required />
               </div>
               <div className="space-y-2">
-                <Label htmlFor={`${id}-email-reg`}>Email</Label>
-                <Input name="email" id={`${id}-email-reg`} placeholder="hi@yourcompany.com" type="email" required />
+                <Label htmlFor={`${id}-email-reg`}>Địa chỉ Email</Label>
+                <Input name="email" id={`${id}-email-reg`} placeholder="email@vidu.com" type="email" required />
               </div>
               <div className="space-y-2">
-                <Label htmlFor={`${id}-password-reg`}>Password</Label>
+                <Label htmlFor={`${id}-password-reg`}>Mật khẩu</Label>
                 <Input
                   name="password"
                   id={`${id}-password-reg`}
-                  placeholder="Choose a strong password"
+                  placeholder="Tối thiểu 6 ký tự"
                   type="password"
                   minLength={6}
                   required
                 />
               </div>
             </div>
-            <div className="flex justify-between gap-2">
-              <div className="flex items-center gap-2">
-              </div>
+            <div className="flex justify-end gap-2">
               <button 
                 type="button" 
                 onClick={() => setView("login")}
                 className="text-sm underline hover:no-underline text-gray-900 dark:text-slate-50"
               >
-                Already have an account?
+                Đã có tài khoản? Đăng nhập
               </button>
             </div>
             <Button type="submit" className="w-full" disabled={loading}>
-              {loading ? "Creating account..." : "Sign up"}
+              {loading ? "Đang xử lý..." : "Tạo tài khoản"}
             </Button>
           </form>
+        ) : (
+          <div className="flex flex-col gap-4 mt-2">
+             <Button type="button" className="w-full" onClick={() => setView("login")}>
+               Quay lại Đăng nhập
+             </Button>
+          </div>
         )}
       </DialogContent>
     </Dialog>

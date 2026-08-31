@@ -17,7 +17,7 @@ export const { handlers, signIn, signOut, auth } = NextAuth({
       },
       async authorize(credentials) {
         if (!credentials?.email || !credentials?.password) {
-          throw new Error("Vui lòng nhập đầy đủ thông tin.");
+          throw new Error("INCOMPLETE_DATA");
         }
 
         const user = await prisma.user.findUnique({
@@ -25,21 +25,21 @@ export const { handlers, signIn, signOut, auth } = NextAuth({
         });
 
         if (!user) {
-          throw new Error("Email hoặc mật khẩu không chính xác.");
+          throw new Error("INVALID_CREDENTIALS");
         }
 
         const isValid = await bcrypt.compare(credentials.password as string, user.password);
 
         if (!isValid) {
-          throw new Error("Email hoặc mật khẩu không chính xác.");
+          throw new Error("INVALID_CREDENTIALS");
         }
 
         if (user.status === "PENDING") {
-          throw new Error("Tài khoản của bạn đang chờ Ban quản trị phê duyệt để bảo đảm chất lượng nội dung. Vui lòng quay lại sau!");
+          throw new Error("PENDING_APPROVAL");
         }
 
         if (user.role !== "SUPERADMIN" && user.role !== "AUTHOR") {
-          throw new Error("Bạn không có quyền truy cập.");
+          throw new Error("ACCESS_DENIED");
         }
 
         return {

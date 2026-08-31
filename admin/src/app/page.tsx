@@ -84,7 +84,7 @@ export default function AdminLandingPage() {
         </div>
       </div>
 
-      <AuthModal isOpen={isAuthOpen} setIsOpen={setIsAuthOpen} />
+      <AuthModal isOpen={isAuthOpen} setIsOpenAction={setIsAuthOpen} />
     </div>
   );
 }
