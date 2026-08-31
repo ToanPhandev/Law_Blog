@@ -11,14 +11,14 @@ export default function AdminLandingPage() {
   return (
     <div className="flex min-h-screen bg-white dark:bg-slate-950 transition-colors">
       {/* Left Panel - Branding (Hidden on mobile) */}
-      <div className="hidden lg:flex w-1/2 bg-[#1E3A8A] dark:bg-blue-950 text-white flex-col justify-between p-12 relative overflow-hidden transition-colors">
+      <div className="hidden lg:flex w-1/2 bg-[#1E3A8A] dark:bg-slate-900 text-white flex-col justify-between p-12 relative overflow-hidden transition-colors">
         {/* Decorative background pattern */}
         <div className="absolute inset-0 opacity-10" style={{ backgroundImage: "radial-gradient(circle at 2px 2px, white 1px, transparent 0)", backgroundSize: "32px 32px" }}></div>
         
         <div className="relative z-10">
           <div className="flex items-center gap-3">
             <div className="w-12 h-12 bg-white/20 dark:bg-white/10 rounded-xl flex items-center justify-center backdrop-blur-sm">
-              <Scale className="w-7 h-7 text-white" />
+              <Scale strokeWidth={1.5} className="w-7 h-7 text-white" />
             </div>
             <span className="text-2xl font-bold tracking-tight">Law Blog</span>
           </div>
@@ -59,8 +59,8 @@ export default function AdminLandingPage() {
         <div className="w-full max-w-md">
           {/* Mobile Logo */}
           <div className="lg:hidden flex items-center justify-center gap-3 mb-8">
-            <div className="w-12 h-12 bg-[#1E3A8A] dark:bg-blue-600 rounded-xl flex items-center justify-center shadow-lg">
-              <Scale className="w-7 h-7 text-white" />
+            <div className="w-12 h-12 bg-[#1E3A8A] dark:bg-blue-500 rounded-xl flex items-center justify-center shadow-lg">
+              <Scale strokeWidth={1.5} className="w-7 h-7 text-white" />
             </div>
             <span className="text-3xl font-bold tracking-tight text-[#1E3A8A] dark:text-slate-50">Law Blog</span>
           </div>
@@ -71,7 +71,7 @@ export default function AdminLandingPage() {
             
             <button
               onClick={() => setIsAuthOpen(true)}
-              className="w-full flex items-center justify-center gap-2 bg-[#1E3A8A] text-white px-6 py-3.5 rounded-xl font-semibold hover:bg-[#152C69] hover:shadow-lg hover:shadow-blue-900/20 transition-all active:scale-95"
+              className="w-full flex items-center justify-center gap-2 bg-[#1E3A8A] dark:bg-blue-500 text-white px-6 py-3.5 rounded-xl font-semibold hover:bg-[#152C69] dark:hover:bg-blue-600 hover:shadow-lg hover:shadow-blue-900/20 dark:hover:shadow-blue-500/20 transition-all active:scale-95"
             >
               Truy cập Hệ thống
               <ArrowRight className="w-4 h-4" />

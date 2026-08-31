@@ -88,17 +88,17 @@ export function AuthModal({
         <div className="flex flex-col items-center gap-2">
           {view === "pending_approval" ? (
             <div
-              className="flex size-11 shrink-0 items-center justify-center rounded-full border border-blue-200 bg-blue-50 dark:border-blue-900 dark:bg-blue-900/20"
+              className="flex size-11 shrink-0 items-center justify-center rounded-full border border-blue-200 bg-blue-50 dark:border-blue-500/30 dark:bg-blue-500/10"
               aria-hidden="true"
             >
-              <Clock className="w-5 h-5 text-blue-600 dark:text-blue-400" />
+              <Clock className="w-5 h-5 text-blue-600 dark:text-blue-500" />
             </div>
           ) : (
             <div
-              className="flex size-11 shrink-0 items-center justify-center rounded-xl bg-[#1E3A8A] dark:bg-blue-600 shadow-sm"
+              className="flex size-11 shrink-0 items-center justify-center rounded-xl bg-[#1E3A8A] dark:bg-blue-500 shadow-sm"
               aria-hidden="true"
             >
-              <Scale className="w-6 h-6 text-white" />
+              <Scale strokeWidth={1.5} className="w-6 h-6 text-white" />
             </div>
           )}
           

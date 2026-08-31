@@ -9,6 +9,15 @@ export default async function UsersPage() {
   const currentRole = (session?.user as any)?.role;
   const currentUserId = (session?.user as any)?.id;
 
+  if (currentRole !== "SUPERADMIN") {
+    return (
+      <div className="flex flex-col items-center justify-center py-20 text-center">
+        <h2 className="text-2xl font-bold text-gray-900 dark:text-slate-50 mb-2">Truy cập bị từ chối</h2>
+        <p className="text-gray-500 dark:text-slate-400">Bạn không có quyền truy cập vào khu vực quản lý người dùng.</p>
+      </div>
+    );
+  }
+
   const users = await prisma.user.findMany({
     orderBy: { createdAt: "desc" },
     select: {

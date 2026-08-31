@@ -6,6 +6,9 @@ import { ThemeProvider } from "@/components/ThemeProvider";
 export const metadata: Metadata = {
   title: "Admin Dashboard - Law Blog",
   description: "Law Blog Administration",
+  icons: {
+    icon: '/icon.svg?v=4',
+  }
 };
 
 export default function RootLayout({
