@@ -26,7 +26,7 @@ export async function registerAction(prevState: any, formData: FormData) {
 
     const hashedPassword = await bcrypt.hash(password, 10);
 
-    await prisma.user.create({
+    const newUser = await prisma.user.create({
       data: {
         name,
         email,
@@ -35,6 +35,27 @@ export async function registerAction(prevState: any, formData: FormData) {
         // role is AUTHOR by default
       }
     });
+
+    // Notify superadmins about the new user registration
+    try {
+      const admins = await prisma.user.findMany({
+        where: { role: "SUPERADMIN" },
+        select: { email: true }
+      });
+      
+      if (admins.length > 0) {
+        const adminEmails = admins.map(a => a.email);
+        const { sendNewUserNotification } = await import("@/lib/mail");
+        await sendNewUserNotification(adminEmails, { 
+          name: newUser.name || "Chưa cập nhật", 
+          email: newUser.email 
+        });
+      }
+    } catch (mailError) {
+      console.error("Lỗi khi gửi email thông báo admin:", mailError);
+      // Fail silently for emails so user registration still succeeds
+    }
+
   } catch (error) {
     return { error: "Đã có lỗi xảy ra. Vui lòng thử lại sau." };
   }
@@ -144,13 +165,35 @@ export async function resetPasswordAction(token: string, newPassword: string) {
     const hashedPassword = await bcrypt.hash(newPassword, 10);
 
     // Update user's password
-    await prisma.user.update({
+    const updatedUser = await prisma.user.update({
       where: { email: resetToken.email },
       data: { password: hashedPassword }
     });
 
     // Delete used token
     await prisma.passwordResetToken.delete({ where: { id: resetToken.id } });
+
+    // CREATE EMERGENCY LOCK TOKEN AND SEND ALERT EMAIL (Asynchronously)
+    try {
+      const lockToken = crypto.randomBytes(24).toString("hex");
+      await prisma.emergencyLockToken.create({
+        data: {
+          userId: updatedUser.id,
+          token: lockToken,
+          expires: new Date(Date.now() + 24 * 3600 * 1000) // 24 hours valid
+        }
+      });
+      
+      const { sendSecurityAlertEmail } = await import("@/lib/mail");
+      sendSecurityAlertEmail(
+        { name: updatedUser.name || "Người dùng", email: updatedUser.email }, 
+        "Mật khẩu", 
+        lockToken
+      ).catch(err => console.error("Failed to send security alert:", err));
+      
+    } catch (e) {
+      console.error("Lỗi tạo cảnh báo bảo mật:", e);
+    }
 
     return { success: true };
   } catch (error) {

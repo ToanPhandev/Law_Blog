@@ -16,6 +16,8 @@ enum Role {
 enum Status {
   PENDING
   APPROVED
+  LOCKED
+  BANNED
 }
 
 // Bảng 1: Người dùng & Tác giả
@@ -30,6 +32,7 @@ model User {
   role      Role     @default(AUTHOR)
   status    Status   @default(PENDING)
   posts     Post[]
+  emergencyTokens EmergencyLockToken[]
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
 }
@@ -121,4 +124,16 @@ model PasswordResetToken {
   createdAt DateTime @default(now())
 
   @@unique([email, token])
+}
+
+// Bảng 9: Mã khóa tài khoản khẩn cấp
+model EmergencyLockToken {
+  id        String   @id @default(uuid())
+  userId    String
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  token     String   @unique
+  expires   DateTime
+  createdAt DateTime @default(now())
+
+  @@unique([userId, token])
 }

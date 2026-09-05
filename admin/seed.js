@@ -4,8 +4,13 @@ const bcrypt = require("bcryptjs");
 const prisma = new PrismaClient();
 
 async function main() {
-  const email = "admin@lawblog.com";
-  const password = "password123";
+  const email = process.env.INITIAL_SUPERADMIN_EMAIL;
+  const password = process.env.INITIAL_SUPERADMIN_PASSWORD;
+  
+  if (!email || !password) {
+    console.error("Lỗi: Bạn chưa khai báo INITIAL_SUPERADMIN_EMAIL hoặc INITIAL_SUPERADMIN_PASSWORD trong file .env");
+    process.exit(1);
+  }
   
   const existingAdmin = await prisma.user.findUnique({ where: { email } });
   
