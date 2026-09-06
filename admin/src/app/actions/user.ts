@@ -113,19 +113,26 @@ export async function emergencyLockAccountAction(token: string) {
       prisma.emergencyLockToken.delete({ where: { id: lockToken.id } })
     ]);
 
-    // Send Audit to SUPERADMINS
+    // Send Notification to User & Audit Log to SUPERADMINS
     prisma.user.findMany({ where: { role: "SUPERADMIN" }, select: { email: true } })
       .then(admins => {
         const adminEmails = admins.map(a => a.email);
-        import("@/lib/mail").then(({ sendRoleChangeNotification }) => {
-          // Reusing the audit log from sendRoleChangeNotification
+        import("@/lib/mail").then(({ sendAccountLockedNotification, sendRoleChangeNotification }) => {
+          // Gửi thông báo khóa tài khoản riêng cho người dùng
+          sendAccountLockedNotification({
+            name: lockToken.user.name || "Người dùng",
+            email: lockToken.user.email
+          }).catch(e => console.error("Lỗi gửi email khóa tài khoản:", e));
+
+          // Gửi Nhật ký kiểm toán cho toàn bộ Superadmin
           sendRoleChangeNotification(
             { name: lockToken.user.name || "Người dùng", email: lockToken.user.email },
             "BÌNH THƯỜNG",
             "ĐÃ KHÓA KHẨN CẤP (Bị Hack)",
             adminEmails,
-            "Tự động (Bấm nút Khóa)"
-          ).catch(e => console.error(e));
+            "Tự động (Bấm nút Khóa)",
+            false // Không gửi trùng thư đổi vai trò cho user
+          ).catch(e => console.error("Lỗi gửi audit log:", e));
         });
       });
 

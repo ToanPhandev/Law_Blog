@@ -38,6 +38,14 @@ export const { handlers, signIn, signOut, auth } = NextAuth({
           throw new Error("PENDING_APPROVAL");
         }
 
+        if (user.status === "LOCKED") {
+          throw new Error("ACCOUNT_LOCKED");
+        }
+
+        if (user.status === "BANNED") {
+          throw new Error("ACCOUNT_BANNED");
+        }
+
         if (user.role !== "SUPERADMIN" && user.role !== "AUTHOR") {
           throw new Error("ACCESS_DENIED");
         }

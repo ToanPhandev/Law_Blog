@@ -5,13 +5,14 @@ import { updateUserStatus, updateUserRole } from "@/app/actions/user";
 import { Check, X, ShieldAlert, User as UserIcon } from "lucide-react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
+import type { Role, Status } from "@prisma/client";
 
 type User = {
   id: string;
   name: string | null;
   email: string;
-  role: "SUPERADMIN" | "AUTHOR";
-  status: "APPROVED" | "PENDING";
+  role: Role;
+  status: Status;
   createdAt: Date;
 };
 
@@ -25,38 +26,37 @@ export function UserTable({
   currentUserId: string;
 }) {
   const [loadingId, setLoadingId] = useState<string | null>(null);
+  const isSuperAdmin = currentRole === "SUPERADMIN";
 
-  const handleStatusChange = async (userId: string, newStatus: "APPROVED" | "PENDING") => {
+  const handleStatusChange = async (userId: string, newStatus: Status) => {
     setLoadingId(userId);
     const res = await updateUserStatus(userId, newStatus);
-    if (res.error) {
+    if (res?.error) {
       toast.error(res.error);
     } else {
-      toast.success("Đã cập nhật trạng thái");
+      toast.success("Đã cập nhật trạng thái thành công!");
     }
     setLoadingId(null);
   };
 
-  const handleRoleChange = async (userId: string, newRole: "SUPERADMIN" | "AUTHOR") => {
+  const handleRoleChange = async (userId: string, newRole: Role) => {
     if (!confirm("Bạn có chắc chắn muốn thay đổi quyền của người này?")) return;
     setLoadingId(userId);
     const res = await updateUserRole(userId, newRole);
-    if (res.error) {
+    if (res?.error) {
       toast.error(res.error);
     } else {
-      toast.success("Đã phân quyền thành công");
+      toast.success("Cập nhật phân quyền thành công!");
     }
     setLoadingId(null);
   };
 
-  const isSuperAdmin = currentRole === "SUPERADMIN";
-
   return (
     <div className="overflow-x-auto">
-      <table className="w-full text-left text-sm text-gray-600 dark:text-slate-400">
-        <thead className="bg-gray-50 dark:bg-slate-800/50 border-b border-gray-200 dark:border-slate-800 text-gray-900 dark:text-slate-300 font-medium text-xs uppercase tracking-wider">
+      <table className="w-full text-left text-sm">
+        <thead className="bg-gray-50/75 dark:bg-slate-800/60 border-b border-gray-200 dark:border-slate-800 text-xs text-gray-500 dark:text-slate-400 uppercase tracking-wider font-semibold">
           <tr>
-            <th className="px-6 py-4">Tài khoản</th>
+            <th className="px-6 py-4">Thành viên</th>
             <th className="px-6 py-4">Vai trò</th>
             <th className="px-6 py-4">Trạng thái</th>
             <th className="px-6 py-4">Ngày đăng ký</th>
@@ -97,7 +97,7 @@ export function UserTable({
                     <select
                       disabled={loadingId === user.id}
                       value={user.role}
-                      onChange={(e) => handleRoleChange(user.id, e.target.value as any)}
+                      onChange={(e) => handleRoleChange(user.id, e.target.value as Role)}
                       className="text-xs font-medium border border-gray-200 dark:border-slate-700 rounded-md text-gray-900 dark:text-slate-100 focus:ring-2 focus:ring-gray-900 dark:focus:ring-slate-500 focus:border-transparent px-2 py-1.5 bg-gray-50 dark:bg-slate-800 hover:bg-gray-100 dark:hover:bg-slate-700 transition-colors cursor-pointer outline-none"
                     >
                       <option value="AUTHOR">Tác giả</option>
@@ -111,13 +111,24 @@ export function UserTable({
                 </td>
 
                 <td className="px-6 py-4 align-middle">
-                  {user.status === "APPROVED" ? (
+                  {user.status === "APPROVED" && (
                     <div className="flex items-center gap-1.5 text-xs font-medium text-emerald-700 dark:text-emerald-400 bg-emerald-50 dark:bg-emerald-500/10 border border-emerald-200 dark:border-emerald-500/20 px-2.5 py-1 rounded-md w-fit">
                       <Check className="w-3.5 h-3.5" /> Đã duyệt
                     </div>
-                  ) : (
+                  )}
+                  {user.status === "PENDING" && (
                     <div className="flex items-center gap-1.5 text-xs font-medium text-amber-700 dark:text-amber-400 bg-amber-50 dark:bg-amber-500/10 border border-amber-200 dark:border-amber-500/20 px-2.5 py-1 rounded-md w-fit">
                       Chờ duyệt
+                    </div>
+                  )}
+                  {user.status === "LOCKED" && (
+                    <div className="flex items-center gap-1.5 text-xs font-medium text-red-700 dark:text-red-400 bg-red-50 dark:bg-red-500/10 border border-red-200 dark:border-red-500/20 px-2.5 py-1 rounded-md w-fit">
+                      Đã khóa
+                    </div>
+                  )}
+                  {user.status === "BANNED" && (
+                    <div className="flex items-center gap-1.5 text-xs font-medium text-rose-800 dark:text-rose-400 bg-rose-50 dark:bg-rose-950/40 border border-rose-300 dark:border-rose-800 px-2.5 py-1 rounded-md w-fit">
+                      Bị cấm
                     </div>
                   )}
                 </td>
@@ -140,12 +151,21 @@ export function UserTable({
                       >
                         {loadingId === user.id ? "Đang xử lý..." : "Phê duyệt"}
                       </Button>
+                    ) : user.status === "LOCKED" || user.status === "BANNED" ? (
+                      <Button
+                        size="sm"
+                        disabled={loadingId === user.id || isMe}
+                        onClick={() => handleStatusChange(user.id, "APPROVED")}
+                        className="bg-emerald-600 hover:bg-emerald-700 text-white"
+                      >
+                        <Check className="w-4 h-4 mr-1" /> Mở khóa
+                      </Button>
                     ) : (
                       <Button
                         variant="outline"
                         size="sm"
                         disabled={loadingId === user.id || isMe}
-                        onClick={() => handleStatusChange(user.id, "PENDING")}
+                        onClick={() => handleStatusChange(user.id, "LOCKED")}
                         className="text-red-600 dark:text-red-400 hover:text-red-700 dark:hover:text-red-300 hover:bg-red-50 dark:hover:bg-red-500/10 border-gray-200 dark:border-slate-700"
                       >
                         <X className="w-4 h-4 mr-1" /> Khóa

@@ -39,6 +39,10 @@ export function AuthModal({
         if (res.error === "PENDING_APPROVAL") {
           setPendingMessage("Tài khoản của bạn đang được chờ phê duyệt.");
           setView("pending_approval");
+        } else if (res.error === "ACCOUNT_LOCKED") {
+          toast.error("Tài khoản của bạn đã bị tạm khóa do vi phạm hoặc cảnh báo bảo mật.");
+        } else if (res.error === "ACCOUNT_BANNED") {
+          toast.error("Tài khoản của bạn đã bị đình chỉ hoạt động vĩnh viễn.");
         } else if (res.error === "INVALID_CREDENTIALS") {
           toast.error("Email hoặc mật khẩu không chính xác.");
         } else if (res.error === "INCOMPLETE_DATA") {

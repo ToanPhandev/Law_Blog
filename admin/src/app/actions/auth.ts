@@ -80,6 +80,10 @@ export async function loginAction(prevState: any, formData: FormData) {
       switch (originalMsg) {
         case "PENDING_APPROVAL":
           return { error: "PENDING_APPROVAL" };
+        case "ACCOUNT_LOCKED":
+          return { error: "ACCOUNT_LOCKED" };
+        case "ACCOUNT_BANNED":
+          return { error: "ACCOUNT_BANNED" };
         case "INVALID_CREDENTIALS":
           return { error: "INVALID_CREDENTIALS" };
         case "INCOMPLETE_DATA":

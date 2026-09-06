@@ -77,28 +77,37 @@ export async function sendNewUserNotification(adminEmails: string[], newUser: { 
 }
 
 // 1. Mẫu Email: Phân quyền & Giám sát (Cho Người dùng và Admin)
-export async function sendRoleChangeNotification(user: { name: string, email: string }, oldRole: string, newRole: string, adminEmails: string[], actionBy: string) {
+export async function sendRoleChangeNotification(
+  user: { name: string, email: string },
+  oldRole: string,
+  newRole: string,
+  adminEmails: string[],
+  actionBy: string,
+  notifyUser: boolean = true
+) {
   const time = new Date().toLocaleString('vi-VN', { timeZone: 'Asia/Ho_Chi_Minh' });
   
   // 1.1 Gửi cho người dùng bị đổi quyền
-  const userHtml = `
-    <div style="font-family: Arial, sans-serif; max-w-md; margin: 0 auto; padding: 20px; border: 1px solid #e2e8f0; border-radius: 10px;">
-      <h2 style="color: #1E3A8A; text-align: center;">Cập nhật Chức vụ</h2>
-      <p style="color: #333; font-size: 16px;">Xin chào ${user.name},</p>
-      <p style="color: #333; font-size: 16px;">Chức vụ của bạn trên hệ thống Law Blog vừa được ban quản trị thay đổi.</p>
-      
-      <div style="background-color: #f8fafc; padding: 15px; border-radius: 8px; margin: 20px 0;">
-        <p style="margin: 5px 0;"><strong>Chức vụ cũ:</strong> ${oldRole}</p>
-        <p style="margin: 5px 0;"><strong>Chức vụ mới:</strong> <span style="color: #1E3A8A; font-weight: bold;">${newRole}</span></p>
-        <p style="margin: 5px 0;"><strong>Thời gian cập nhật:</strong> ${time}</p>
-      </div>
+  if (notifyUser) {
+    const userHtml = `
+      <div style="font-family: Arial, sans-serif; max-w-md; margin: 0 auto; padding: 20px; border: 1px solid #e2e8f0; border-radius: 10px;">
+        <h2 style="color: #1E3A8A; text-align: center;">Cập nhật Chức vụ</h2>
+        <p style="color: #333; font-size: 16px;">Xin chào ${user.name},</p>
+        <p style="color: #333; font-size: 16px;">Chức vụ của bạn trên hệ thống Law Blog vừa được ban quản trị thay đổi.</p>
+        
+        <div style="background-color: #f8fafc; padding: 15px; border-radius: 8px; margin: 20px 0;">
+          <p style="margin: 5px 0;"><strong>Chức vụ cũ:</strong> ${oldRole}</p>
+          <p style="margin: 5px 0;"><strong>Chức vụ mới:</strong> <span style="color: #1E3A8A; font-weight: bold;">${newRole}</span></p>
+          <p style="margin: 5px 0;"><strong>Thời gian cập nhật:</strong> ${time}</p>
+        </div>
 
-      <div style="text-align: center; margin: 30px 0;">
-        <a href="${appUrl}" style="background-color: #1E3A8A; color: #ffffff; padding: 12px 24px; text-decoration: none; border-radius: 6px; font-weight: bold; font-size: 16px;">Đăng nhập vào Hệ thống</a>
+        <div style="text-align: center; margin: 30px 0;">
+          <a href="${appUrl}" style="background-color: #1E3A8A; color: #ffffff; padding: 12px 24px; text-decoration: none; border-radius: 6px; font-weight: bold; font-size: 16px;">Đăng nhập vào Hệ thống</a>
+        </div>
       </div>
-    </div>
-  `;
-  sendMail(user.email, `[Law Blog] Cập nhật chức vụ của bạn`, userHtml);
+    `;
+    sendMail(user.email, `[Law Blog] Cập nhật chức vụ của bạn`, userHtml);
+  }
 
   // 1.2 Gửi cho tập thể Admin (Audit Log)
   if (adminEmails && adminEmails.length > 0) {
@@ -121,6 +130,29 @@ export async function sendRoleChangeNotification(user: { name: string, email: st
     `;
     sendMail(adminEmails, `[Kiểm toán nội bộ] Thông báo thay đổi quyền hạn`, adminHtml);
   }
+}
+
+// Mẫu Email: Khóa tài khoản khẩn cấp
+export async function sendAccountLockedNotification(user: { name: string, email: string }) {
+  const time = new Date().toLocaleString('vi-VN', { timeZone: 'Asia/Ho_Chi_Minh' });
+  const htmlContent = `
+    <div style="padding: 24px;">
+      <h2 style="color: #dc2626; text-align: center; margin-top: 0;">⚠️ Khóa Tài Khoản Khẩn Cấp</h2>
+      <p style="color: #334155; font-size: 15px; line-height: 1.6;">Xin chào <strong>${user.name}</strong>,</p>
+      <p style="color: #334155; font-size: 15px; line-height: 1.6;">Hệ thống Law Blog xác nhận tài khoản <strong>${user.email}</strong> của bạn đã được chuyển sang trạng thái <strong>ĐÃ KHÓA</strong> vào lúc <strong>${time}</strong> theo cơ chế bảo vệ khẩn cấp.</p>
+      
+      <div style="background-color: #fef2f2; border-left: 4px solid #dc2626; padding: 14px; border-radius: 6px; margin: 20px 0;">
+        <p style="margin: 0; color: #991b1b; font-size: 14px; font-weight: bold;">Tài khoản hiện đang được bảo vệ an toàn:</p>
+        <p style="margin: 5px 0 0 0; color: #991b1b; font-size: 14px;">Mọi quyền đăng nhập và truy cập dữ liệu của tài khoản này đã được vô hiệu hóa tạm thời.</p>
+      </div>
+
+      <p style="color: #334155; font-size: 15px; line-height: 1.6;">Nếu bạn muốn khôi phục quyền truy cập, vui lòng liên hệ trực tiếp với Ban Quản Trị Hệ Thống (Superadmin).</p>
+      
+      <hr style="border: 0; border-top: 1px solid #e2e8f0; margin: 25px 0;" />
+      <p style="color: #94a3b8; font-size: 13px; text-align: center; margin-bottom: 0;">© 2026 Law Blog Security Team.</p>
+    </div>
+  `;
+  return sendMail(user.email, `[Bảo mật] Tài khoản của bạn đã được khóa khẩn cấp`, htmlContent);
 }
 
 // 2. Mẫu Email: Phê duyệt tài khoản
@@ -175,6 +207,23 @@ export async function sendSecurityAlertEmail(user: { name: string, email: string
   return sendMail(user.email, `⚠️ Báo động: Thay đổi thông tin tài khoản Law Blog`, htmlContent);
 }
 
+// Bọc khung HTML chuẩn UTF-8 và Responsive cho email
+function wrapEmailHtml(content: string) {
+  return `<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta http-equiv="X-UA-Compatible" content="IE=edge">
+</head>
+<body style="margin: 0; padding: 24px 12px; background-color: #f8fafc; font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;">
+  <div style="max-width: 560px; margin: 0 auto; background-color: #ffffff; border-radius: 12px; overflow: hidden; border: 1px solid #e2e8f0; box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.05);">
+    ${content}
+  </div>
+</body>
+</html>`;
+}
+
 // Helper function để DRY
 async function sendMail(to: string | string[], subject: string, html: string) {
   try {
@@ -182,7 +231,7 @@ async function sendMail(to: string | string[], subject: string, html: string) {
       from: `"Law Blog Admin" <${emailUser}>`,
       to,
       subject,
-      html,
+      html: wrapEmailHtml(html),
     });
     console.log(`Email '${subject}' đã được gửi:`, info.messageId);
     return { success: true, messageId: info.messageId };
