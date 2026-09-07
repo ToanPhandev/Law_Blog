@@ -6168,7 +6168,7 @@ __metadata:
   languageName: node
   linkType: hard
 
-"contentlayer2@npm:0.5.8, contentlayer2@npm:^0.5.3":
+"contentlayer2@npm:^0.5.3":
   version: 0.5.8
   resolution: "contentlayer2@npm:0.5.8"
   dependencies:
@@ -9057,7 +9057,6 @@ __metadata:
     "@typescript-eslint/parser": ^8.54.0
     body-scroll-lock: ^3.1.5
     clsx: ^2.1.1
-    contentlayer2: 0.5.8
     cross-env: ^10.1.0
     esbuild: 0.27.3
     eslint: ^9.18.0
@@ -9072,8 +9071,8 @@ __metadata:
     husky: ^9.1.7
     image-size: 2.0.2
     lint-staged: ^16.2.7
+    lucide-react: ^1.42.0
     next: 15.5.12
-    next-contentlayer2: 0.5.8
     next-themes: ^0.4.6
     pliny: 0.4.1
     postcss: ^8.5.6
@@ -9397,6 +9396,15 @@ __metadata:
   peerDependencies:
     react: ^16.5.1 || ^17.0.0 || ^18.0.0 || ^19.0.0
   checksum: e1159f1dbeb6b74bf596a7a9b5031a8cdc5d543cccfbe64508d01d953637999d9001cbb69a8e06c8256666c12df18f254765802d0e91f7c2d8f17d9601f83d82
+  languageName: node
+  linkType: hard
+
+"lucide-react@npm:^1.42.0":
+  version: 1.42.0
+  resolution: "lucide-react@npm:1.42.0"
+  peerDependencies:
+    react: ^16.5.1 || ^17.0.0 || ^18.0.0 || ^19.0.0
+  checksum: 53726940b1e3daa4b736c07fe0465565ff1db54810783a9ed9b334aaef3eab2719c8d1626aab0c6db624cd4378c55eecdf8c2dad49aabe6145523b9760f36254
   languageName: node
   linkType: hard
 
@@ -10420,7 +10428,7 @@ __metadata:
   languageName: node
   linkType: hard
 
-"next-contentlayer2@npm:0.5.8, next-contentlayer2@npm:^0.5.3":
+"next-contentlayer2@npm:^0.5.3":
   version: 0.5.8
   resolution: "next-contentlayer2@npm:0.5.8"
   dependencies:

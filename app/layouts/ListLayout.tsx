@@ -3,20 +3,20 @@
 import { useState } from 'react'
 import { usePathname } from 'next/navigation'
 import { formatDate } from 'pliny/utils/formatDate'
-import { CoreContent } from 'pliny/utils/contentlayer'
-import type { Blog } from 'contentlayer/generated'
 import Link from '@/components/Link'
 import Tag from '@/components/Tag'
 import siteMetadata from '@/data/siteMetadata'
+import { PostListItem } from './ListLayoutWithTags'
 
 interface PaginationProps {
   totalPages: number
   currentPage: number
 }
+
 interface ListLayoutProps {
-  posts: CoreContent<Blog>[]
+  posts: PostListItem[]
   title: string
-  initialDisplayPosts?: CoreContent<Blog>[]
+  initialDisplayPosts?: PostListItem[]
   pagination?: PaginationProps
 }
 
@@ -73,7 +73,7 @@ export default function ListLayout({
 }: ListLayoutProps) {
   const [searchValue, setSearchValue] = useState('')
   const filteredBlogPosts = posts.filter((post) => {
-    const searchContent = post.title + post.summary + post.tags?.join(' ')
+    const searchContent = (post.title || '') + (post.summary || '') + (post.tags?.join(' ') || '')
     return searchContent.toLowerCase().includes(searchValue.toLowerCase())
   })
 
@@ -95,7 +95,7 @@ export default function ListLayout({
                 aria-label="Search articles"
                 type="text"
                 onChange={(e) => setSearchValue(e.target.value)}
-                placeholder="Search articles"
+                placeholder="Tìm kiếm bài viết..."
                 className="focus:border-primary-500 focus:ring-primary-500 block w-full rounded-md border border-gray-300 bg-white px-4 py-2 text-gray-900 dark:border-gray-900 dark:bg-gray-800 dark:text-gray-100"
               />
             </label>
@@ -116,7 +116,9 @@ export default function ListLayout({
           </div>
         </div>
         <ul>
-          {!filteredBlogPosts.length && 'No posts found.'}
+          {!filteredBlogPosts.length && (
+            <li className="py-4 text-gray-500">Không tìm thấy bài viết phù hợp.</li>
+          )}
           {displayPosts.map((post) => {
             const { path, date, title, summary, tags } = post
             return (

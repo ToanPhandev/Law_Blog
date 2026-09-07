@@ -1,13 +1,10 @@
-import { slug } from 'github-slugger'
-import { allCoreContent, sortPosts } from 'pliny/utils/contentlayer'
-import siteMetadata from '@/data/siteMetadata'
-import ListLayout from '@/layouts/ListLayoutWithTags'
-import { allBlogs } from 'contentlayer/generated'
-import tagData from 'app/tag-data.json'
+import { getPostsByTag, getAllTagsWithCount } from '@/lib/posts'
+import ListLayoutWithTags from '@/layouts/ListLayoutWithTags'
 import { genPageMetadata } from 'app/seo'
 import { Metadata } from 'next'
 
 const POSTS_PER_PAGE = 5
+export const dynamic = 'force-dynamic'
 
 export async function generateMetadata(props: {
   params: Promise<{ tag: string }>
@@ -15,45 +12,44 @@ export async function generateMetadata(props: {
   const params = await props.params
   const tag = decodeURI(params.tag)
   return genPageMetadata({
-    title: tag,
-    description: `${siteMetadata.title} ${tag} tagged content`,
-    alternates: {
-      canonical: './',
-      types: {
-        'application/rss+xml': `${siteMetadata.siteUrl}/tags/${tag}/feed.xml`,
-      },
-    },
+    title: `Chủ đề: #${tag}`,
+    description: `Các bài viết pháp lý thuộc chuyên đề #${tag}`,
   })
-}
-
-export const generateStaticParams = async () => {
-  const tagCounts = tagData as Record<string, number>
-  const tagKeys = Object.keys(tagCounts)
-  return tagKeys.map((tag) => ({
-    tag: encodeURI(tag),
-  }))
 }
 
 export default async function TagPage(props: { params: Promise<{ tag: string }> }) {
   const params = await props.params
   const tag = decodeURI(params.tag)
-  const title = tag[0].toUpperCase() + tag.split(' ').join('-').slice(1)
-  const filteredPosts = allCoreContent(
-    sortPosts(allBlogs.filter((post) => post.tags && post.tags.map((t) => slug(t)).includes(tag)))
-  )
-  const totalPages = Math.ceil(filteredPosts.length / POSTS_PER_PAGE)
-  const initialDisplayPosts = filteredPosts.slice(0, POSTS_PER_PAGE)
+  const title = `Chủ đề: #${tag}`
+
+  const [{ posts, totalPages, currentPage }, tagCounts] = await Promise.all([
+    getPostsByTag(tag, 1, POSTS_PER_PAGE),
+    getAllTagsWithCount(),
+  ])
+
+  const formattedPosts = posts.map((p) => ({
+    slug: p.slug,
+    path: `blog/${p.slug}`,
+    date: p.createdAt.toISOString(),
+    title: p.title,
+    summary: p.excerpt || '',
+    tags: p.tags.map((t) => t.name),
+    coverImage: p.coverImage,
+    categories: p.categories.map((c) => c.name),
+  }))
+
   const pagination = {
-    currentPage: 1,
-    totalPages: totalPages,
+    currentPage,
+    totalPages,
   }
 
   return (
-    <ListLayout
-      posts={filteredPosts}
-      initialDisplayPosts={initialDisplayPosts}
+    <ListLayoutWithTags
+      posts={formattedPosts}
+      initialDisplayPosts={formattedPosts}
       pagination={pagination}
       title={title}
+      tagCounts={tagCounts}
     />
   )
 }

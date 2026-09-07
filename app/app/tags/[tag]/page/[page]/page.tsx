@@ -1,53 +1,53 @@
-import { slug } from 'github-slugger'
-import { allCoreContent, sortPosts } from 'pliny/utils/contentlayer'
-import ListLayout from '@/layouts/ListLayoutWithTags'
-import { allBlogs } from 'contentlayer/generated'
-import tagData from 'app/tag-data.json'
+import ListLayoutWithTags from '@/layouts/ListLayoutWithTags'
+import { getPostsByTag, getAllTagsWithCount } from '@/lib/posts'
 import { notFound } from 'next/navigation'
 
 const POSTS_PER_PAGE = 5
+export const dynamic = 'force-dynamic'
 
-export const generateStaticParams = async () => {
-  const tagCounts = tagData as Record<string, number>
-  return Object.keys(tagCounts).flatMap((tag) => {
-    const postCount = tagCounts[tag]
-    const totalPages = Math.max(1, Math.ceil(postCount / POSTS_PER_PAGE))
-    return Array.from({ length: totalPages }, (_, i) => ({
-      tag: encodeURI(tag),
-      page: (i + 1).toString(),
-    }))
-  })
-}
-
-export default async function TagPage(props: { params: Promise<{ tag: string; page: string }> }) {
+export default async function TagPaginationPage(props: {
+  params: Promise<{ tag: string; page: string }>
+}) {
   const params = await props.params
   const tag = decodeURI(params.tag)
-  const title = tag[0].toUpperCase() + tag.split(' ').join('-').slice(1)
-  const pageNumber = parseInt(params.page)
-  const filteredPosts = allCoreContent(
-    sortPosts(allBlogs.filter((post) => post.tags && post.tags.map((t) => slug(t)).includes(tag)))
-  )
-  const totalPages = Math.ceil(filteredPosts.length / POSTS_PER_PAGE)
+  const pageNumber = parseInt(params.page, 10)
 
-  // Return 404 for invalid page numbers or empty pages
-  if (pageNumber <= 0 || pageNumber > totalPages || isNaN(pageNumber)) {
+  if (isNaN(pageNumber) || pageNumber <= 0) {
     return notFound()
   }
-  const initialDisplayPosts = filteredPosts.slice(
-    POSTS_PER_PAGE * (pageNumber - 1),
-    POSTS_PER_PAGE * pageNumber
-  )
+
+  const [{ posts, totalPages, currentPage }, tagCounts] = await Promise.all([
+    getPostsByTag(tag, pageNumber, POSTS_PER_PAGE),
+    getAllTagsWithCount(),
+  ])
+
+  if (pageNumber > totalPages) {
+    return notFound()
+  }
+
+  const formattedPosts = posts.map((p) => ({
+    slug: p.slug,
+    path: `blog/${p.slug}`,
+    date: p.createdAt.toISOString(),
+    title: p.title,
+    summary: p.excerpt || '',
+    tags: p.tags.map((t) => t.name),
+    coverImage: p.coverImage,
+    categories: p.categories.map((c) => c.name),
+  }))
+
   const pagination = {
-    currentPage: pageNumber,
-    totalPages: totalPages,
+    currentPage,
+    totalPages,
   }
 
   return (
-    <ListLayout
-      posts={filteredPosts}
-      initialDisplayPosts={initialDisplayPosts}
+    <ListLayoutWithTags
+      posts={formattedPosts}
+      initialDisplayPosts={formattedPosts}
       pagination={pagination}
-      title={title}
+      title={`Chủ đề: #${tag}`}
+      tagCounts={tagCounts}
     />
   )
 }

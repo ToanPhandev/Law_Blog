@@ -61,7 +61,7 @@ export function PostRowActions({ post, currentUserId, isSuperAdmin }: PostRowAct
     <div className="flex items-center justify-end gap-1.5">
       {/* Nút Xem trước */}
       <a
-        href={`http://localhost:3000/blog/${post.slug}`}
+        href={`${process.env.NEXT_PUBLIC_APP_URL || "http://localhost:3000"}/blog/${post.slug}`}
         target="_blank"
         rel="noopener noreferrer"
         title="Xem bài viết ngoài trang web"

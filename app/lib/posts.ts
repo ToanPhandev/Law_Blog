@@ -1,0 +1,294 @@
+import { prisma } from '@law-blog/database'
+
+export interface PostWithRelations {
+  id: string
+  title: string
+  slug: string
+  excerpt: string | null
+  content: string
+  coverImage: string | null
+  published: boolean
+  viewCount: number
+  seoTitle: string | null
+  seoDescription: string | null
+  createdAt: Date
+  updatedAt: Date
+  author: {
+    id: string
+    name: string | null
+    email: string
+    avatar: string | null
+    bio: string | null
+    linkedIn?: string | null
+  }
+  categories: {
+    id: string
+    name: string
+    slug: string
+  }[]
+  tags: {
+    id: string
+    name: string
+    slug: string
+  }[]
+  legalDocs?: {
+    id: string
+    title: string
+    slug: string
+    documentNo: string | null
+    issuingBody: string | null
+    effectiveDate: Date | null
+    pdfUrl: string | null
+    content: string | null
+  }[]
+}
+
+/**
+ * Lấy danh sách bài viết mới nhất cho Trang chủ
+ */
+export async function getRecentPosts(limit = 5): Promise<PostWithRelations[]> {
+  try {
+    const posts = await prisma.post.findMany({
+      where: { published: true },
+      orderBy: { createdAt: 'desc' },
+      take: limit,
+      include: {
+        author: {
+          select: { id: true, name: true, email: true, avatar: true, bio: true, linkedIn: true },
+        },
+        categories: true,
+        tags: true,
+      },
+    })
+    return posts as unknown as PostWithRelations[]
+  } catch (error) {
+    console.error('Lỗi khi lấy danh sách bài viết mới nhất:', error)
+    return []
+  }
+}
+
+/**
+ * Lấy danh sách bài viết phân trang cho Trang Blog (/blog)
+ */
+export async function getPaginatedPosts(page = 1, perPage = 5) {
+  try {
+    const totalPosts = await prisma.post.count({
+      where: { published: true },
+    })
+
+    const totalPages = Math.ceil(totalPosts / perPage) || 1
+    const currentPage = Math.max(1, Math.min(page, totalPages))
+    const skip = (currentPage - 1) * perPage
+
+    const posts = await prisma.post.findMany({
+      where: { published: true },
+      orderBy: { createdAt: 'desc' },
+      skip,
+      take: perPage,
+      include: {
+        author: {
+          select: { id: true, name: true, email: true, avatar: true, bio: true, linkedIn: true },
+        },
+        categories: true,
+        tags: true,
+      },
+    })
+
+    return {
+      posts: posts as unknown as PostWithRelations[],
+      totalPosts,
+      totalPages,
+      currentPage,
+    }
+  } catch (error) {
+    console.error('Lỗi khi phân trang bài viết:', error)
+    return {
+      posts: [],
+      totalPosts: 0,
+      totalPages: 1,
+      currentPage: 1,
+    }
+  }
+}
+
+/**
+ * Lấy chi tiết một bài viết theo slug
+ */
+export async function getPostBySlug(slug: string) {
+  try {
+    const post = await prisma.post.findUnique({
+      where: { slug },
+      include: {
+        author: {
+          select: { id: true, name: true, email: true, avatar: true, bio: true, linkedIn: true },
+        },
+        categories: true,
+        tags: true,
+        legalDocs: true,
+      },
+    })
+
+    if (!post) return null
+
+    // Lấy bài viết trước & sau để điều hướng
+    const [prevPost, nextPost] = await Promise.all([
+      prisma.post.findFirst({
+        where: { published: true, createdAt: { lt: post.createdAt } },
+        orderBy: { createdAt: 'desc' },
+        select: { title: true, slug: true },
+      }),
+      prisma.post.findFirst({
+        where: { published: true, createdAt: { gt: post.createdAt } },
+        orderBy: { createdAt: 'asc' },
+        select: { title: true, slug: true },
+      }),
+    ])
+
+    return {
+      post: post as unknown as PostWithRelations,
+      prevPost,
+      nextPost,
+    }
+  } catch (error) {
+    console.error('Lỗi khi lấy chi tiết bài viết:', error)
+    return null
+  }
+}
+
+/**
+ * Tự động tăng lượt xem bài viết
+ */
+export async function incrementPostView(slug: string) {
+  try {
+    await prisma.post.update({
+      where: { slug },
+      data: { viewCount: { increment: 1 } },
+    })
+  } catch (error) {
+    console.error('Lỗi tăng lượt xem bài viết:', error)
+  }
+}
+
+/**
+ * Lấy danh sách tất cả các thẻ Tag kèm số lượng bài viết
+ */
+export async function getAllTagsWithCount() {
+  try {
+    const tags = await prisma.tag.findMany({
+      include: {
+        _count: {
+          select: { posts: { where: { published: true } } },
+        },
+      },
+      orderBy: { name: 'asc' },
+    })
+
+    const tagCounts: Record<string, number> = {}
+    tags.forEach((tag) => {
+      tagCounts[tag.name] = tag._count.posts
+    })
+
+    return tagCounts
+  } catch (error) {
+    console.error('Lỗi khi lấy thống kê thẻ tag:', error)
+    return {}
+  }
+}
+
+/**
+ * Lấy danh sách bài viết theo thẻ Tag
+ */
+export async function getPostsByTag(tagSlug: string, page = 1, perPage = 5) {
+  try {
+    const totalPosts = await prisma.post.count({
+      where: {
+        published: true,
+        tags: { some: { slug: tagSlug } },
+      },
+    })
+
+    const totalPages = Math.ceil(totalPosts / perPage) || 1
+    const currentPage = Math.max(1, Math.min(page, totalPages))
+    const skip = (currentPage - 1) * perPage
+
+    const posts = await prisma.post.findMany({
+      where: {
+        published: true,
+        tags: { some: { slug: tagSlug } },
+      },
+      orderBy: { createdAt: 'desc' },
+      skip,
+      take: perPage,
+      include: {
+        author: {
+          select: { id: true, name: true, email: true, avatar: true, bio: true, linkedIn: true },
+        },
+        categories: true,
+        tags: true,
+      },
+    })
+
+    return {
+      posts: posts as unknown as PostWithRelations[],
+      totalPosts,
+      totalPages,
+      currentPage,
+    }
+  } catch (error) {
+    console.error('Lỗi khi lấy bài viết theo tag:', error)
+    return {
+      posts: [],
+      totalPosts: 0,
+      totalPages: 1,
+      currentPage: 1,
+    }
+  }
+}
+
+/**
+ * Lấy dữ liệu bài viết phục vụ tính năng tìm kiếm (KBar)
+ */
+export async function getSearchDocuments() {
+  try {
+    const posts = await prisma.post.findMany({
+      where: { published: true },
+      select: {
+        title: true,
+        slug: true,
+        excerpt: true,
+        createdAt: true,
+        tags: { select: { name: true } },
+      },
+      orderBy: { createdAt: 'desc' },
+    })
+
+    return posts.map((post) => ({
+      id: post.slug,
+      name: post.title,
+      keywords: post.tags.map((t) => t.name).join(', '),
+      section: 'Bài viết',
+      perform: () => `/blog/${post.slug}`,
+      subtitle: post.excerpt || '',
+      url: `/blog/${post.slug}`,
+      date: post.createdAt.toISOString(),
+    }))
+  } catch (error) {
+    console.error('Lỗi tạo tài liệu tìm kiếm:', error)
+    return []
+  }
+}
+
+/**
+ * Lấy tất cả các slug để tạo Sitemap
+ */
+export async function getAllPostSlugs() {
+  try {
+    return await prisma.post.findMany({
+      where: { published: true },
+      select: { slug: true, updatedAt: true },
+    })
+  } catch (error) {
+    console.error('Lỗi lấy danh sách slug cho sitemap:', error)
+    return []
+  }
+}

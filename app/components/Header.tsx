@@ -43,7 +43,7 @@ const Header = () => {
             ))}
         </div>
         <SearchButton />
-        <Theme variant="tabs" size="sm" themes={["light", "dark", "system"]} />
+        <Theme variant="tabs" size="sm" themes={['light', 'dark', 'system']} />
         <MobileNav />
       </div>
     </header>

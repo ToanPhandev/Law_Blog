@@ -1,7 +1,4 @@
 import { ReactNode } from 'react'
-import { CoreContent } from 'pliny/utils/contentlayer'
-import type { Blog, Authors } from 'contentlayer/generated'
-import Comments from '@/components/Comments'
 import Link from '@/components/Link'
 import PageTitle from '@/components/PageTitle'
 import SectionContainer from '@/components/SectionContainer'
@@ -9,10 +6,7 @@ import Image from '@/components/Image'
 import Tag from '@/components/Tag'
 import siteMetadata from '@/data/siteMetadata'
 import ScrollTopAndComment from '@/components/ScrollTopAndComment'
-
-const editUrl = (path) => `${siteMetadata.siteRepo}/blob/main/data/${path}`
-const discussUrl = (path) =>
-  `https://mobile.twitter.com/search?q=${encodeURIComponent(`${siteMetadata.siteUrl}/${path}`)}`
+import { Eye, BookOpen, ExternalLink, Calendar, User } from 'lucide-react'
 
 const postDateTemplate: Intl.DateTimeFormatOptions = {
   weekday: 'long',
@@ -21,17 +15,39 @@ const postDateTemplate: Intl.DateTimeFormatOptions = {
   day: 'numeric',
 }
 
+export interface PostDetailContent {
+  slug: string
+  date: string
+  title: string
+  tags?: string[]
+  coverImage?: string | null
+  categories?: string[]
+  viewCount?: number
+  legalDocs?: {
+    id: string
+    title: string
+    slug: string
+    documentNo?: string | null
+    issuingBody?: string | null
+    pdfUrl?: string | null
+  }[]
+}
+
 interface LayoutProps {
-  content: CoreContent<Blog>
-  authorDetails: CoreContent<Authors>[]
+  content: PostDetailContent
+  authorDetails: {
+    name: string
+    avatar?: string | null
+    bio?: string | null
+    linkedIn?: string | null
+  }[]
   next?: { path: string; title: string }
   prev?: { path: string; title: string }
   children: ReactNode
 }
 
 export default function PostLayout({ content, authorDetails, next, prev, children }: LayoutProps) {
-  const { filePath, path, slug, date, title, tags } = content
-  const basePath = path.split('/')[0]
+  const { slug, date, title, tags, coverImage, viewCount, legalDocs } = content
 
   return (
     <SectionContainer>
@@ -39,14 +55,23 @@ export default function PostLayout({ content, authorDetails, next, prev, childre
       <article>
         <div className="xl:divide-y xl:divide-gray-200 xl:dark:divide-gray-700">
           <header className="pt-6 xl:pb-6">
-            <div className="space-y-1 text-center">
+            <div className="space-y-3 text-center">
               <dl className="space-y-10">
                 <div>
                   <dt className="sr-only">Published on</dt>
-                  <dd className="text-base leading-6 font-medium text-gray-500 dark:text-gray-400">
-                    <time dateTime={date}>
-                      {new Date(date).toLocaleDateString(siteMetadata.locale, postDateTemplate)}
-                    </time>
+                  <dd className="flex items-center justify-center gap-4 text-sm font-medium text-gray-500 dark:text-gray-400">
+                    <span className="flex items-center gap-1.5">
+                      <Calendar className="h-4 w-4" />
+                      <time dateTime={date}>
+                        {new Date(date).toLocaleDateString('vi-VN', postDateTemplate)}
+                      </time>
+                    </span>
+                    {typeof viewCount === 'number' && (
+                      <span className="flex items-center gap-1.5 text-gray-500">
+                        <Eye className="h-4 w-4" />
+                        {viewCount} lượt xem
+                      </span>
+                    )}
                   </dd>
                 </div>
               </dl>
@@ -55,70 +80,108 @@ export default function PostLayout({ content, authorDetails, next, prev, childre
               </div>
             </div>
           </header>
+
           <div className="grid-rows-[auto_1fr] divide-y divide-gray-200 pb-8 xl:grid xl:grid-cols-4 xl:gap-x-6 xl:divide-y-0 dark:divide-gray-700">
+            {/* Sidebar tác giả */}
             <dl className="pt-6 pb-10 xl:border-b xl:border-gray-200 xl:pt-11 xl:dark:border-gray-700">
-              <dt className="sr-only">Authors</dt>
+              <dt className="sr-only">Tác giả</dt>
               <dd>
                 <ul className="flex flex-wrap justify-center gap-4 sm:space-x-12 xl:block xl:space-y-8 xl:space-x-0">
                   {authorDetails.map((author) => (
-                    <li className="flex items-center space-x-2" key={author.name}>
-                      {author.avatar && (
+                    <li className="flex items-center space-x-3" key={author.name}>
+                      {author.avatar ? (
                         <Image
                           src={author.avatar}
-                          width={38}
-                          height={38}
+                          width={44}
+                          height={44}
                           alt="avatar"
-                          className="h-10 w-10 rounded-full"
+                          className="h-11 w-11 rounded-full border border-gray-200 object-cover dark:border-gray-700"
                         />
+                      ) : (
+                        <div className="flex h-11 w-11 items-center justify-center rounded-full border border-gray-200 bg-blue-50 text-[#1E3A8A] dark:border-gray-700 dark:bg-blue-900/40 dark:text-blue-400">
+                          <User className="h-5 w-5" />
+                        </div>
                       )}
-                      <dl className="text-sm leading-5 font-medium whitespace-nowrap">
-                        <dt className="sr-only">Name</dt>
-                        <dd className="text-gray-900 dark:text-gray-100">{author.name}</dd>
-                        <dt className="sr-only">Twitter</dt>
-                        <dd>
-                          {author.twitter && (
-                            <Link
-                              href={author.twitter}
-                              className="text-primary-500 hover:text-primary-600 dark:hover:text-primary-400"
-                            >
-                              {author.twitter
-                                .replace('https://twitter.com/', '@')
-                                .replace('https://x.com/', '@')}
-                            </Link>
-                          )}
+                      <dl className="text-sm font-medium">
+                        <dt className="sr-only">Họ tên</dt>
+                        <dd className="font-semibold text-gray-900 dark:text-gray-100">
+                          {author.name}
                         </dd>
+                        {author.bio && (
+                          <dd className="mt-0.5 line-clamp-2 text-xs text-gray-500 dark:text-gray-400">
+                            {author.bio}
+                          </dd>
+                        )}
                       </dl>
                     </li>
                   ))}
                 </ul>
               </dd>
             </dl>
+
+            {/* Nội dung bài viết */}
             <div className="divide-y divide-gray-200 xl:col-span-3 xl:row-span-2 xl:pb-0 dark:divide-gray-700">
-              <div className="prose dark:prose-invert max-w-none pt-10 pb-8">{children}</div>
-              <div className="pt-6 pb-6 text-sm text-gray-700 dark:text-gray-300">
-                <Link href={discussUrl(path)} rel="nofollow">
-                  Discuss on Twitter
-                </Link>
-                {` • `}
-                <Link href={editUrl(filePath)}>View on GitHub</Link>
-              </div>
-              {siteMetadata.comments && (
-                <div
-                  className="pt-6 pb-6 text-center text-gray-700 dark:text-gray-300"
-                  id="comment"
-                >
-                  <Comments slug={slug} />
+              {/* Ảnh bìa bài viết nếu có */}
+              {coverImage && (
+                <div className="pt-6">
+                  <div className="relative h-64 w-full overflow-hidden rounded-xl shadow-md sm:h-96">
+                    <img src={coverImage} alt={title} className="h-full w-full object-cover" />
+                  </div>
+                </div>
+              )}
+
+              {/* Vùng render HTML chuẩn TipTap */}
+              <div className="prose dark:prose-invert max-w-none pt-8 pb-8">{children}</div>
+
+              {/* Khối Văn bản pháp luật trích dẫn (Nếu có) */}
+              {legalDocs && legalDocs.length > 0 && (
+                <div className="my-4 space-y-3 rounded-xl border border-blue-100 bg-blue-50/50 p-5 py-6 dark:border-slate-700 dark:bg-slate-800/40">
+                  <h3 className="flex items-center gap-2 text-base font-bold text-gray-900 dark:text-gray-100">
+                    <BookOpen className="h-5 w-5 text-[#1E3A8A] dark:text-blue-400" />
+                    Văn bản pháp luật liên quan
+                  </h3>
+                  <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+                    {legalDocs.map((doc) => (
+                      <div
+                        key={doc.id}
+                        className="flex flex-col justify-between rounded-lg border border-gray-200 bg-white p-3 shadow-sm dark:border-slate-800 dark:bg-slate-900"
+                      >
+                        <div>
+                          <p className="line-clamp-2 text-sm font-semibold text-gray-900 dark:text-slate-100">
+                            {doc.title}
+                          </p>
+                          {doc.documentNo && (
+                            <span className="mt-1 block text-xs text-gray-500 dark:text-slate-400">
+                              Số: {doc.documentNo}
+                            </span>
+                          )}
+                        </div>
+                        {doc.pdfUrl && (
+                          <a
+                            href={doc.pdfUrl}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            className="mt-2 inline-flex items-center gap-1 text-xs font-medium text-blue-600 hover:underline dark:text-blue-400"
+                          >
+                            Tải file toàn văn (PDF) <ExternalLink className="h-3 w-3" />
+                          </a>
+                        )}
+                      </div>
+                    ))}
+                  </div>
                 </div>
               )}
             </div>
+
+            {/* Footer điều hướng */}
             <footer>
               <div className="divide-gray-200 text-sm leading-5 font-medium xl:col-start-1 xl:row-start-2 xl:divide-y dark:divide-gray-700">
-                {tags && (
+                {tags && tags.length > 0 && (
                   <div className="py-4 xl:py-8">
                     <h2 className="text-xs tracking-wide text-gray-500 uppercase dark:text-gray-400">
-                      Tags
+                      Thẻ bài viết
                     </h2>
-                    <div className="flex flex-wrap">
+                    <div className="mt-2 flex flex-wrap gap-1">
                       {tags.map((tag) => (
                         <Tag key={tag} text={tag} />
                       ))}
@@ -130,9 +193,9 @@ export default function PostLayout({ content, authorDetails, next, prev, childre
                     {prev && prev.path && (
                       <div>
                         <h2 className="text-xs tracking-wide text-gray-500 uppercase dark:text-gray-400">
-                          Previous Article
+                          Bài trước đó
                         </h2>
-                        <div className="text-primary-500 hover:text-primary-600 dark:hover:text-primary-400">
+                        <div className="text-primary-500 hover:text-primary-600 dark:hover:text-primary-400 mt-1">
                           <Link href={`/${prev.path}`}>{prev.title}</Link>
                         </div>
                       </div>
@@ -140,9 +203,9 @@ export default function PostLayout({ content, authorDetails, next, prev, childre
                     {next && next.path && (
                       <div>
                         <h2 className="text-xs tracking-wide text-gray-500 uppercase dark:text-gray-400">
-                          Next Article
+                          Bài tiếp theo
                         </h2>
-                        <div className="text-primary-500 hover:text-primary-600 dark:hover:text-primary-400">
+                        <div className="text-primary-500 hover:text-primary-600 dark:hover:text-primary-400 mt-1">
                           <Link href={`/${next.path}`}>{next.title}</Link>
                         </div>
                       </div>
@@ -152,11 +215,11 @@ export default function PostLayout({ content, authorDetails, next, prev, childre
               </div>
               <div className="pt-4 xl:pt-8">
                 <Link
-                  href={`/${basePath}`}
-                  className="text-primary-500 hover:text-primary-600 dark:hover:text-primary-400"
-                  aria-label="Back to the blog"
+                  href="/blog"
+                  className="text-primary-500 hover:text-primary-600 dark:hover:text-primary-400 font-medium"
+                  aria-label="Về danh sách bài viết"
                 >
-                  &larr; Back to the blog
+                  &larr; Quay lại danh sách bài viết
                 </Link>
               </div>
             </footer>

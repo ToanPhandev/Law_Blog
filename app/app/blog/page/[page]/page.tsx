@@ -1,42 +1,50 @@
-import ListLayout from '@/layouts/ListLayoutWithTags'
-import { allCoreContent, sortPosts } from 'pliny/utils/contentlayer'
-import { allBlogs } from 'contentlayer/generated'
+import ListLayoutWithTags from '@/layouts/ListLayoutWithTags'
+import { getPaginatedPosts, getAllTagsWithCount } from '@/lib/posts'
 import { notFound } from 'next/navigation'
 
 const POSTS_PER_PAGE = 5
-
-export const generateStaticParams = async () => {
-  const totalPages = Math.ceil(allBlogs.length / POSTS_PER_PAGE)
-  const paths = Array.from({ length: totalPages }, (_, i) => ({ page: (i + 1).toString() }))
-
-  return paths
-}
+export const dynamic = 'force-dynamic'
 
 export default async function Page(props: { params: Promise<{ page: string }> }) {
   const params = await props.params
-  const posts = allCoreContent(sortPosts(allBlogs))
-  const pageNumber = parseInt(params.page as string)
-  const totalPages = Math.ceil(posts.length / POSTS_PER_PAGE)
+  const pageNumber = parseInt(params.page as string, 10)
 
-  // Return 404 for invalid page numbers or empty pages
-  if (pageNumber <= 0 || pageNumber > totalPages || isNaN(pageNumber)) {
+  if (isNaN(pageNumber) || pageNumber <= 0) {
     return notFound()
   }
-  const initialDisplayPosts = posts.slice(
-    POSTS_PER_PAGE * (pageNumber - 1),
-    POSTS_PER_PAGE * pageNumber
-  )
+
+  const [{ posts, totalPages, currentPage }, tagCounts] = await Promise.all([
+    getPaginatedPosts(pageNumber, POSTS_PER_PAGE),
+    getAllTagsWithCount(),
+  ])
+
+  if (pageNumber > totalPages) {
+    return notFound()
+  }
+
+  const formattedPosts = posts.map((p) => ({
+    slug: p.slug,
+    path: `blog/${p.slug}`,
+    date: p.createdAt.toISOString(),
+    title: p.title,
+    summary: p.excerpt || '',
+    tags: p.tags.map((t) => t.name),
+    coverImage: p.coverImage,
+    categories: p.categories.map((c) => c.name),
+  }))
+
   const pagination = {
-    currentPage: pageNumber,
-    totalPages: totalPages,
+    currentPage,
+    totalPages,
   }
 
   return (
-    <ListLayout
-      posts={posts}
-      initialDisplayPosts={initialDisplayPosts}
+    <ListLayoutWithTags
+      posts={formattedPosts}
+      initialDisplayPosts={formattedPosts}
       pagination={pagination}
-      title="All Posts"
+      title="Tất cả bài viết"
+      tagCounts={tagCounts}
     />
   )
 }

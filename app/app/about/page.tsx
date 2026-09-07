@@ -1,20 +1,59 @@
-import { Authors, allAuthors } from 'contentlayer/generated'
-import { MDXLayoutRenderer } from 'pliny/mdx-components'
-import AuthorLayout from '@/layouts/AuthorLayout'
-import { coreContent } from 'pliny/utils/contentlayer'
+import AuthorLayout, { AuthorContent } from '@/layouts/AuthorLayout'
 import { genPageMetadata } from 'app/seo'
+import { prisma } from '@law-blog/database'
+import siteMetadata from '@/data/siteMetadata'
 
-export const metadata = genPageMetadata({ title: 'About' })
+export const metadata = genPageMetadata({
+  title: 'Giới thiệu về Ban biên tập & Luật sư',
+  description: 'Thông tin đội ngũ luật sư và chuyên gia tư vấn pháp lý của Law Blog',
+})
 
-export default function Page() {
-  const author = allAuthors.find((p) => p.slug === 'default') as Authors
-  const mainContent = coreContent(author)
+export const dynamic = 'force-dynamic'
+
+export default async function Page() {
+  const authorUser = await prisma.user
+    .findFirst({
+      where: { role: 'SUPERADMIN' },
+    })
+    .catch((err) => {
+      console.error('Lỗi khi lấy thông tin tác giả:', err)
+      return null
+    })
+
+  const authorContent: AuthorContent = {
+    name: authorUser?.name || siteMetadata.author,
+    avatar: authorUser?.avatar || '/static/images/avatar.png',
+    occupation: 'Luật sư / Quản trị viên',
+    company: 'Law Blog & Tư vấn Pháp lý',
+    email: authorUser?.email || siteMetadata.email,
+    linkedin: authorUser?.linkedIn || siteMetadata.linkedin,
+    github: siteMetadata.github,
+    twitter: siteMetadata.twitter,
+  }
 
   return (
-    <>
-      <AuthorLayout content={mainContent}>
-        <MDXLayoutRenderer code={author.body.code} />
-      </AuthorLayout>
-    </>
+    <AuthorLayout content={authorContent}>
+      <div className="space-y-4 text-gray-700 dark:text-gray-300">
+        <p>
+          Chào mừng bạn đến với <strong>Law Blog</strong> – Trang thông tin, phân tích và tư vấn
+          pháp lý chuyên sâu.
+        </p>
+        {authorUser?.bio ? (
+          <p>{authorUser.bio}</p>
+        ) : (
+          <>
+            <p>
+              Chúng tôi là đội ngũ luật sư, chuyên gia pháp lý tận tâm với sứ mệnh phổ biến kiến
+              thức pháp luật Việt Nam một cách dễ hiểu, chính xác và kịp thời nhất tới cộng đồng
+              doanh nghiệp và người dân.
+            </p>
+            <p>
+              Các bài viết trên Law Blog tập trung vào các lĩnh vực: Luật Dân sự, Doanh nghiệp, Đất
+              đai, Lao động, Sở hữu trí tuệ và Thủ tục tố tụng.
+            </p>
+          </>
+        )}
+      </div>
+    </AuthorLayout>
   )
 }
