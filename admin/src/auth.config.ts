@@ -33,18 +33,15 @@ export const authConfig = {
     },
     jwt({ token, user }) {
       if (user) {
-        // @ts-ignore
-        token.role = user.role;
-        token.id = user.id;
+        token.role = (user as any).role;
+        token.id = user.id as string;
       }
       return token;
     },
     session({ session, token }) {
       if (session.user) {
-        // @ts-ignore
-        session.user.role = token.role;
-        // @ts-ignore
-        session.user.id = token.id;
+        session.user.role = token.role as any;
+        session.user.id = token.id as string;
       }
       return session;
     }

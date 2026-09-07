@@ -1,15 +1,13 @@
-import { PrismaClient } from "@prisma/client";
+import { prisma } from "@law-blog/database";
 import { auth } from "@/auth";
 import { UserTable } from "./UserTable";
 
-const prisma = new PrismaClient();
-
 export default async function UsersPage() {
   const session = await auth();
-  const currentRole = (session?.user as any)?.role;
-  const currentUserId = (session?.user as any)?.id;
+  const currentRole = session?.user?.role;
+  const currentUserId = session?.user?.id;
 
-  if (currentRole !== "SUPERADMIN") {
+  if (currentRole !== "SUPERADMIN" || !currentUserId) {
     return (
       <div className="flex flex-col items-center justify-center py-20 text-center">
         <h2 className="text-2xl font-bold text-gray-900 dark:text-slate-50 mb-2">Truy cập bị từ chối</h2>

@@ -1,10 +1,8 @@
 import { auth } from "@/auth";
-import { PrismaClient } from "@prisma/client";
+import { prisma } from "@law-blog/database";
 import { notFound, redirect } from "next/navigation";
 import { getPostTaxonomies } from "@/app/actions/post";
 import { PostForm } from "@/components/posts/PostForm";
-
-const prisma = new PrismaClient();
 
 export const metadata = {
   title: "Chỉnh sửa bài viết - Law Blog Admin",

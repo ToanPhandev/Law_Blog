@@ -1,11 +1,9 @@
 "use server";
 
-import { PrismaClient } from "@prisma/client";
+import { prisma } from "@law-blog/database";
 import { auth } from "@/auth";
 import { revalidatePath } from "next/cache";
 import { generateSlug } from "@/lib/slug";
-
-const prisma = new PrismaClient();
 
 export interface PostInputData {
   title: string;

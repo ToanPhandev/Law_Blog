@@ -1,15 +1,13 @@
 import { auth } from "@/auth";
-import { PrismaClient } from "@prisma/client";
+import { prisma } from "@law-blog/database";
 import { FileText, Plus, Eye, Image as ImageIcon } from "lucide-react";
 import Link from "next/link";
 import { PostRowActions } from "@/components/posts/PostRowActions";
 
-const prisma = new PrismaClient();
-
 export default async function PostsPage() {
   const session = await auth();
-  const currentRole = (session?.user as any)?.role;
-  const currentUserId = (session?.user as any)?.id;
+  const currentRole = session?.user?.role;
+  const currentUserId = session?.user?.id;
   const isSuperAdmin = currentRole === "SUPERADMIN";
 
   const posts = await prisma.post.findMany({

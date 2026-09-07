@@ -9,7 +9,7 @@ export default async function DashboardLayout({ children }: { children: React.Re
     redirect("/");
   }
   
-  const role = (session.user as any)?.role;
+  const role = session.user.role;
 
   return (
     <>

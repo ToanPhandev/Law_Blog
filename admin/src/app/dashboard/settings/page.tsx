@@ -5,7 +5,7 @@ import Link from "next/link";
 export default async function SettingsPage() {
   const session = await auth();
   const user = session?.user;
-  const role = (user as any)?.role;
+  const role = user?.role;
 
   return (
     <div className="space-y-6">

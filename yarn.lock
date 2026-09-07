@@ -2811,12 +2811,6 @@ __metadata:
   languageName: unknown
   linkType: soft
 
-"@law-blog/ui@workspace:packages/ui":
-  version: 0.0.0-use.local
-  resolution: "@law-blog/ui@workspace:packages/ui"
-  languageName: unknown
-  linkType: soft
-
 "@lit-labs/ssr-dom-shim@npm:^1.5.0":
   version: 1.6.0
   resolution: "@lit-labs/ssr-dom-shim@npm:1.6.0"
@@ -6866,7 +6860,7 @@ __metadata:
   languageName: node
   linkType: hard
 
-"esbuild@npm:0.27.3, esbuild@npm:>=0.17":
+"esbuild@npm:>=0.17":
   version: 0.27.3
   resolution: "esbuild@npm:0.27.3"
   dependencies:
@@ -9058,7 +9052,6 @@ __metadata:
     body-scroll-lock: ^3.1.5
     clsx: ^2.1.1
     cross-env: ^10.1.0
-    esbuild: 0.27.3
     eslint: ^9.18.0
     eslint-config-next: 15.5.12
     eslint-config-prettier: ^10.1.8
@@ -9066,7 +9059,6 @@ __metadata:
     framer-motion: ^13.1.1
     github-slugger: ^2.0.0
     globals: ^17.3.0
-    gray-matter: ^4.0.3
     hast-util-from-html-isomorphic: ^2.0.0
     husky: ^9.1.7
     image-size: 2.0.2
@@ -9080,7 +9072,6 @@ __metadata:
     prettier-plugin-tailwindcss: ^0.7.2
     react: 19.2.4
     react-dom: 19.2.4
-    reading-time: 1.5.0
     rehype-autolink-headings: ^7.1.0
     rehype-citation: ^2.3.2
     rehype-katex: ^7.0.1
@@ -11503,13 +11494,6 @@ __metadata:
   dependencies:
     picomatch: ^2.2.1
   checksum: 1ced032e6e45670b6d7352d71d21ce7edf7b9b928494dcaba6f11fba63180d9da6cd7061ebc34175ffda6ff529f481818c962952004d273178acd70f7059b320
-  languageName: node
-  linkType: hard
-
-"reading-time@npm:1.5.0":
-  version: 1.5.0
-  resolution: "reading-time@npm:1.5.0"
-  checksum: e27bc5a70ba0f4ac337896b18531b914d38f4bee67cbad48029d0c11dd0a7a847b2a6bba895ab7ce2ad3e7ecb86912bdc477d8fa2d48405a3deda964be54d09b
   languageName: node
   linkType: hard
 

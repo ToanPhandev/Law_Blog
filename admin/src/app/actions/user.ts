@@ -1,10 +1,8 @@
 "use server"
 
-import { PrismaClient, Status, Role } from "@prisma/client";
+import { prisma, Status, Role } from "@law-blog/database";
 import { revalidatePath } from "next/cache";
 import { auth } from "@/auth";
-
-const prisma = new PrismaClient();
 
 export async function updateUserStatus(userId: string, newStatus: Status) {
   const session = await auth();
