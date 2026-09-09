@@ -7,20 +7,21 @@ import SearchButton from './SearchButton'
 import { Theme } from '@/components/ui/theme'
 
 const Header = () => {
-  let headerClass = 'flex items-center w-full bg-white dark:bg-gray-950 justify-between py-10'
+  let headerClass =
+    'flex items-center w-full justify-between py-6 border-b border-gray-200 dark:border-gray-800/80 transition-colors'
   if (siteMetadata.stickyNav) {
-    headerClass += ' sticky top-0 z-50'
+    headerClass += ' sticky top-0 z-50 bg-[#f8fafc]/90 dark:bg-[#080e15]/90 backdrop-blur'
   }
 
   return (
     <header className={headerClass}>
       <Link href="/" aria-label={siteMetadata.headerTitle}>
         <div className="flex items-center justify-between">
-          <div className="mr-3">
+          <div className="mr-3 text-[#0F2942] dark:text-[#C29B38]">
             <Logo />
           </div>
           {typeof siteMetadata.headerTitle === 'string' ? (
-            <div className="hidden h-6 text-2xl font-semibold sm:block">
+            <div className="hidden font-serif text-2xl font-bold tracking-tight text-[#0F2942] sm:block dark:text-gray-100">
               {siteMetadata.headerTitle}
             </div>
           ) : (
@@ -36,7 +37,7 @@ const Header = () => {
               <Link
                 key={link.title}
                 href={link.href}
-                className="hover:text-primary-500 dark:hover:text-primary-400 m-1 font-medium text-gray-900 dark:text-gray-100"
+                className="m-1 font-medium text-gray-700 transition-colors hover:text-[#0F2942] dark:text-gray-200 dark:hover:text-[#C29B38]"
               >
                 {link.title}
               </Link>

@@ -11,30 +11,43 @@
     'Segoe UI Emoji', 'Segoe UI Symbol', 'Noto Color Emoji';
   --font-serif: var(--font-lora), ui-serif, Georgia, Cambria, 'Times New Roman', Times, serif;
 
-  /* Colors (Navy Blue Accent for Law Blog) */
-  --color-primary-50: oklch(0.97 0.014 254.6);
-  --color-primary-100: oklch(0.93 0.034 254.6);
-  --color-primary-200: oklch(0.88 0.058 254.6);
-  --color-primary-300: oklch(0.80 0.102 254.6);
-  --color-primary-400: oklch(0.70 0.150 254.6);
-  --color-primary-500: oklch(0.58 0.200 254.6);
-  --color-primary-600: oklch(0.48 0.180 254.6);
-  --color-primary-700: oklch(0.40 0.150 254.6);
-  --color-primary-800: oklch(0.32 0.120 254.6);
-  --color-primary-900: oklch(0.26 0.090 254.6);
-  --color-primary-950: oklch(0.18 0.060 254.6);
+  /* Colors (Deep Judicial Navy for Law Blog) */
+  --color-primary-50: #f0f5fa;
+  --color-primary-100: #e2ebf5;
+  --color-primary-200: #c6d9ed;
+  --color-primary-300: #99bede;
+  --color-primary-400: #659ecb;
+  --color-primary-500: #0f2942;
+  --color-primary-600: #163a5c;
+  --color-primary-700: #1e4c78;
+  --color-primary-800: #1b3d5f;
+  --color-primary-900: #0b1e30;
+  --color-primary-950: #06111c;
 
-  --color-gray-50: oklch(0.985 0.002 247.839);
-  --color-gray-100: oklch(0.967 0.003 264.542);
-  --color-gray-200: oklch(0.928 0.006 264.531);
-  --color-gray-300: oklch(0.872 0.01 258.338);
-  --color-gray-400: oklch(0.707 0.022 261.325);
-  --color-gray-500: oklch(0.551 0.027 264.364);
-  --color-gray-600: oklch(0.446 0.03 256.802);
-  --color-gray-700: oklch(0.373 0.034 259.733);
-  --color-gray-800: oklch(0.278 0.033 256.848);
-  --color-gray-900: oklch(0.21 0.034 264.665);
-  --color-gray-950: oklch(0.13 0.028 261.692);
+  /* Colors (Imperial Gold Accents) */
+  --color-gold-50: #fefbf3;
+  --color-gold-100: #fdf4df;
+  --color-gold-200: #f9e7ba;
+  --color-gold-300: #f4d48b;
+  --color-gold-400: #ecbd58;
+  --color-gold-500: #c29b38;
+  --color-gold-600: #a68028;
+  --color-gold-700: #85631e;
+  --color-gold-800: #664a19;
+  --color-gold-900: #4a3513;
+
+  /* Colors (Midnight Navy & Slate Neutrals) */
+  --color-gray-50: #f8fafc;
+  --color-gray-100: #f1f5f9;
+  --color-gray-200: #e2e8f0;
+  --color-gray-300: #cbd5e1;
+  --color-gray-400: #94a3b8;
+  --color-gray-500: #64748b;
+  --color-gray-600: #475569;
+  --color-gray-700: #334155;
+  --color-gray-800: #1c2a3a;
+  --color-gray-900: #0f1a26;
+  --color-gray-950: #080e15;
 
   /* Line heights */
   --line-height-11: 2.75rem;
@@ -82,38 +95,115 @@
   .prose {
     font-family: var(--font-serif);
     & a {
-      color: var(--color-primary-500);
+      color: var(--color-primary-600);
+      text-decoration: underline;
+      text-underline-offset: 3px;
       &:hover {
-        color: var(--color-primary-600);
+        color: var(--color-primary-700);
       }
       & code {
-        color: var(--color-primary-400);
+        color: var(--color-primary-600);
       }
+    }
+    & blockquote {
+      border-left: 4px solid var(--color-gold-500);
+      background-color: var(--color-primary-50);
+      padding: 0.75rem 1.25rem;
+      border-radius: 0 0.5rem 0.5rem 0;
+      font-style: italic;
     }
     & :where(h1, h2) {
       font-weight: 700;
       letter-spacing: var(--tracking-tight);
+      color: var(--color-primary-900);
     }
     & h3 {
       font-weight: 600;
+      color: var(--color-primary-900);
     }
     & :where(code):not(pre code) {
-      color: var(--color-indigo-500);
+      color: var(--color-primary-700);
+      background-color: var(--color-gray-100);
+      padding: 0.125rem 0.25rem;
+      border-radius: 0.25rem;
     }
   }
 
   .prose-invert {
     & a {
-      color: var(--color-primary-500);
+      color: var(--color-gold-400);
       &:hover {
-        color: var(--color-primary-400);
+        color: var(--color-gold-300);
       }
       & code {
-        color: var(--color-primary-400);
+        color: var(--color-gold-400);
       }
+    }
+    & blockquote {
+      border-left-color: var(--color-gold-400);
+      background-color: rgba(15, 41, 66, 0.4);
+      color: var(--color-gray-200);
     }
     & :where(h1, h2, h3, h4, h5, h6) {
       color: var(--color-gray-100);
+    }
+    & :where(code):not(pre code) {
+      color: var(--color-gold-300);
+      background-color: var(--color-gray-800);
+    }
+  }
+
+  /* Tiện ích chuẩn mực cho văn bản và trích dẫn pháp luật */
+  .legal-quote {
+    border-left: 4px solid var(--color-gold-500);
+    background-color: var(--color-primary-50);
+    padding: 1rem 1.25rem;
+    border-radius: 0 0.5rem 0.5rem 0;
+  }
+  .dark .legal-quote {
+    background-color: rgba(15, 41, 66, 0.4);
+  }
+
+  .badge-legal {
+    display: inline-flex;
+    align-items: center;
+    padding: 0.25rem 0.625rem;
+    font-size: 0.75rem;
+    font-weight: 600;
+    letter-spacing: 0.025em;
+    border-radius: 9999px;
+    background-color: var(--color-gold-100);
+    color: var(--color-gold-800);
+    border: 1px solid rgba(194, 155, 56, 0.3);
+  }
+  .dark .badge-legal {
+    background-color: rgba(194, 155, 56, 0.15);
+    color: var(--color-gold-300);
+    border-color: rgba(194, 155, 56, 0.3);
+  }
+
+  /* Nút bấm hình khối dứt khoát mang màu thương hiệu */
+  .btn-primary {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 0.5rem;
+    background-color: #0f2942;
+    color: #ffffff;
+    padding: 0.5rem 1rem;
+    font-size: 0.875rem;
+    font-weight: 600;
+    transition: all 0.2s;
+    box-shadow: 0 1px 2px 0 rgba(0, 0, 0, 0.05);
+    &:hover {
+      background-color: #163a5c;
+    }
+  }
+  .dark .btn-primary {
+    background-color: #c29b38;
+    color: #080e15;
+    &:hover {
+      background-color: #d4af37;
     }
   }
 }

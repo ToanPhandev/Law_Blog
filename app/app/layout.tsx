@@ -77,10 +77,10 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
       suppressHydrationWarning
     >
       <meta name="msapplication-TileColor" content="#000000" />
-      <meta name="theme-color" media="(prefers-color-scheme: light)" content="#fff" />
-      <meta name="theme-color" media="(prefers-color-scheme: dark)" content="#000" />
+      <meta name="theme-color" media="(prefers-color-scheme: light)" content="#f8fafc" />
+      <meta name="theme-color" media="(prefers-color-scheme: dark)" content="#080e15" />
       <link rel="alternate" type="application/rss+xml" href={`${basePath}/feed.xml`} />
-      <body className="bg-white pl-[calc(100vw-100%)] text-black antialiased dark:bg-gray-950 dark:text-white">
+      <body className="bg-[#f8fafc] pl-[calc(100vw-100%)] text-[#0f172a] antialiased selection:bg-[#c29b38]/25 selection:text-[#85631e] dark:bg-[#080e15] dark:text-[#e2e8f0] dark:selection:bg-[#c29b38]/30 dark:selection:text-[#f4d48b]">
         <ThemeProviders>
           <Analytics analyticsConfig={siteMetadata.analytics as AnalyticsConfig} />
           <SectionContainer>

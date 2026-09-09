@@ -18,7 +18,7 @@ export default function RootLayout({
 }>) {
   return (
     <html lang="vi" suppressHydrationWarning>
-      <body className="antialiased min-h-screen bg-white dark:bg-slate-950 text-gray-900 dark:text-slate-50 transition-colors">
+      <body className="antialiased min-h-screen bg-[#f8fafc] dark:bg-[#080e15] text-[#0f172a] dark:text-[#e2e8f0] transition-colors">
         <ThemeProvider attribute="class" defaultTheme="system" enableSystem disableTransitionOnChange>
           {children}
           <Toaster position="top-right" richColors theme="system" />

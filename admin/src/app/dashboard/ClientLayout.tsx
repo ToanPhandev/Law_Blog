@@ -22,14 +22,14 @@ export default function ClientLayout({ children, role }: { children: React.React
   });
 
   return (
-    <div className="flex h-screen bg-gray-50/50 dark:bg-slate-950 transition-colors">
+    <div className="flex h-screen bg-[#f8fafc] dark:bg-[#080e15] transition-colors">
       {/* Sidebar */}
-      <div className="w-64 bg-white dark:bg-slate-900 border-r border-gray-200 dark:border-slate-800 flex flex-col shadow-sm transition-colors">
-        <div className="h-16 flex items-center px-6 border-b border-gray-200 dark:border-slate-800 gap-3">
-          <div className="w-8 h-8 bg-[#1E3A8A] dark:bg-blue-500 rounded-lg flex items-center justify-center">
-            <Scale strokeWidth={1.5} className="w-5 h-5 text-white" />
+      <div className="w-64 bg-white dark:bg-[#0f1a26] border-r border-gray-200 dark:border-[#1c2a3a] flex flex-col shadow-sm transition-colors">
+        <div className="h-16 flex items-center px-6 border-b border-gray-200 dark:border-[#1c2a3a] gap-3">
+          <div className="w-8 h-8 bg-[#0F2942] border border-[#C29B38]/40 rounded-lg flex items-center justify-center shadow-sm">
+            <Scale strokeWidth={1.75} className="w-5 h-5 text-[#C29B38]" />
           </div>
-          <span className="text-lg font-bold text-gray-900 dark:text-slate-50 tracking-tight">Law Blog</span>
+          <span className="font-serif text-lg font-bold text-[#0F2942] dark:text-slate-50 tracking-tight">Law Blog</span>
         </div>
         
         <div className="px-4 py-4">
@@ -43,11 +43,11 @@ export default function ClientLayout({ children, role }: { children: React.React
                   href={item.href}
                   className={`flex items-center px-3 py-2 rounded-lg text-sm font-medium transition-colors ${
                     isActive 
-                      ? "bg-gray-100 dark:bg-slate-800 text-gray-900 dark:text-slate-50" 
-                      : "text-gray-500 dark:text-slate-400 hover:bg-gray-50 dark:hover:bg-slate-800/50 hover:text-gray-900 dark:hover:text-slate-50"
+                      ? "bg-[#0F2942] text-white dark:bg-[#1c2a3a] dark:text-[#C29B38] dark:border dark:border-[#C29B38]/30 shadow-sm" 
+                      : "text-gray-600 dark:text-slate-400 hover:bg-gray-100 dark:hover:bg-[#1c2a3a]/50 hover:text-[#0F2942] dark:hover:text-[#C29B38]"
                   }`}
                 >
-                  <item.icon className={`mr-3 h-5 w-5 ${isActive ? "text-gray-900 dark:text-slate-50" : "text-gray-400 dark:text-slate-500"}`} />
+                  <item.icon className={`mr-3 h-5 w-5 ${isActive ? "text-white dark:text-[#C29B38]" : "text-gray-400 dark:text-slate-500"}`} />
                   {item.name}
                 </Link>
               );
@@ -55,7 +55,7 @@ export default function ClientLayout({ children, role }: { children: React.React
           </nav>
         </div>
 
-        <div className="mt-auto p-4 border-t border-gray-200 dark:border-slate-800">
+        <div className="mt-auto p-4 border-t border-gray-200 dark:border-[#1c2a3a]">
           <button
             onClick={() => signOut({ callbackUrl: "/" })}
             className="flex items-center w-full px-3 py-2 text-sm font-medium text-red-600 dark:text-red-400 rounded-lg hover:bg-red-50 dark:hover:bg-red-500/10 transition-colors"
@@ -69,7 +69,7 @@ export default function ClientLayout({ children, role }: { children: React.React
       {/* Main Content */}
       <div className="flex-1 flex flex-col overflow-hidden">
         {/* Header */}
-        <header className="h-16 bg-white dark:bg-slate-900 border-b border-gray-200 dark:border-slate-800 flex items-center justify-between px-8 shadow-sm z-10 transition-colors">
+        <header className="h-16 bg-white dark:bg-[#0f1a26] border-b border-gray-200 dark:border-[#1c2a3a] flex items-center justify-between px-8 shadow-sm z-10 transition-colors">
           <h1 className="text-lg font-semibold text-gray-900 dark:text-slate-50">
             {filteredNavigation.find(n => n.href === pathname)?.name || "Dashboard"}
           </h1>
