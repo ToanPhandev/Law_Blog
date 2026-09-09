@@ -5,6 +5,8 @@ import { disableBodyScroll, enableBodyScroll, clearAllBodyScrollLocks } from 'bo
 import { Fragment, useState, useEffect, useRef } from 'react'
 import Link from './Link'
 import headerNavLinks from '@/data/headerNavLinks'
+import siteMetadata from '@/data/siteMetadata'
+import { Phone } from 'lucide-react'
 
 const MobileNav = () => {
   const [navShow, setNavShow] = useState(false)
@@ -67,21 +69,41 @@ const MobileNav = () => {
             leaveTo="translate-x-full opacity-0"
             unmount={false}
           >
-            <DialogPanel className="fixed top-0 left-0 z-70 h-full w-full bg-white/95 duration-300 dark:bg-gray-950/98">
+            <DialogPanel className="fixed top-0 left-0 z-70 h-full w-full bg-[#f8fafc]/98 duration-300 dark:bg-[#080e15]/98">
               <nav
                 ref={navRef}
-                className="mt-8 flex h-full basis-0 flex-col items-start overflow-y-auto pt-2 pl-12 text-left"
+                className="mt-12 flex h-full basis-0 flex-col items-start overflow-y-auto pt-6 pr-12 pl-10 text-left"
               >
+                <div className="mb-8 font-serif text-2xl font-bold tracking-tight text-[#0f2942] dark:text-gray-100">
+                  {siteMetadata.headerTitle}
+                </div>
                 {headerNavLinks.map((link) => (
                   <Link
                     key={link.title}
                     href={link.href}
-                    className="hover:text-primary-500 dark:hover:text-primary-400 mb-4 py-2 pr-4 text-2xl font-bold tracking-widest text-gray-900 outline outline-0 dark:text-gray-100"
+                    className="mb-4 py-2 pr-4 font-serif text-2xl font-bold tracking-wide text-gray-900 transition-colors hover:text-[#0f2942] dark:text-gray-100 dark:hover:text-[#c29b38]"
                     onClick={onToggleNav}
                   >
                     {link.title}
                   </Link>
                 ))}
+
+                <div className="mt-8 w-full space-y-4 border-t border-gray-200 pt-6 dark:border-gray-800">
+                  <a
+                    href={`tel:${siteMetadata.phone || '0901234567'}`}
+                    className="flex items-center gap-2 text-sm font-semibold text-[#0f2942] dark:text-[#f4d48b]"
+                  >
+                    <Phone className="h-4 w-4 text-[#c29b38]" />
+                    Hotline: {siteMetadata.phone || '0901.234.567'}
+                  </a>
+                  <Link
+                    href={`mailto:${siteMetadata.email}?subject=Yêu cầu Tư vấn Pháp lý`}
+                    className="btn-primary w-full text-center"
+                    onClick={onToggleNav}
+                  >
+                    Liên hệ tư vấn
+                  </Link>
+                </div>
               </nav>
 
               <button
