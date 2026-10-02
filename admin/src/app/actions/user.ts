@@ -4,6 +4,8 @@ import { prisma, Status, Role } from "@law-blog/database";
 import { revalidatePath } from "next/cache";
 import { auth } from "@/auth";
 
+const ROOT_SUPERADMIN_EMAIL = "toan.pbt.laptrinh@gmail.com";
+
 export async function updateUserStatus(userId: string, newStatus: Status) {
   const session = await auth();
   
@@ -14,6 +16,13 @@ export async function updateUserStatus(userId: string, newStatus: Status) {
   try {
     const oldUser = await prisma.user.findUnique({ where: { id: userId } });
     if (!oldUser) return { error: "Không tìm thấy người dùng" };
+
+    if (
+      oldUser.email.toLowerCase() === ROOT_SUPERADMIN_EMAIL.toLowerCase() &&
+      (newStatus === "LOCKED" || newStatus === "BANNED")
+    ) {
+      return { error: "Không thể khóa tài khoản Quản trị viên tối cao." };
+    }
 
     const updatedUser = await prisma.user.update({
       where: { id: userId },
@@ -53,6 +62,10 @@ export async function updateUserRole(userId: string, newRole: Role) {
   try {
     const oldUser = await prisma.user.findUnique({ where: { id: userId } });
     if (!oldUser) return { error: "Không tìm thấy người dùng" };
+
+    if (oldUser.email.toLowerCase() === ROOT_SUPERADMIN_EMAIL.toLowerCase()) {
+      return { error: "Không thể thay đổi quyền của Quản trị viên tối cao." };
+    }
 
     const updatedUser = await prisma.user.update({
       where: { id: userId },

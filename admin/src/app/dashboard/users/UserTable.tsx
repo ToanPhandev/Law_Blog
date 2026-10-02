@@ -16,6 +16,8 @@ type User = {
   createdAt: Date;
 };
 
+const ROOT_SUPERADMIN_EMAIL = "toan.pbt.laptrinh@gmail.com";
+
 export function UserTable({
   users,
   currentRole,
@@ -66,6 +68,7 @@ export function UserTable({
         <tbody className="divide-y divide-gray-200 dark:divide-slate-800">
           {users.map((user) => {
             const isMe = user.id === currentUserId;
+            const isRootSuperAdmin = user.email.toLowerCase() === ROOT_SUPERADMIN_EMAIL.toLowerCase();
 
             return (
               <tr key={user.id} className="hover:bg-gray-50/50 dark:hover:bg-slate-800/30 transition-colors bg-white dark:bg-slate-900">
@@ -93,7 +96,7 @@ export function UserTable({
                 </td>
                 
                 <td className="px-6 py-4 align-middle">
-                  {isSuperAdmin && !isMe ? (
+                  {isSuperAdmin && !isMe && !isRootSuperAdmin ? (
                     <select
                       disabled={loadingId === user.id}
                       value={user.role}
@@ -105,7 +108,7 @@ export function UserTable({
                     </select>
                   ) : (
                     <span className="text-xs font-medium text-gray-900 dark:text-slate-200 bg-gray-100 dark:bg-slate-800 px-2.5 py-1 rounded-md border border-gray-200 dark:border-slate-700">
-                      {user.role === "SUPERADMIN" ? "Quản trị viên" : "Tác giả"}
+                      {isRootSuperAdmin ? "Quản trị viên tối cao" : user.role === "SUPERADMIN" ? "Quản trị viên" : "Tác giả"}
                     </span>
                   )}
                 </td>
@@ -143,7 +146,12 @@ export function UserTable({
                 
                 {isSuperAdmin && (
                   <td className="px-6 py-4 align-middle text-right">
-                    {user.status === "PENDING" ? (
+                    {isRootSuperAdmin ? (
+                      <span className="inline-flex items-center gap-1.5 text-xs font-medium text-amber-700 dark:text-amber-300 bg-amber-50 dark:bg-amber-950/40 border border-amber-200 dark:border-amber-800/60 px-2.5 py-1 rounded-md">
+                        <ShieldAlert className="w-3.5 h-3.5 text-amber-600 dark:text-amber-400" />
+                        Tài khoản gốc
+                      </span>
+                    ) : user.status === "PENDING" ? (
                       <Button
                         size="sm"
                         disabled={loadingId === user.id}
