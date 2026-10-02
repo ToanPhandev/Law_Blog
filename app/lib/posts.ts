@@ -1,3 +1,4 @@
+import { cache } from 'react'
 import { prisma } from '@law-blog/database'
 
 export interface PostWithRelations {
@@ -114,7 +115,7 @@ export async function getPaginatedPosts(page = 1, perPage = 5) {
 /**
  * Lấy chi tiết một bài viết theo slug
  */
-export async function getPostBySlug(slug: string) {
+export const getPostBySlug = cache(async (slug: string) => {
   try {
     const post = await prisma.post.findUnique({
       where: { slug },
@@ -153,7 +154,7 @@ export async function getPostBySlug(slug: string) {
     console.error('Lỗi khi lấy chi tiết bài viết:', error)
     return null
   }
-}
+})
 
 /**
  * Tự động tăng lượt xem bài viết
@@ -172,7 +173,7 @@ export async function incrementPostView(slug: string) {
 /**
  * Lấy danh sách tất cả các thẻ Tag kèm số lượng bài viết
  */
-export async function getAllTagsWithCount() {
+export const getAllTagsWithCount = cache(async () => {
   try {
     const tags = await prisma.tag.findMany({
       include: {
@@ -193,7 +194,7 @@ export async function getAllTagsWithCount() {
     console.error('Lỗi khi lấy thống kê thẻ tag:', error)
     return {}
   }
-}
+})
 
 /**
  * Lấy danh sách bài viết theo thẻ Tag

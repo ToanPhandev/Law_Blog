@@ -66,6 +66,12 @@ module.exports = () => {
     basePath,
     reactStrictMode: true,
     trailingSlash: true,
+    experimental: {
+      staleTimes: {
+        dynamic: 30,
+        static: 180,
+      },
+    },
     turbopack: {
       root: process.cwd(),
       rules: {

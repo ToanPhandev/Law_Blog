@@ -4,7 +4,7 @@ import { genPageMetadata } from 'app/seo'
 import { Metadata } from 'next'
 
 const POSTS_PER_PAGE = 5
-export const dynamic = 'force-dynamic'
+export const revalidate = 30
 
 export async function generateMetadata(props: {
   params: Promise<{ tag: string }>

@@ -3,7 +3,7 @@ import { getPostsByTag, getAllTagsWithCount } from '@/lib/posts'
 import { notFound } from 'next/navigation'
 
 const POSTS_PER_PAGE = 5
-export const dynamic = 'force-dynamic'
+export const revalidate = 30
 
 export default async function TagPaginationPage(props: {
   params: Promise<{ tag: string; page: string }>

@@ -8,7 +8,7 @@ export const metadata = genPageMetadata({
   description: 'Thông tin đội ngũ luật sư và chuyên gia tư vấn pháp lý của Law Blog',
 })
 
-export const dynamic = 'force-dynamic'
+export const revalidate = 30
 
 export default async function Page() {
   const authorUser = await prisma.user

@@ -9,7 +9,7 @@ export const metadata = genPageMetadata({
   description: 'Danh mục các chủ đề pháp lý và thẻ bài viết nổi bật',
 })
 
-export const dynamic = 'force-dynamic'
+export const revalidate = 30
 
 export default async function Page() {
   const tagCounts = await getAllTagsWithCount()

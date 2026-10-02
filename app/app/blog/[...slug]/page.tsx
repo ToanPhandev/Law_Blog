@@ -4,7 +4,7 @@ import siteMetadata from '@/data/siteMetadata'
 import PostLayout from '@/layouts/PostLayout'
 import { getPostBySlug, incrementPostView } from '@/lib/posts'
 
-export const dynamic = 'force-dynamic'
+export const revalidate = 30
 
 export async function generateMetadata(props: {
   params: Promise<{ slug: string[] }>

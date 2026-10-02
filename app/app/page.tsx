@@ -1,7 +1,7 @@
 import { getRecentPosts } from '@/lib/posts'
 import Main from './Main'
 
-export const dynamic = 'force-dynamic'
+export const revalidate = 30
 
 export default async function Page() {
   const posts = await getRecentPosts(5)
