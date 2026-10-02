@@ -9,11 +9,12 @@ export default function NotFound() {
         </h1>
       </div>
       <div className="max-w-md">
-        <p className="mb-4 text-xl leading-normal font-bold md:text-2xl text-[#0f2942] dark:text-[#f4d48b]">
+        <p className="mb-4 text-xl leading-normal font-bold text-[#0f2942] md:text-2xl dark:text-[#f4d48b]">
           Không tìm thấy trang yêu cầu.
         </p>
         <p className="mb-8 text-gray-600 dark:text-gray-300">
-          Nội dung bạn đang tìm kiếm có thể đã thay đổi đường dẫn hoặc không còn tồn tại trên Law Blog.
+          Nội dung bạn đang tìm kiếm có thể đã thay đổi đường dẫn hoặc không còn tồn tại trên Law
+          Blog.
         </p>
         <Link
           href="/"
