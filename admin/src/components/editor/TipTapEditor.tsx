@@ -16,6 +16,7 @@ import TableCell from "@tiptap/extension-table-cell";
 import Placeholder from "@tiptap/extension-placeholder";
 
 import { EditorToolbar } from "./EditorToolbar";
+import { EditorBubbleMenu } from "./EditorBubbleMenu";
 import { uploadImageToStorage } from "@/lib/storage";
 import { toast } from "sonner";
 import { useState, useCallback } from "react";
@@ -74,7 +75,7 @@ export function TipTapEditor({
       }),
       Underline,
       TextAlign.configure({
-        types: ["heading", "paragraph"],
+        types: ["heading", "paragraph", "blockquote", "listItem"],
       }),
       TextStyle,
       Color,
@@ -150,17 +151,20 @@ export function TipTapEditor({
   });
 
   return (
-    <div className="relative border border-gray-200 dark:border-slate-700 rounded-xl bg-white dark:bg-slate-900 shadow-sm transition-colors">
-      {/* Thanh công cụ Word */}
+    <div className="tiptap-editor-container relative border border-gray-200 dark:border-[#1c2a3a] rounded-xl bg-white dark:bg-[#0f1a26] shadow-xs transition-colors">
+      {/* Thanh công cụ Word di chuyển bám màn hình */}
       <EditorToolbar
         editor={editor}
         onImageSelect={(file) => editor && handleUploadAndInsert(file, editor)}
       />
 
+      {/* Mini Bubble Menu nổi tại chỗ khi bôi đen văn bản */}
+      <EditorBubbleMenu editor={editor} />
+
       {/* Hiệu ứng loading khi đang upload ảnh ngầm */}
       {isUploading && (
-        <div className="absolute inset-0 bg-white/70 dark:bg-slate-900/70 backdrop-blur-[1px] z-30 flex flex-col items-center justify-center rounded-xl transition-all">
-          <Loader2 className="w-8 h-8 text-[#1E3A8A] dark:text-blue-500 animate-spin mb-2" />
+        <div className="absolute inset-0 bg-white/70 dark:bg-[#0f1a26]/70 backdrop-blur-[1px] z-40 flex flex-col items-center justify-center rounded-xl transition-all">
+          <Loader2 className="w-8 h-8 text-[#0f2942] dark:text-[#f4d48b] animate-spin mb-2" />
           <p className="text-sm font-medium text-gray-700 dark:text-slate-200">
             Đang tải ảnh lên Supabase Storage...
           </p>

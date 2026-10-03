@@ -208,17 +208,17 @@ export function PostForm({ initialData, taxonomies }: PostFormProps) {
 
   return (
     <div className="space-y-6 pb-20">
-      {/* Header Điều hướng & Thao tác */}
-      <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4 bg-white dark:bg-slate-900 p-4 rounded-xl border border-gray-200 dark:border-slate-800 shadow-sm transition-colors sticky top-4 z-30">
+      {/* Header Điều hướng & Thao tác (Đứng yên cố định ở đầu trang, không trôi) */}
+      <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4 bg-white dark:bg-[#0f1a26] p-4 rounded-xl border border-gray-200 dark:border-[#1c2a3a] shadow-xs transition-colors">
         <div className="flex items-center gap-3">
           <Link
             href="/dashboard/posts"
-            className="p-2 rounded-lg hover:bg-gray-100 dark:hover:bg-slate-800 text-gray-500 hover:text-gray-900 dark:text-slate-400 dark:hover:text-slate-100 transition-colors"
+            className="p-2 rounded-lg hover:bg-gray-100 dark:hover:bg-[#1c2a3a] text-gray-500 hover:text-[#0f2942] dark:text-slate-400 dark:hover:text-[#f4d48b] transition-colors"
           >
             <ArrowLeft className="w-5 h-5" />
           </Link>
           <div>
-            <h1 className="text-lg font-bold text-gray-900 dark:text-slate-50">
+            <h1 className="font-serif text-xl font-bold text-[#0f2942] dark:text-slate-50">
               {initialData?.id ? "Chỉnh sửa bài viết" : "Soạn bài viết mới"}
             </h1>
             <p className="text-xs text-gray-500 dark:text-slate-400">
@@ -232,7 +232,7 @@ export function PostForm({ initialData, taxonomies }: PostFormProps) {
             type="button"
             disabled={isPending}
             onClick={() => handleSave(false)}
-            className="flex items-center gap-1.5 px-4 py-2 rounded-lg border border-gray-300 dark:border-slate-700 bg-white dark:bg-slate-800 hover:bg-gray-50 dark:hover:bg-slate-700/70 text-gray-700 dark:text-slate-200 text-sm font-medium transition-all shadow-sm disabled:opacity-50"
+            className="flex items-center gap-1.5 px-4 py-2 rounded-lg border border-gray-300 dark:border-[#1c2a3a] bg-white dark:bg-[#0f1a26] hover:bg-gray-50 dark:hover:bg-[#162536] text-gray-700 dark:text-slate-200 text-sm font-medium transition-all shadow-xs disabled:opacity-50"
           >
             {isPending ? <Loader2 className="w-4 h-4 animate-spin" /> : <Save className="w-4 h-4" />}
             Lưu bản nháp
@@ -241,7 +241,7 @@ export function PostForm({ initialData, taxonomies }: PostFormProps) {
             type="button"
             disabled={isPending}
             onClick={() => handleSave(true)}
-            className="flex items-center gap-1.5 px-4 py-2 rounded-lg bg-[#1E3A8A] hover:bg-[#152C69] dark:bg-blue-600 dark:hover:bg-blue-700 text-white text-sm font-medium transition-all shadow-sm shadow-blue-900/10 disabled:opacity-50"
+            className="flex items-center gap-1.5 px-4 py-2 rounded-lg bg-[#0f2942] hover:bg-[#163a5c] text-white dark:bg-[#c29b38] dark:hover:bg-[#d6ad44] dark:text-[#080e15] text-sm font-semibold transition-all shadow-xs disabled:opacity-50"
           >
             {isPending ? <Loader2 className="w-4 h-4 animate-spin" /> : <Send className="w-4 h-4" />}
             Xuất bản ngay
