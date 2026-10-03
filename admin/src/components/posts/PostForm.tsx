@@ -91,13 +91,201 @@ export function PostForm({ initialData, taxonomies }: PostFormProps) {
   // Auto-save State & Refs
   const isDirtyRef = useRef(false);
   const isSavingRef = useRef(false);
+  const debounceTimerRef = useRef<NodeJS.Timeout | null>(null);
   const [autoSaveStatus, setAutoSaveStatus] = useState<"idle" | "unsaved" | "saving" | "saved" | "error">("idle");
   const [lastSavedTime, setLastSavedTime] = useState<string | null>(null);
 
+  // Ref lưu dữ liệu mới nhất (Single Source of Truth) để hàm performAutoSave không phụ thuộc state, tránh reset bộ đếm khi gõ
+  const formDataRef = useRef({
+    currentPostId,
+    title,
+    slug,
+    excerpt,
+    content,
+    coverImage,
+    seoTitle,
+    seoDescription,
+    selectedCategories,
+    selectedTags,
+    selectedLegalDocIds,
+  });
+
+  useEffect(() => {
+    formDataRef.current = {
+      currentPostId,
+      title,
+      slug,
+      excerpt,
+      content,
+      coverImage,
+      seoTitle,
+      seoDescription,
+      selectedCategories,
+      selectedTags,
+      selectedLegalDocIds,
+    };
+  }, [
+    currentPostId,
+    title,
+    slug,
+    excerpt,
+    content,
+    coverImage,
+    seoTitle,
+    seoDescription,
+    selectedCategories,
+    selectedTags,
+    selectedLegalDocIds,
+  ]);
+
+  // Hàm thực thi Tự động lưu bản nháp vào Database (Độc lập hoàn toàn, không phụ thuộc state)
+  const performAutoSave = useCallback(async () => {
+    if (isSavingRef.current || !isDirtyRef.current) return;
+
+    const data = formDataRef.current;
+    const trimmedTitle = data.title.trim();
+    const trimmedContent = data.content.trim();
+
+    // Bỏ qua nếu cả tiêu đề và nội dung đều hoàn toàn rỗng
+    if (!trimmedTitle && (!trimmedContent || trimmedContent === "<p></p>")) return;
+
+    isSavingRef.current = true;
+    setAutoSaveStatus("saving");
+
+    try {
+      const payload = {
+        id: data.currentPostId,
+        title: trimmedTitle || "Bản nháp tự động",
+        slug: data.slug,
+        excerpt: data.excerpt,
+        content: data.content,
+        coverImage: data.coverImage,
+        seoTitle: data.seoTitle || trimmedTitle,
+        seoDescription: data.seoDescription || data.excerpt,
+        categoryNames: data.selectedCategories,
+        tagNames: data.selectedTags,
+        legalDocIds: data.selectedLegalDocIds,
+      };
+
+      const res = await autoSavePostAction(payload);
+
+      if (res.success && res.id) {
+        isDirtyRef.current = false;
+        setAutoSaveStatus("saved");
+        const now = new Date().toLocaleTimeString("vi-VN", {
+          hour: "2-digit",
+          minute: "2-digit",
+          second: "2-digit",
+        });
+        setLastSavedTime(now);
+
+        // Nếu đây là bài viết mới được tạo ID lần đầu qua auto-save:
+        if (!data.currentPostId) {
+          setCurrentPostId(res.id);
+          window.history.replaceState(null, "", `/dashboard/posts/${res.id}/edit`);
+        }
+
+        // Lưu bản đệm vào LocalStorage
+        try {
+          localStorage.setItem(
+            `law_blog_draft_${res.id}`,
+            JSON.stringify({ ...payload, id: res.id, savedAt: new Date().toISOString() })
+          );
+        } catch {}
+      } else {
+        setAutoSaveStatus("error");
+      }
+    } catch (err) {
+      console.error("Auto-save error:", err);
+      setAutoSaveStatus("error");
+    } finally {
+      isSavingRef.current = false;
+    }
+  }, []); // ZERO dependencies -> Hàm luôn ổn định, không bị hủy/tạo lại
+
+  // Hàm đánh dấu có thay đổi và kích hoạt lưu debounce sau 1.5 giây
   const markDirty = useCallback(() => {
     isDirtyRef.current = true;
     setAutoSaveStatus("unsaved");
+
+    if (debounceTimerRef.current) {
+      clearTimeout(debounceTimerRef.current);
+    }
+
+    // Sau khi dừng gõ 1.5 giây -> Lưu ngay lập tức
+    debounceTimerRef.current = setTimeout(() => {
+      if (isDirtyRef.current) {
+        performAutoSave();
+      }
+    }, 1500);
+  }, [performAutoSave]);
+
+  // Bộ hẹn giờ liên tục: Cứ mỗi 10 giây nếu có thay đổi là tự lưu ngay
+  useEffect(() => {
+    const interval = setInterval(() => {
+      if (isDirtyRef.current) {
+        performAutoSave();
+      }
+    }, 10000);
+
+    return () => clearInterval(interval);
+  }, [performAutoSave]);
+
+  // Dọn dẹp debounce timer khi unmount
+  useEffect(() => {
+    return () => {
+      if (debounceTimerRef.current) {
+        clearTimeout(debounceTimerRef.current);
+      }
+    };
   }, []);
+
+  // Cảnh báo người dùng nếu vô tình đóng tab khi có thay đổi chưa lưu
+  useEffect(() => {
+    const handleBeforeUnload = (e: BeforeUnloadEvent) => {
+      if (isDirtyRef.current) {
+        e.preventDefault();
+        e.returnValue = "";
+      }
+    };
+    window.addEventListener("beforeunload", handleBeforeUnload);
+    return () => window.removeEventListener("beforeunload", handleBeforeUnload);
+  }, []);
+
+  // Kiểm tra khôi phục bản nháp từ LocalStorage nếu tạo bài mới sau khi bị sự cố
+  useEffect(() => {
+    if (!initialData?.id) {
+      try {
+        const localSaved = localStorage.getItem("law_blog_draft_new");
+        if (localSaved) {
+          const parsed = JSON.parse(localSaved);
+          if (parsed?.title || parsed?.content) {
+            toast("Phát hiện bản nháp chưa lưu trước đó", {
+              description: "Hệ thống tìm thấy nội dung soạn thảo dở dang. Bạn có muốn khôi phục lại không?",
+              action: {
+                label: "Khôi phục",
+                onClick: () => {
+                  if (parsed.title) setTitle(parsed.title);
+                  if (parsed.slug) setSlug(parsed.slug);
+                  if (parsed.excerpt) setExcerpt(parsed.excerpt);
+                  if (parsed.content) setContent(parsed.content);
+                  if (parsed.coverImage) setCoverImage(parsed.coverImage);
+                  if (parsed.seoTitle) setSeoTitle(parsed.seoTitle);
+                  if (parsed.seoDescription) setSeoDescription(parsed.seoDescription);
+                  if (parsed.categoryNames) setSelectedCategories(parsed.categoryNames);
+                  if (parsed.tagNames) setSelectedTags(parsed.tagNames);
+                  markDirty();
+                  toast.success("Đã khôi phục nội dung bản nháp!");
+                },
+              },
+            });
+          }
+        }
+      } catch {
+        // Bỏ qua lỗi
+      }
+    }
+  }, [initialData?.id, markDirty]);
 
   // Tự động sinh slug khi thay đổi tiêu đề (nếu chưa gõ slug thủ công)
   const handleTitleChange = (val: string) => {
@@ -197,168 +385,6 @@ export function PostForm({ initialData, taxonomies }: PostFormProps) {
     markDirty();
   };
 
-  // Hàm thực thi Tự động lưu bản nháp vào Database
-  const performAutoSave = useCallback(async () => {
-    if (isSavingRef.current || !isDirtyRef.current) return;
-
-    const trimmedTitle = title.trim();
-    const trimmedContent = content.trim();
-
-    // Không tự lưu nếu cả tiêu đề và nội dung đều hoàn toàn rỗng
-    if (!trimmedTitle && (!trimmedContent || trimmedContent === "<p></p>")) return;
-
-    isSavingRef.current = true;
-    setAutoSaveStatus("saving");
-
-    try {
-      const payload = {
-        id: currentPostId,
-        title: trimmedTitle || "Bản nháp tự động",
-        slug,
-        excerpt,
-        content,
-        coverImage,
-        seoTitle: seoTitle || trimmedTitle,
-        seoDescription: seoDescription || excerpt,
-        categoryNames: selectedCategories,
-        tagNames: selectedTags,
-        legalDocIds: selectedLegalDocIds,
-      };
-
-      const res = await autoSavePostAction(payload);
-
-      if (res.success && res.id) {
-        isDirtyRef.current = false;
-        setAutoSaveStatus("saved");
-        setLastSavedTime(
-          new Date().toLocaleTimeString("vi-VN", {
-            hour: "2-digit",
-            minute: "2-digit",
-            second: "2-digit",
-          })
-        );
-
-        // Nếu đây là bài viết mới được tạo ID lần đầu qua auto-save:
-        if (!currentPostId) {
-          setCurrentPostId(res.id);
-          window.history.replaceState(null, "", `/dashboard/posts/${res.id}/edit`);
-        }
-
-        // Lưu bản đệm vào LocalStorage để phòng ngừa đứt mạng
-        try {
-          localStorage.setItem(
-            `law_blog_draft_${res.id}`,
-            JSON.stringify({ ...payload, id: res.id, savedAt: new Date().toISOString() })
-          );
-        } catch {
-          // Bỏ qua lỗi quota của localStorage
-        }
-      } else {
-        setAutoSaveStatus("error");
-      }
-    } catch (err) {
-      console.error("Auto-save error:", err);
-      setAutoSaveStatus("error");
-    } finally {
-      isSavingRef.current = false;
-    }
-  }, [
-    currentPostId,
-    title,
-    slug,
-    excerpt,
-    content,
-    coverImage,
-    seoTitle,
-    seoDescription,
-    selectedCategories,
-    selectedTags,
-    selectedLegalDocIds,
-  ]);
-
-  // Bộ hẹn giờ 1: Định kỳ tự động lưu sau mỗi 30 giây nếu có thay đổi
-  useEffect(() => {
-    const interval = setInterval(() => {
-      if (isDirtyRef.current) {
-        performAutoSave();
-      }
-    }, 30000);
-
-    return () => clearInterval(interval);
-  }, [performAutoSave]);
-
-  // Bộ hẹn giờ 2: Debounce tự động lưu sau 4 giây ngừng thao tác
-  useEffect(() => {
-    if (!isDirtyRef.current) return;
-
-    const timeout = setTimeout(() => {
-      if (isDirtyRef.current) {
-        performAutoSave();
-      }
-    }, 4000);
-
-    return () => clearTimeout(timeout);
-  }, [
-    title,
-    content,
-    excerpt,
-    slug,
-    coverImage,
-    seoTitle,
-    seoDescription,
-    selectedCategories,
-    selectedTags,
-    selectedLegalDocIds,
-    performAutoSave,
-  ]);
-
-  // Cảnh báo người dùng nếu vô tình đóng tab khi có thay đổi chưa lưu
-  useEffect(() => {
-    const handleBeforeUnload = (e: BeforeUnloadEvent) => {
-      if (isDirtyRef.current) {
-        e.preventDefault();
-        e.returnValue = "";
-      }
-    };
-    window.addEventListener("beforeunload", handleBeforeUnload);
-    return () => window.removeEventListener("beforeunload", handleBeforeUnload);
-  }, []);
-
-  // Kiểm tra khôi phục bản nháp từ LocalStorage nếu tạo bài mới sau khi bị sự cố
-  useEffect(() => {
-    if (!initialData?.id) {
-      try {
-        const localSaved = localStorage.getItem("law_blog_draft_new");
-        if (localSaved) {
-          const parsed = JSON.parse(localSaved);
-          if (parsed?.title || parsed?.content) {
-            toast("Phát hiện bản nháp chưa lưu trước đó", {
-              description: "Hệ thống tìm thấy nội dung soạn thảo dở dang. Bạn có muốn khôi phục lại không?",
-              action: {
-                label: "Khôi phục",
-                onClick: () => {
-                  if (parsed.title) setTitle(parsed.title);
-                  if (parsed.slug) setSlug(parsed.slug);
-                  if (parsed.excerpt) setExcerpt(parsed.excerpt);
-                  if (parsed.content) setContent(parsed.content);
-                  if (parsed.coverImage) setCoverImage(parsed.coverImage);
-                  if (parsed.seoTitle) setSeoTitle(parsed.seoTitle);
-                  if (parsed.seoDescription) setSeoDescription(parsed.seoDescription);
-                  if (parsed.categoryNames) setSelectedCategories(parsed.categoryNames);
-                  if (parsed.tagNames) setSelectedTags(parsed.tagNames);
-                  markDirty();
-                  toast.success("Đã khôi phục nội dung bản nháp!");
-                },
-              },
-            });
-          }
-        }
-      } catch {
-        // Bỏ qua lỗi
-      }
-    }
-  }, [initialData?.id, markDirty]);
-
   // Lưu hoặc Xuất bản bài viết thủ công
   const handleSave = (publish: boolean) => {
     if (!title.trim()) {
@@ -438,38 +464,38 @@ export function PostForm({ initialData, taxonomies }: PostFormProps) {
         </div>
 
         <div className="flex items-center flex-wrap gap-2.5 self-end sm:self-center shrink-0">
-          {/* Chỉ báo trạng thái Tự động lưu ngầm */}
-          <div className="flex items-center gap-1.5 text-xs px-3 py-1.5 rounded-full border border-gray-200 dark:border-[#1c2a3a] bg-gray-50 dark:bg-[#080e15]/50 transition-all select-none">
+          {/* Chỉ báo trạng thái Tự động lưu ngầm liên tục */}
+          <div className="flex items-center gap-1.5 text-xs px-3.5 py-1.5 rounded-full border border-gray-200 dark:border-[#1c2a3a] bg-gray-50 dark:bg-[#080e15]/60 transition-all select-none shadow-2xs">
             {autoSaveStatus === "saving" && (
               <>
                 <Loader2 className="w-3.5 h-3.5 text-amber-500 animate-spin" />
-                <span className="text-amber-600 dark:text-amber-400 font-medium">Đang tự động lưu...</span>
+                <span className="text-amber-600 dark:text-amber-400 font-medium">Đang lưu vào Database...</span>
               </>
             )}
             {autoSaveStatus === "saved" && (
               <>
                 <CloudCheck className="w-3.5 h-3.5 text-emerald-600 dark:text-emerald-400" />
                 <span className="text-emerald-700 dark:text-emerald-400 font-medium">
-                  {lastSavedTime ? `Đã lưu lúc ${lastSavedTime}` : "Đã lưu bản nháp"}
+                  {lastSavedTime ? `Đã lưu Database lúc ${lastSavedTime}` : "Đã lưu bản nháp"}
                 </span>
               </>
             )}
             {autoSaveStatus === "unsaved" && (
               <>
-                <Cloud className="w-3.5 h-3.5 text-gray-400 animate-pulse" />
-                <span className="text-gray-500 dark:text-slate-400">Có thay đổi chưa lưu</span>
+                <Cloud className="w-3.5 h-3.5 text-amber-500 animate-pulse" />
+                <span className="text-amber-700 dark:text-amber-300 font-medium">Có thay đổi (sẽ lưu sau 1.5s)</span>
               </>
             )}
             {autoSaveStatus === "error" && (
               <>
                 <CloudOff className="w-3.5 h-3.5 text-red-500" />
-                <span className="text-red-600 dark:text-red-400 font-medium">Lỗi tự lưu (sẽ thử lại)</span>
+                <span className="text-red-600 dark:text-red-400 font-medium">Lỗi kết nối, đang thử lại...</span>
               </>
             )}
             {autoSaveStatus === "idle" && (
               <>
                 <Cloud className="w-3.5 h-3.5 text-gray-400" />
-                <span className="text-gray-400 dark:text-slate-500">Tự động lưu bật</span>
+                <span className="text-gray-500 dark:text-slate-400">Tự động lưu liên tục bật</span>
               </>
             )}
           </div>

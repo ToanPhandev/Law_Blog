@@ -378,6 +378,7 @@ export async function autoSavePostAction(data: PostInputData & { id?: string | n
         select: { id: true, updatedAt: true },
       });
 
+      revalidatePath("/dashboard/posts");
       return { success: true, id: updated.id, updatedAt: updated.updatedAt };
     }
 
@@ -415,6 +416,7 @@ export async function autoSavePostAction(data: PostInputData & { id?: string | n
       select: { id: true, updatedAt: true },
     });
 
+    revalidatePath("/dashboard/posts");
     return { success: true, id: newPost.id, updatedAt: newPost.updatedAt };
   } catch (error: any) {
     console.error("Lỗi khi tự động lưu bản nháp bài viết:", error);
