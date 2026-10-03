@@ -35,8 +35,8 @@ export default async function Page() {
     <AuthorLayout content={authorContent}>
       <div className="space-y-4 text-gray-700 dark:text-gray-300">
         <p>
-          Chào mừng bạn đến với <strong>Công Nhân Pháp Lý</strong> – Trang thông tin, phân tích và tư vấn
-          pháp lý chuyên sâu.
+          Chào mừng bạn đến với <strong>Công Nhân Pháp Lý</strong> – Trang thông tin, phân tích và
+          tư vấn pháp lý chuyên sâu.
         </p>
         {authorUser?.bio ? (
           <p>{authorUser.bio}</p>
@@ -48,8 +48,8 @@ export default async function Page() {
               doanh nghiệp và người dân.
             </p>
             <p>
-              Các bài viết trên Công Nhân Pháp Lý tập trung vào các lĩnh vực: Luật Dân sự, Doanh nghiệp, Đất
-              đai, Lao động, Sở hữu trí tuệ và Thủ tục tố tụng.
+              Các bài viết trên Công Nhân Pháp Lý tập trung vào các lĩnh vực: Luật Dân sự, Doanh
+              nghiệp, Đất đai, Lao động, Sở hữu trí tuệ và Thủ tục tố tụng.
             </p>
           </>
         )}
