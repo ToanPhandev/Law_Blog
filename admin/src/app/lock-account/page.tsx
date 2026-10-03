@@ -108,7 +108,7 @@ function LockAccountContent() {
 
 export default function LockAccountPage() {
   return (
-    <div className="min-h-screen bg-gray-50/50 dark:bg-slate-950 flex flex-col transition-colors">
+    <div className="min-h-screen bg-[#f8fafc] dark:bg-[#080e15] flex flex-col transition-colors">
       <div className="absolute top-6 right-6">
         <Theme variant="tabs" size="sm" themes={["light", "dark", "system"]} />
       </div>
@@ -116,10 +116,10 @@ export default function LockAccountPage() {
       <div className="flex-1 flex flex-col items-center justify-center p-4">
         <div className="w-full max-w-md">
           <div className="flex items-center justify-center gap-3 mb-8">
-            <div className="w-12 h-12 bg-[#1E3A8A] dark:bg-blue-500 rounded-xl flex items-center justify-center shadow-lg">
-              <Scale strokeWidth={1.5} className="w-7 h-7 text-white" />
+            <div className="flex h-12 w-12 items-center justify-center rounded-xl border border-[#c29b38]/30 bg-[#f0f5fa] p-2 text-[#0f2942] shadow-md dark:border-[#c29b38]/40 dark:bg-[#0f1a26] dark:text-[#c29b38]">
+              <Scale strokeWidth={1.5} className="w-7 h-7" />
             </div>
-            <span className="text-3xl font-bold tracking-tight text-[#1E3A8A] dark:text-slate-50">Công Nhân Pháp Lý</span>
+            <span className="font-serif text-3xl font-bold tracking-tight text-[#0F2942] dark:text-gray-100">Công Nhân Pháp Lý</span>
           </div>
 
           <Suspense fallback={<div className="text-center p-8 text-gray-500">Đang tải biểu mẫu bảo mật...</div>}>

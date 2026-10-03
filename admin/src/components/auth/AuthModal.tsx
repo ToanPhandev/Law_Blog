@@ -101,15 +101,15 @@ export function AuthModal({
             </div>
           ) : (
             <div
-              className="flex size-11 shrink-0 items-center justify-center rounded-xl bg-[#1E3A8A] dark:bg-blue-500 shadow-sm"
+              className="flex size-12 shrink-0 items-center justify-center rounded-xl border border-[#c29b38]/30 bg-[#f0f5fa] p-2 text-[#0f2942] shadow-sm dark:border-[#c29b38]/40 dark:bg-[#0f1a26] dark:text-[#c29b38]"
               aria-hidden="true"
             >
-              <Scale strokeWidth={1.5} className="w-6 h-6 text-white" />
+              <Scale strokeWidth={1.5} className="w-6 h-6" />
             </div>
           )}
           
           <DialogHeader>
-            <DialogTitle className="sm:text-center">
+            <DialogTitle className="sm:text-center font-serif text-xl text-[#0F2942] dark:text-slate-100">
               {view === "login" && "Chào mừng trở lại"}
               {view === "register" && "Tạo tài khoản mới"}
               {view === "pending_approval" && "Chờ phê duyệt"}
@@ -157,14 +157,14 @@ export function AuthModal({
               <button 
                 type="button" 
                 onClick={() => setView("forgot_password")}
-                className="text-sm font-medium text-blue-600 dark:text-blue-400 hover:underline"
+                className="text-sm font-medium text-[#0F2942] hover:text-[#B45309] dark:text-[#F4D48B] dark:hover:text-[#FDE68A] hover:underline transition-colors"
               >
                 Quên mật khẩu?
               </button>
               <button 
                 type="button" 
                 onClick={() => setView("register")}
-                className="text-sm underline hover:no-underline text-gray-900 dark:text-slate-50"
+                className="text-sm underline hover:no-underline text-[#0F2942] dark:text-slate-200 hover:text-[#B45309] dark:hover:text-[#F4D48B] transition-colors"
               >
                 Chưa có tài khoản? Đăng ký
               </button>
@@ -209,7 +209,7 @@ export function AuthModal({
               <button 
                 type="button" 
                 onClick={() => setView("login")}
-                className="text-sm underline hover:no-underline text-gray-900 dark:text-slate-50"
+                className="text-sm underline hover:no-underline text-[#0F2942] dark:text-slate-200 hover:text-[#B45309] dark:hover:text-[#F4D48B] transition-colors"
               >
                 Đã có tài khoản? Đăng nhập
               </button>

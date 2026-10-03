@@ -26,10 +26,10 @@ export default function ClientLayout({ children, role }: { children: React.React
       {/* Sidebar */}
       <div className="w-64 bg-white dark:bg-[#0f1a26] border-r border-gray-200 dark:border-[#1c2a3a] flex flex-col shadow-sm transition-colors">
         <div className="h-16 flex items-center px-6 border-b border-gray-200 dark:border-[#1c2a3a] gap-3">
-          <div className="w-8 h-8 bg-[#0F2942] border border-[#C29B38]/40 rounded-lg flex items-center justify-center shadow-sm">
-            <Scale strokeWidth={1.75} className="w-5 h-5 text-[#C29B38]" />
+          <div className="flex h-9 w-9 items-center justify-center rounded-xl border border-[#c29b38]/30 bg-[#f0f5fa] p-1.5 text-[#0f2942] shadow-sm dark:border-[#c29b38]/40 dark:bg-[#0f1a26] dark:text-[#c29b38]">
+            <Scale strokeWidth={1.75} className="w-5 h-5" />
           </div>
-          <span className="font-serif text-lg font-bold text-[#0F2942] dark:text-slate-50 tracking-tight">Công Nhân Pháp Lý</span>
+          <span className="font-serif text-lg font-bold text-[#0F2942] dark:text-slate-100 tracking-tight">Công Nhân Pháp Lý</span>
         </div>
         
         <div className="px-4 py-4">
@@ -43,11 +43,11 @@ export default function ClientLayout({ children, role }: { children: React.React
                   href={item.href}
                   className={`flex items-center px-3 py-2 rounded-lg text-sm font-medium transition-colors ${
                     isActive 
-                      ? "bg-[#0F2942] text-white dark:bg-[#1c2a3a] dark:text-[#C29B38] dark:border dark:border-[#C29B38]/30 shadow-sm" 
-                      : "text-gray-600 dark:text-slate-400 hover:bg-gray-100 dark:hover:bg-[#1c2a3a]/50 hover:text-[#0F2942] dark:hover:text-[#C29B38]"
+                      ? "bg-[#0F2942] text-white dark:bg-[#1c2a3a] dark:text-[#F4D48B] dark:border dark:border-[#C29B38]/40 shadow-sm" 
+                      : "text-gray-600 dark:text-slate-300 hover:bg-[#F0F5FA] dark:hover:bg-[#1c2a3a]/60 hover:text-[#0F2942] dark:hover:text-[#F4D48B]"
                   }`}
                 >
-                  <item.icon className={`mr-3 h-5 w-5 ${isActive ? "text-white dark:text-[#C29B38]" : "text-gray-400 dark:text-slate-500"}`} />
+                  <item.icon className={`mr-3 h-5 w-5 ${isActive ? "text-white dark:text-[#F4D48B]" : "text-gray-400 dark:text-slate-400"}`} />
                   {item.name}
                 </Link>
               );

@@ -1,7 +1,14 @@
 import type { Metadata } from "next";
+import { Lora } from "next/font/google";
 import "./globals.css";
 import { Toaster } from "sonner";
 import { ThemeProvider } from "@/components/ThemeProvider";
+
+const lora = Lora({
+  subsets: ["latin", "vietnamese"],
+  display: "swap",
+  variable: "--font-lora",
+});
 
 export const metadata: Metadata = {
   title: "Admin Dashboard - Công Nhân Pháp Lý",
@@ -17,7 +24,7 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="vi" suppressHydrationWarning>
+    <html lang="vi" suppressHydrationWarning className={lora.variable}>
       <body className="antialiased min-h-screen bg-[#f8fafc] dark:bg-[#080e15] text-[#0f172a] dark:text-[#e2e8f0] transition-colors">
         <ThemeProvider attribute="class" defaultTheme="system" enableSystem disableTransitionOnChange>
           {children}
