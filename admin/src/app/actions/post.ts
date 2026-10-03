@@ -281,3 +281,144 @@ export async function togglePublishAction(id: string) {
     return { error: `Không thể cập nhật: ${error.message}` };
   }
 }
+
+/**
+ * Tự động lưu bản nháp ngầm vào Database (Auto-save)
+ * Dành cho tác giả đang viết dang dở, tránh mất mát dữ liệu
+ */
+export async function autoSavePostAction(data: PostInputData & { id?: string | null }) {
+  const session = await auth();
+  const userId = (session?.user as any)?.id;
+  const userRole = (session?.user as any)?.role;
+
+  if (!userId) {
+    return { error: "Bạn chưa đăng nhập hoặc phiên làm việc đã hết hạn." };
+  }
+
+  const trimmedTitle = data.title?.trim();
+  const trimmedContent = data.content?.trim();
+
+  // Bỏ qua nếu hoàn toàn chưa gõ tiêu đề và nội dung
+  if (!trimmedTitle && (!trimmedContent || trimmedContent === "<p></p>")) {
+    return { error: "Bài viết chưa có nội dung để lưu." };
+  }
+
+  try {
+    const finalTitle = trimmedTitle || `Bản nháp tự động - ${new Date().toLocaleTimeString("vi-VN")}`;
+
+    // Xử lý Chuyên mục (connectOrCreate)
+    const categoryConnect = (data.categoryNames || [])
+      .map((name) => name.trim())
+      .filter(Boolean)
+      .map((name) => ({
+        where: { name },
+        create: { name, slug: generateSlug(name) },
+      }));
+
+    // Xử lý Thẻ Tag (connectOrCreate)
+    const tagConnect = (data.tagNames || [])
+      .map((name) => name.trim())
+      .filter(Boolean)
+      .map((name) => ({
+        where: { name },
+        create: { name, slug: generateSlug(name) },
+      }));
+
+    // Xử lý Văn bản luật liên quan
+    const legalDocConnect = (data.legalDocIds || []).map((docId) => ({ id: docId }));
+
+    // TH1: Bài viết đã tồn tại (Đang sửa hoặc đã từng được auto-save tạo ID)
+    if (data.id) {
+      const existingPost = await prisma.post.findUnique({
+        where: { id: data.id },
+        select: { authorId: true, slug: true, published: true },
+      });
+
+      if (!existingPost) {
+        return { error: "Bài viết không tồn tại." };
+      }
+
+      if (userRole !== "SUPERADMIN" && existingPost.authorId !== userId) {
+        return { error: "Bạn không có quyền chỉnh sửa bài viết này." };
+      }
+
+      let finalSlug = existingPost.slug;
+      if (data.slug && data.slug !== existingPost.slug) {
+        const candidateSlug = generateSlug(data.slug);
+        const conflict = await prisma.post.findUnique({ where: { slug: candidateSlug } });
+        if (!conflict || conflict.id === data.id) {
+          finalSlug = candidateSlug;
+        }
+      }
+
+      const updated = await prisma.post.update({
+        where: { id: data.id },
+        data: {
+          title: finalTitle,
+          slug: finalSlug,
+          excerpt: data.excerpt?.trim() || null,
+          content: data.content || "",
+          coverImage: data.coverImage || null,
+          published: existingPost.published, // Giữ nguyên trạng thái xuất bản
+          seoTitle: data.seoTitle?.trim() || finalTitle,
+          seoDescription: data.seoDescription?.trim() || data.excerpt?.trim() || null,
+          categories: {
+            set: [],
+            connectOrCreate: categoryConnect,
+          },
+          tags: {
+            set: [],
+            connectOrCreate: tagConnect,
+          },
+          legalDocs: {
+            set: [],
+            connect: legalDocConnect,
+          },
+        },
+        select: { id: true, updatedAt: true },
+      });
+
+      return { success: true, id: updated.id, updatedAt: updated.updatedAt };
+    }
+
+    // TH2: Bài viết hoàn toàn mới -> Tạo bản nháp đầu tiên vào DB
+    let baseSlug = (data.slug?.trim() ? generateSlug(data.slug) : generateSlug(finalTitle)) || "ban-nhap";
+    let finalSlug = baseSlug;
+    let count = 1;
+
+    while (await prisma.post.findUnique({ where: { slug: finalSlug } })) {
+      finalSlug = `${baseSlug}-${count}`;
+      count++;
+    }
+
+    const newPost = await prisma.post.create({
+      data: {
+        title: finalTitle,
+        slug: finalSlug,
+        excerpt: data.excerpt?.trim() || null,
+        content: data.content || "",
+        coverImage: data.coverImage || null,
+        published: false, // Luôn lưu dạng bản nháp khi tự động lưu
+        seoTitle: data.seoTitle?.trim() || finalTitle,
+        seoDescription: data.seoDescription?.trim() || data.excerpt?.trim() || null,
+        authorId: userId,
+        categories: {
+          connectOrCreate: categoryConnect,
+        },
+        tags: {
+          connectOrCreate: tagConnect,
+        },
+        legalDocs: {
+          connect: legalDocConnect,
+        },
+      },
+      select: { id: true, updatedAt: true },
+    });
+
+    return { success: true, id: newPost.id, updatedAt: newPost.updatedAt };
+  } catch (error: any) {
+    console.error("Lỗi khi tự động lưu bản nháp bài viết:", error);
+    return { error: `Lỗi tự lưu: ${error.message || "Lỗi kết nối"}` };
+  }
+}
+

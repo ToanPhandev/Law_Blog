@@ -1,11 +1,11 @@
 "use client";
 
-import { useState, useTransition, useRef } from "react";
+import { useState, useTransition, useRef, useEffect, useCallback } from "react";
 import { useRouter } from "next/navigation";
 import { TipTapEditor } from "@/components/editor/TipTapEditor";
 import { generateSlug } from "@/lib/slug";
 import { uploadImageToStorage, deleteImageFromStorage } from "@/lib/storage";
-import { createPostAction, updatePostAction } from "@/app/actions/post";
+import { createPostAction, updatePostAction, autoSavePostAction } from "@/app/actions/post";
 import { toast } from "sonner";
 import {
   RefreshCw,
@@ -22,6 +22,9 @@ import {
   Loader2,
   ArrowLeft,
   Eye,
+  Cloud,
+  CloudCheck,
+  CloudOff,
 } from "lucide-react";
 import Link from "next/link";
 import Image from "next/image";
@@ -51,6 +54,9 @@ interface PostFormProps {
 export function PostForm({ initialData, taxonomies }: PostFormProps) {
   const router = useRouter();
   const [isPending, startTransition] = useTransition();
+
+  // ID bài viết hiện tại (có thể là bài cũ, hoặc bài mới vừa được auto-save gán ID)
+  const [currentPostId, setCurrentPostId] = useState<string | null>(initialData?.id || null);
 
   // Form State
   const [title, setTitle] = useState(initialData?.title || "");
@@ -82,9 +88,21 @@ export function PostForm({ initialData, taxonomies }: PostFormProps) {
 
   const fileInputRef = useRef<HTMLInputElement | null>(null);
 
+  // Auto-save State & Refs
+  const isDirtyRef = useRef(false);
+  const isSavingRef = useRef(false);
+  const [autoSaveStatus, setAutoSaveStatus] = useState<"idle" | "unsaved" | "saving" | "saved" | "error">("idle");
+  const [lastSavedTime, setLastSavedTime] = useState<string | null>(null);
+
+  const markDirty = useCallback(() => {
+    isDirtyRef.current = true;
+    setAutoSaveStatus("unsaved");
+  }, []);
+
   // Tự động sinh slug khi thay đổi tiêu đề (nếu chưa gõ slug thủ công)
   const handleTitleChange = (val: string) => {
     setTitle(val);
+    markDirty();
     if (!isManualSlug) {
       setSlug(generateSlug(val));
     }
@@ -94,6 +112,7 @@ export function PostForm({ initialData, taxonomies }: PostFormProps) {
     const freshSlug = generateSlug(title);
     setSlug(freshSlug);
     setIsManualSlug(false);
+    markDirty();
     toast.info("Đã tái tạo đường dẫn chuẩn SEO từ tiêu đề.");
   };
 
@@ -105,6 +124,7 @@ export function PostForm({ initialData, taxonomies }: PostFormProps) {
       const result = await uploadImageToStorage(file);
       if (result.success && result.url) {
         setCoverImage(result.url);
+        markDirty();
         toast.success("Tải ảnh bìa thành công!", { id: toastId });
       } else {
         toast.error(result.error || "Không thể tải ảnh bìa.", { id: toastId });
@@ -120,6 +140,7 @@ export function PostForm({ initialData, taxonomies }: PostFormProps) {
     if (coverImage) {
       deleteImageFromStorage(coverImage);
       setCoverImage("");
+      markDirty();
       toast.info("Đã gỡ ảnh bìa.");
     }
   };
@@ -137,10 +158,12 @@ export function PostForm({ initialData, taxonomies }: PostFormProps) {
     }
     setSelectedCategories([...selectedCategories, trimmed]);
     setNewCategoryInput("");
+    markDirty();
   };
 
   const handleRemoveCategory = (name: string) => {
     setSelectedCategories(selectedCategories.filter((c) => c !== name));
+    markDirty();
   };
 
   // Thêm Thẻ Tag
@@ -156,10 +179,12 @@ export function PostForm({ initialData, taxonomies }: PostFormProps) {
     }
     setSelectedTags([...selectedTags, trimmed]);
     setNewTagInput("");
+    markDirty();
   };
 
   const handleRemoveTag = (name: string) => {
     setSelectedTags(selectedTags.filter((t) => t !== name));
+    markDirty();
   };
 
   // Toggle Văn bản luật
@@ -169,9 +194,172 @@ export function PostForm({ initialData, taxonomies }: PostFormProps) {
     } else {
       setSelectedLegalDocIds([...selectedLegalDocIds, id]);
     }
+    markDirty();
   };
 
-  // Lưu hoặc Xuất bản bài viết
+  // Hàm thực thi Tự động lưu bản nháp vào Database
+  const performAutoSave = useCallback(async () => {
+    if (isSavingRef.current || !isDirtyRef.current) return;
+
+    const trimmedTitle = title.trim();
+    const trimmedContent = content.trim();
+
+    // Không tự lưu nếu cả tiêu đề và nội dung đều hoàn toàn rỗng
+    if (!trimmedTitle && (!trimmedContent || trimmedContent === "<p></p>")) return;
+
+    isSavingRef.current = true;
+    setAutoSaveStatus("saving");
+
+    try {
+      const payload = {
+        id: currentPostId,
+        title: trimmedTitle || "Bản nháp tự động",
+        slug,
+        excerpt,
+        content,
+        coverImage,
+        seoTitle: seoTitle || trimmedTitle,
+        seoDescription: seoDescription || excerpt,
+        categoryNames: selectedCategories,
+        tagNames: selectedTags,
+        legalDocIds: selectedLegalDocIds,
+      };
+
+      const res = await autoSavePostAction(payload);
+
+      if (res.success && res.id) {
+        isDirtyRef.current = false;
+        setAutoSaveStatus("saved");
+        setLastSavedTime(
+          new Date().toLocaleTimeString("vi-VN", {
+            hour: "2-digit",
+            minute: "2-digit",
+            second: "2-digit",
+          })
+        );
+
+        // Nếu đây là bài viết mới được tạo ID lần đầu qua auto-save:
+        if (!currentPostId) {
+          setCurrentPostId(res.id);
+          window.history.replaceState(null, "", `/dashboard/posts/${res.id}/edit`);
+        }
+
+        // Lưu bản đệm vào LocalStorage để phòng ngừa đứt mạng
+        try {
+          localStorage.setItem(
+            `law_blog_draft_${res.id}`,
+            JSON.stringify({ ...payload, id: res.id, savedAt: new Date().toISOString() })
+          );
+        } catch {
+          // Bỏ qua lỗi quota của localStorage
+        }
+      } else {
+        setAutoSaveStatus("error");
+      }
+    } catch (err) {
+      console.error("Auto-save error:", err);
+      setAutoSaveStatus("error");
+    } finally {
+      isSavingRef.current = false;
+    }
+  }, [
+    currentPostId,
+    title,
+    slug,
+    excerpt,
+    content,
+    coverImage,
+    seoTitle,
+    seoDescription,
+    selectedCategories,
+    selectedTags,
+    selectedLegalDocIds,
+  ]);
+
+  // Bộ hẹn giờ 1: Định kỳ tự động lưu sau mỗi 30 giây nếu có thay đổi
+  useEffect(() => {
+    const interval = setInterval(() => {
+      if (isDirtyRef.current) {
+        performAutoSave();
+      }
+    }, 30000);
+
+    return () => clearInterval(interval);
+  }, [performAutoSave]);
+
+  // Bộ hẹn giờ 2: Debounce tự động lưu sau 4 giây ngừng thao tác
+  useEffect(() => {
+    if (!isDirtyRef.current) return;
+
+    const timeout = setTimeout(() => {
+      if (isDirtyRef.current) {
+        performAutoSave();
+      }
+    }, 4000);
+
+    return () => clearTimeout(timeout);
+  }, [
+    title,
+    content,
+    excerpt,
+    slug,
+    coverImage,
+    seoTitle,
+    seoDescription,
+    selectedCategories,
+    selectedTags,
+    selectedLegalDocIds,
+    performAutoSave,
+  ]);
+
+  // Cảnh báo người dùng nếu vô tình đóng tab khi có thay đổi chưa lưu
+  useEffect(() => {
+    const handleBeforeUnload = (e: BeforeUnloadEvent) => {
+      if (isDirtyRef.current) {
+        e.preventDefault();
+        e.returnValue = "";
+      }
+    };
+    window.addEventListener("beforeunload", handleBeforeUnload);
+    return () => window.removeEventListener("beforeunload", handleBeforeUnload);
+  }, []);
+
+  // Kiểm tra khôi phục bản nháp từ LocalStorage nếu tạo bài mới sau khi bị sự cố
+  useEffect(() => {
+    if (!initialData?.id) {
+      try {
+        const localSaved = localStorage.getItem("law_blog_draft_new");
+        if (localSaved) {
+          const parsed = JSON.parse(localSaved);
+          if (parsed?.title || parsed?.content) {
+            toast("Phát hiện bản nháp chưa lưu trước đó", {
+              description: "Hệ thống tìm thấy nội dung soạn thảo dở dang. Bạn có muốn khôi phục lại không?",
+              action: {
+                label: "Khôi phục",
+                onClick: () => {
+                  if (parsed.title) setTitle(parsed.title);
+                  if (parsed.slug) setSlug(parsed.slug);
+                  if (parsed.excerpt) setExcerpt(parsed.excerpt);
+                  if (parsed.content) setContent(parsed.content);
+                  if (parsed.coverImage) setCoverImage(parsed.coverImage);
+                  if (parsed.seoTitle) setSeoTitle(parsed.seoTitle);
+                  if (parsed.seoDescription) setSeoDescription(parsed.seoDescription);
+                  if (parsed.categoryNames) setSelectedCategories(parsed.categoryNames);
+                  if (parsed.tagNames) setSelectedTags(parsed.tagNames);
+                  markDirty();
+                  toast.success("Đã khôi phục nội dung bản nháp!");
+                },
+              },
+            });
+          }
+        }
+      } catch {
+        // Bỏ qua lỗi
+      }
+    }
+  }, [initialData?.id, markDirty]);
+
+  // Lưu hoặc Xuất bản bài viết thủ công
   const handleSave = (publish: boolean) => {
     if (!title.trim()) {
       toast.error("Vui lòng nhập tiêu đề bài viết.");
@@ -198,21 +386,34 @@ export function PostForm({ initialData, taxonomies }: PostFormProps) {
         legalDocIds: selectedLegalDocIds,
       };
 
-      if (initialData?.id) {
-        // Chỉnh sửa bài viết cũ
-        const res = await updatePostAction(initialData.id, payload);
+      const targetId = currentPostId || initialData?.id;
+
+      if (targetId) {
+        // Chỉnh sửa bài viết cũ (hoặc bài mới đã được auto-save tạo ID)
+        const res = await updatePostAction(targetId, payload);
         if (res.error) {
           toast.error(res.error);
         } else {
+          isDirtyRef.current = false;
+          setAutoSaveStatus("saved");
+          try {
+            localStorage.removeItem(`law_blog_draft_${targetId}`);
+            localStorage.removeItem("law_blog_draft_new");
+          } catch {}
           toast.success(publish ? "Đã xuất bản bài viết thành công!" : "Đã cập nhật bản nháp!");
           router.push("/dashboard/posts");
         }
       } else {
-        // Tạo bài viết mới
+        // Tạo bài viết mới hoàn toàn
         const res = await createPostAction(payload);
         if (res.error) {
           toast.error(res.error);
         } else {
+          isDirtyRef.current = false;
+          setAutoSaveStatus("saved");
+          try {
+            localStorage.removeItem("law_blog_draft_new");
+          } catch {}
           toast.success(publish ? "Đã xuất bản bài viết mới!" : "Đã lưu bài viết vào bản nháp!");
           router.push("/dashboard/posts");
         }
@@ -232,11 +433,47 @@ export function PostForm({ initialData, taxonomies }: PostFormProps) {
             <ArrowLeft className="w-5 h-5" />
           </Link>
           <h1 className="font-serif text-xl font-bold text-[#0f2942] dark:text-slate-50 leading-none">
-            {initialData?.id ? "Chỉnh sửa bài viết" : "Soạn bài viết mới"}
+            {currentPostId ? "Chỉnh sửa bài viết" : "Soạn bài viết mới"}
           </h1>
         </div>
 
-        <div className="flex items-center gap-2 self-end sm:self-center shrink-0">
+        <div className="flex items-center flex-wrap gap-2.5 self-end sm:self-center shrink-0">
+          {/* Chỉ báo trạng thái Tự động lưu ngầm */}
+          <div className="flex items-center gap-1.5 text-xs px-3 py-1.5 rounded-full border border-gray-200 dark:border-[#1c2a3a] bg-gray-50 dark:bg-[#080e15]/50 transition-all select-none">
+            {autoSaveStatus === "saving" && (
+              <>
+                <Loader2 className="w-3.5 h-3.5 text-amber-500 animate-spin" />
+                <span className="text-amber-600 dark:text-amber-400 font-medium">Đang tự động lưu...</span>
+              </>
+            )}
+            {autoSaveStatus === "saved" && (
+              <>
+                <CloudCheck className="w-3.5 h-3.5 text-emerald-600 dark:text-emerald-400" />
+                <span className="text-emerald-700 dark:text-emerald-400 font-medium">
+                  {lastSavedTime ? `Đã lưu lúc ${lastSavedTime}` : "Đã lưu bản nháp"}
+                </span>
+              </>
+            )}
+            {autoSaveStatus === "unsaved" && (
+              <>
+                <Cloud className="w-3.5 h-3.5 text-gray-400 animate-pulse" />
+                <span className="text-gray-500 dark:text-slate-400">Có thay đổi chưa lưu</span>
+              </>
+            )}
+            {autoSaveStatus === "error" && (
+              <>
+                <CloudOff className="w-3.5 h-3.5 text-red-500" />
+                <span className="text-red-600 dark:text-red-400 font-medium">Lỗi tự lưu (sẽ thử lại)</span>
+              </>
+            )}
+            {autoSaveStatus === "idle" && (
+              <>
+                <Cloud className="w-3.5 h-3.5 text-gray-400" />
+                <span className="text-gray-400 dark:text-slate-500">Tự động lưu bật</span>
+              </>
+            )}
+          </div>
+
           <button
             type="button"
             disabled={isPending}
@@ -284,6 +521,7 @@ export function PostForm({ initialData, taxonomies }: PostFormProps) {
                 onChange={(e) => {
                   setSlug(e.target.value);
                   setIsManualSlug(true);
+                  markDirty();
                 }}
                 placeholder="duong-dan-bai-viet"
                 className="flex-1 px-2.5 py-1.5 bg-gray-50 dark:bg-[#080e15]/60 border border-gray-200 dark:border-[#1c2a3a] rounded text-xs font-mono text-gray-800 dark:text-slate-200 focus:outline-none focus:border-[#c29b38]"
@@ -301,7 +539,13 @@ export function PostForm({ initialData, taxonomies }: PostFormProps) {
 
           {/* Khung Soạn thảo TipTap */}
           <div>
-            <TipTapEditor content={content} onChange={setContent} />
+            <TipTapEditor
+              content={content}
+              onChange={(html) => {
+                setContent(html);
+                markDirty();
+              }}
+            />
           </div>
         </div>
 
@@ -378,7 +622,10 @@ export function PostForm({ initialData, taxonomies }: PostFormProps) {
             <textarea
               rows={3}
               value={excerpt}
-              onChange={(e) => setExcerpt(e.target.value)}
+              onChange={(e) => {
+                setExcerpt(e.target.value);
+                markDirty();
+              }}
               placeholder="Tóm tắt nội dung chính trong 2-3 câu..."
               className="w-full text-xs p-3 rounded-lg border border-gray-200 dark:border-[#1c2a3a] bg-gray-50/50 dark:bg-[#080e15]/60 focus:outline-none focus:border-[#c29b38] text-gray-900 dark:text-slate-100 placeholder:text-gray-400 dark:placeholder:text-slate-500 resize-none"
             />
@@ -515,99 +762,123 @@ export function PostForm({ initialData, taxonomies }: PostFormProps) {
                   Thêm
                 </button>
               </div>
+
+              {/* Gợi ý tag có sẵn */}
+              {taxonomies.tags.length > 0 && (
+                <div className="mt-2.5 flex flex-wrap gap-1">
+                  {taxonomies.tags
+                    .filter((t) => !selectedTags.includes(t.name))
+                    .slice(0, 8)
+                    .map((t) => (
+                      <button
+                        key={t.id}
+                        type="button"
+                        onClick={() => handleAddTag(t.name)}
+                        className="text-[11px] px-2 py-0.5 bg-gray-100 dark:bg-[#1c2a3a] hover:bg-emerald-50 dark:hover:bg-emerald-950/30 text-gray-600 dark:text-slate-300 hover:text-emerald-700 dark:hover:text-emerald-400 rounded transition-colors"
+                      >
+                        #{t.name}
+                      </button>
+                    ))}
+                </div>
+              )}
             </div>
           </div>
 
-          {/* Card 4: Văn bản pháp luật liên quan */}
-          {taxonomies.legalDocs.length > 0 && (
-            <div className="bg-white dark:bg-[#0f1a26] p-5 rounded-xl border border-gray-200 dark:border-[#1c2a3a] shadow-xs space-y-3 transition-colors">
-              <h3 className="text-sm font-semibold text-[#0f2942] dark:text-slate-100 flex items-center gap-1.5">
-                <BookOpen className="w-4 h-4 text-[#0f2942] dark:text-[#f4d48b]" />
-                Văn bản pháp luật trích dẫn
-              </h3>
-              <div className="space-y-1.5 max-h-48 overflow-y-auto pr-1">
+          {/* Card 4: Dẫn chiếu Văn bản Pháp Luật */}
+          <div className="bg-white dark:bg-[#0f1a26] p-5 rounded-xl border border-gray-200 dark:border-[#1c2a3a] shadow-xs space-y-3 transition-colors">
+            <h3 className="text-sm font-semibold text-[#0f2942] dark:text-slate-100 flex items-center gap-2">
+              <BookOpen className="w-4 h-4 text-[#0f2942] dark:text-[#f4d48b]" />
+              Căn cứ Pháp lý liên quan
+            </h3>
+            <p className="text-xs text-gray-500 dark:text-slate-400">
+              Chọn các bộ luật hoặc nghị định mà bài viết này căn cứ để phân tích.
+            </p>
+
+            {taxonomies.legalDocs.length === 0 ? (
+              <p className="text-xs text-gray-400 dark:text-slate-500 italic">Chưa có văn bản luật trong hệ thống.</p>
+            ) : (
+              <div className="max-h-48 overflow-y-auto space-y-1.5 pr-1 divide-y divide-gray-50 dark:divide-[#1c2a3a]">
                 {taxonomies.legalDocs.map((doc) => {
                   const isChecked = selectedLegalDocIds.includes(doc.id);
                   return (
                     <label
                       key={doc.id}
-                      className="flex items-start gap-2 p-2 rounded-lg hover:bg-gray-50 dark:hover:bg-[#1c2a3a]/60 cursor-pointer text-xs transition-colors"
+                      className="flex items-start gap-2 pt-1.5 first:pt-0 cursor-pointer group"
                     >
                       <input
                         type="checkbox"
                         checked={isChecked}
                         onChange={() => toggleLegalDoc(doc.id)}
-                        className="mt-0.5 rounded border-gray-300 dark:border-[#1c2a3a] text-[#0f2942] focus:ring-[#c29b38]"
+                        className="mt-0.5 rounded text-[#0f2942] focus:ring-[#0f2942] dark:focus:ring-[#c29b38] dark:bg-[#080e15]"
                       />
-                      <div className="flex-1 min-w-0">
-                        <p className="font-medium text-gray-800 dark:text-slate-200 line-clamp-1">
+                      <div className="text-xs">
+                        <span className="font-medium text-gray-800 dark:text-slate-200 group-hover:text-[#0f2942] dark:group-hover:text-[#f4d48b]">
                           {doc.title}
-                        </p>
+                        </span>
                         {doc.documentNo && (
-                          <span className="text-[11px] text-gray-400 dark:text-slate-500">Số: {doc.documentNo}</span>
+                          <span className="block text-[11px] text-gray-400 dark:text-slate-500">
+                            Số: {doc.documentNo}
+                          </span>
                         )}
                       </div>
                     </label>
                   );
                 })}
               </div>
-            </div>
-          )}
+            )}
+          </div>
 
-          {/* Card 5: Tối ưu SEO & Xem trước Google Search */}
-          <div className="bg-white dark:bg-[#0f1a26] p-5 rounded-xl border border-gray-200 dark:border-[#1c2a3a] shadow-xs space-y-4 transition-colors">
-            <h3 className="text-sm font-semibold text-[#0f2942] dark:text-slate-100 flex items-center gap-1.5">
-              <Sparkles className="w-4 h-4 text-[#c29b38]" />
-              Tối ưu hóa SEO (Google)
+          {/* Card 5: Tối ưu SEO */}
+          <div className="bg-white dark:bg-[#0f1a26] p-5 rounded-xl border border-gray-200 dark:border-[#1c2a3a] shadow-xs space-y-3 transition-colors">
+            <h3 className="text-sm font-semibold text-[#0f2942] dark:text-slate-100 flex items-center gap-2">
+              <Sparkles className="w-4 h-4 text-[#0f2942] dark:text-[#f4d48b]" />
+              Xem trước SEO trên Google
             </h3>
 
-            <div>
-              <div className="flex justify-between items-center mb-1 text-xs">
-                <label className="font-medium text-gray-700 dark:text-slate-300">Tiêu đề SEO</label>
-                <span className={`text-[11px] ${seoTitle.length > 60 ? "text-amber-500 font-bold" : "text-gray-400"}`}>
-                  {seoTitle.length}/60
-                </span>
+            {/* Khung mô phỏng Google Snippet */}
+            <div className="p-3 bg-gray-50 dark:bg-[#080e15]/60 rounded-lg border border-gray-100 dark:border-[#1c2a3a] space-y-1">
+              <div className="text-[11px] text-gray-500 dark:text-slate-400 truncate">
+                https://congnhanphaply.vn/blog/{slug || "duong-dan-bai-viet"}
               </div>
-              <input
-                type="text"
-                placeholder={title || "Tiêu đề xuất hiện trên Google..."}
-                value={seoTitle}
-                onChange={(e) => setSeoTitle(e.target.value)}
-                className="w-full text-xs p-2.5 rounded-lg border border-gray-200 dark:border-[#1c2a3a] bg-gray-50/50 dark:bg-[#080e15]/60 focus:outline-none focus:border-[#c29b38] text-gray-900 dark:text-slate-100 placeholder:text-gray-400 dark:placeholder:text-slate-500"
-              />
+              <div className="text-sm font-medium text-blue-700 dark:text-blue-400 hover:underline cursor-pointer truncate">
+                {seoTitle || title || "Tiêu đề bài viết hiển thị trên Google Search"}
+              </div>
+              <div className="text-xs text-gray-600 dark:text-slate-400 line-clamp-2">
+                {seoDescription || excerpt || "Mô tả bài viết sẽ xuất hiện ở đây khi hiển thị kết quả tìm kiếm trên Google..."}
+              </div>
             </div>
 
-            <div>
-              <div className="flex justify-between items-center mb-1 text-xs">
-                <label className="font-medium text-gray-700 dark:text-slate-300">Mô tả SEO</label>
-                <span className={`text-[11px] ${seoDescription.length > 160 ? "text-amber-500 font-bold" : "text-gray-400"}`}>
-                  {seoDescription.length}/160
-                </span>
+            <div className="space-y-3 pt-2">
+              <div>
+                <label className="text-xs font-medium text-gray-700 dark:text-slate-300 block mb-1">
+                  Tiêu đề SEO (Mặc định lấy theo tiêu đề bài viết)
+                </label>
+                <input
+                  type="text"
+                  value={seoTitle}
+                  onChange={(e) => {
+                    setSeoTitle(e.target.value);
+                    markDirty();
+                  }}
+                  placeholder={title || "Nhập tiêu đề SEO..."}
+                  className="w-full text-xs px-3 py-2 rounded-lg border border-gray-200 dark:border-[#1c2a3a] bg-gray-50/50 dark:bg-[#080e15]/60 focus:outline-none focus:border-[#c29b38] text-gray-900 dark:text-slate-100"
+                />
               </div>
-              <textarea
-                rows={3}
-                placeholder={excerpt || "Đoạn trích tóm tắt hiển thị trên kết quả tìm kiếm..."}
-                value={seoDescription}
-                onChange={(e) => setSeoDescription(e.target.value)}
-                className="w-full text-xs p-2.5 rounded-lg border border-gray-200 dark:border-[#1c2a3a] bg-gray-50/50 dark:bg-[#080e15]/60 focus:outline-none focus:border-[#c29b38] text-gray-900 dark:text-slate-100 placeholder:text-gray-400 dark:placeholder:text-slate-500 resize-none"
-              />
-            </div>
 
-            {/* Khung mô phỏng Google Snippet Preview */}
-            <div className="pt-3 border-t border-gray-100 dark:border-[#1c2a3a]">
-              <p className="text-[11px] uppercase tracking-wider font-semibold text-gray-400 dark:text-slate-500 mb-2 flex items-center gap-1">
-                <Eye className="w-3.5 h-3.5" /> Xem trước trên Google
-              </p>
-              <div className="bg-gray-50 dark:bg-[#080e15] p-3 rounded-lg border border-gray-200 dark:border-[#1c2a3a] space-y-1">
-                <p className="text-[11px] text-gray-500 dark:text-slate-400 truncate">
-                  https://lawblog.vn/blog/{slug || "tieu-de-bai-viet"}
-                </p>
-                <h4 className="text-sm font-semibold text-[#0f2942] dark:text-[#f4d48b] hover:underline line-clamp-1 cursor-pointer">
-                  {seoTitle || title || "Tiêu đề bài viết pháp lý"}
-                </h4>
-                <p className="text-xs text-gray-600 dark:text-slate-400 line-clamp-2">
-                  {seoDescription || excerpt || "Nội dung tóm tắt của bài viết sẽ được hiển thị tại đây để thu hút độc giả..."}
-                </p>
+              <div>
+                <label className="text-xs font-medium text-gray-700 dark:text-slate-300 block mb-1">
+                  Mô tả SEO Meta Description
+                </label>
+                <textarea
+                  rows={2}
+                  value={seoDescription}
+                  onChange={(e) => {
+                    setSeoDescription(e.target.value);
+                    markDirty();
+                  }}
+                  placeholder={excerpt || "Nhập mô tả SEO..."}
+                  className="w-full text-xs p-3 rounded-lg border border-gray-200 dark:border-[#1c2a3a] bg-gray-50/50 dark:bg-[#080e15]/60 focus:outline-none focus:border-[#c29b38] text-gray-900 dark:text-slate-100 resize-none"
+                />
               </div>
             </div>
           </div>
