@@ -161,7 +161,7 @@ export default function PostLayout({ content, authorDetails, next, prev, childre
                             href={doc.pdfUrl}
                             target="_blank"
                             rel="noopener noreferrer"
-                            className="mt-2 inline-flex items-center gap-1 text-xs font-medium text-blue-600 hover:underline dark:text-blue-400"
+                            className="mt-2.5 inline-flex items-center gap-1.5 rounded-md border border-blue-200 bg-blue-50 px-2.5 py-1 text-xs font-semibold text-blue-700 transition-colors hover:bg-blue-100 dark:border-blue-800 dark:bg-blue-950/50 dark:text-blue-300 dark:hover:bg-blue-900/60"
                           >
                             Tải file toàn văn (PDF) <ExternalLink className="h-3 w-3" />
                           </a>
@@ -195,8 +195,13 @@ export default function PostLayout({ content, authorDetails, next, prev, childre
                         <h2 className="text-xs tracking-wide text-gray-500 uppercase dark:text-gray-400">
                           Bài trước đó
                         </h2>
-                        <div className="text-primary-500 hover:text-primary-600 dark:hover:text-primary-400 mt-1">
-                          <Link href={`/${prev.path}`}>{prev.title}</Link>
+                        <div className="mt-1">
+                          <Link
+                            href={`/${prev.path}`}
+                            className="font-serif font-semibold text-[#0F2942] transition-colors hover:text-[#B45309] hover:underline dark:text-[#F4D48B] dark:hover:text-[#FDE68A]"
+                          >
+                            {prev.title}
+                          </Link>
                         </div>
                       </div>
                     )}
@@ -205,8 +210,13 @@ export default function PostLayout({ content, authorDetails, next, prev, childre
                         <h2 className="text-xs tracking-wide text-gray-500 uppercase dark:text-gray-400">
                           Bài tiếp theo
                         </h2>
-                        <div className="text-primary-500 hover:text-primary-600 dark:hover:text-primary-400 mt-1">
-                          <Link href={`/${next.path}`}>{next.title}</Link>
+                        <div className="mt-1">
+                          <Link
+                            href={`/${next.path}`}
+                            className="font-serif font-semibold text-[#0F2942] transition-colors hover:text-[#B45309] hover:underline dark:text-[#F4D48B] dark:hover:text-[#FDE68A]"
+                          >
+                            {next.title}
+                          </Link>
                         </div>
                       </div>
                     )}
@@ -216,7 +226,7 @@ export default function PostLayout({ content, authorDetails, next, prev, childre
               <div className="pt-4 xl:pt-8">
                 <Link
                   href="/blog"
-                  className="text-primary-500 hover:text-primary-600 dark:hover:text-primary-400 font-medium"
+                  className="inline-flex items-center gap-1.5 font-semibold text-[#0F2942] transition-colors hover:text-[#B45309] hover:underline dark:text-[#F4D48B] dark:hover:text-[#FDE68A]"
                   aria-label="Về danh sách bài viết"
                 >
                   &larr; Quay lại danh sách bài viết

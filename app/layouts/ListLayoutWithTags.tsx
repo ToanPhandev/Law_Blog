@@ -33,8 +33,6 @@ interface ListLayoutProps {
 
 function Pagination({ totalPages, currentPage }: PaginationProps) {
   const pathname = usePathname()
-  const segments = pathname.split('/')
-  const lastSegment = segments[segments.length - 1]
   const basePath = pathname
     .replace(/^\//, '') // Remove leading slash
     .replace(/\/page\/\d+\/?$/, '') // Remove any trailing /page
@@ -44,31 +42,36 @@ function Pagination({ totalPages, currentPage }: PaginationProps) {
 
   return (
     <div className="space-y-2 pt-6 pb-8 md:space-y-5">
-      <nav className="flex justify-between">
-        {!prevPage && (
-          <button className="cursor-auto disabled:opacity-50" disabled={!prevPage}>
-            Trang trước
+      <nav className="flex items-center justify-between">
+        {!prevPage ? (
+          <button
+            className="inline-flex cursor-not-allowed items-center rounded-lg border border-gray-200 bg-gray-100 px-4 py-2 text-sm font-semibold text-gray-400 opacity-60 dark:border-gray-800 dark:bg-gray-900 dark:text-gray-600"
+            disabled
+          >
+            &larr; Trang trước
           </button>
-        )}
-        {prevPage && (
+        ) : (
           <Link
             href={currentPage - 1 === 1 ? `/${basePath}/` : `/${basePath}/page/${currentPage - 1}`}
             rel="prev"
+            className="btn-secondary"
           >
-            Trang trước
+            &larr; Trang trước
           </Link>
         )}
-        <span>
+        <span className="rounded-md border border-gray-200 bg-white px-3 py-1.5 text-xs font-semibold text-gray-600 shadow-xs dark:border-gray-800 dark:bg-[#0f1a26] dark:text-gray-300">
           Trang {currentPage} / {totalPages}
         </span>
-        {!nextPage && (
-          <button className="cursor-auto disabled:opacity-50" disabled={!nextPage}>
-            Trang sau
+        {!nextPage ? (
+          <button
+            className="inline-flex cursor-not-allowed items-center rounded-lg border border-gray-200 bg-gray-100 px-4 py-2 text-sm font-semibold text-gray-400 opacity-60 dark:border-gray-800 dark:bg-gray-900 dark:text-gray-600"
+            disabled
+          >
+            Trang sau &rarr;
           </button>
-        )}
-        {nextPage && (
-          <Link href={`/${basePath}/page/${currentPage + 1}`} rel="next">
-            Trang sau
+        ) : (
+          <Link href={`/${basePath}/page/${currentPage + 1}`} rel="next" className="btn-secondary">
+            Trang sau &rarr;
           </Link>
         )}
       </nav>
@@ -102,11 +105,13 @@ export default function ListLayoutWithTags({
             <div className="hidden h-full max-h-screen max-w-[280px] min-w-[280px] flex-wrap overflow-auto rounded-sm bg-gray-50 pt-5 shadow-md sm:flex dark:bg-gray-900/70 dark:shadow-gray-800/40">
               <div className="px-6 py-4">
                 {pathname.startsWith('/blog') ? (
-                  <h3 className="text-primary-500 font-bold uppercase">All Posts</h3>
+                  <h3 className="font-bold text-[#0F2942] uppercase dark:text-[#F4D48B]">
+                    All Posts
+                  </h3>
                 ) : (
                   <Link
                     href={`/blog`}
-                    className="hover:text-primary-500 dark:hover:text-primary-500 font-bold text-gray-700 uppercase dark:text-gray-300"
+                    className="font-bold text-gray-700 uppercase transition-colors hover:text-[#0F2942] dark:text-gray-300 dark:hover:text-[#F4D48B]"
                   >
                     All Posts
                   </Link>
@@ -117,13 +122,13 @@ export default function ListLayoutWithTags({
                     return (
                       <li key={t} className="my-3">
                         {isSelected ? (
-                          <h3 className="text-primary-500 inline px-3 py-2 text-sm font-bold uppercase">
+                          <h3 className="inline px-3 py-2 text-sm font-bold text-[#0F2942] uppercase dark:text-[#F4D48B]">
                             {`${t} (${tagCounts[t]})`}
                           </h3>
                         ) : (
                           <Link
                             href={`/tags/${slug(t)}`}
-                            className="hover:text-primary-500 dark:hover:text-primary-500 px-3 py-2 text-sm font-medium text-gray-500 uppercase dark:text-gray-300"
+                            className="px-3 py-2 text-sm font-medium text-gray-500 uppercase transition-colors hover:text-[#0F2942] dark:text-gray-400 dark:hover:text-[#F4D48B]"
                             aria-label={`Xem bài viết gắn thẻ ${t}`}
                           >
                             {`${t} (${tagCounts[t]})`}
@@ -156,8 +161,11 @@ export default function ListLayoutWithTags({
                         </dl>
                         <div className="space-y-3">
                           <div>
-                            <h2 className="text-2xl leading-8 font-bold tracking-tight">
-                              <Link href={`/${path}`} className="text-gray-900 dark:text-gray-100">
+                            <h2 className="font-serif text-2xl leading-8 font-bold tracking-tight">
+                              <Link
+                                href={`/${path}`}
+                                className="text-[#0F2942] transition-colors duration-200 hover:text-[#B45309] hover:underline dark:text-slate-100 dark:hover:text-[#F4D48B]"
+                              >
                                 {title}
                               </Link>
                             </h2>

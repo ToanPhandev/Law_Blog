@@ -42,7 +42,7 @@ export default function Home({ posts }) {
                           <h2 className="font-serif text-2xl leading-8 font-bold tracking-tight">
                             <Link
                               href={`/blog/${slug}`}
-                              className="text-gray-900 transition-colors hover:text-[#0F2942] dark:text-gray-100 dark:hover:text-[#C29B38]"
+                              className="text-[#0F2942] transition-colors duration-200 hover:text-[#B45309] hover:underline dark:text-slate-100 dark:hover:text-[#F4D48B]"
                             >
                               {title}
                             </Link>
