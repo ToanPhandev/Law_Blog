@@ -4,8 +4,8 @@ import { Toaster } from "sonner";
 import { ThemeProvider } from "@/components/ThemeProvider";
 
 export const metadata: Metadata = {
-  title: "Admin Dashboard - Law Blog",
-  description: "Law Blog Administration",
+  title: "Admin Dashboard - Công Nhân Pháp Lý",
+  description: "Công Nhân Pháp Lý Administration",
   icons: {
     icon: '/icon.svg?v=4',
   }

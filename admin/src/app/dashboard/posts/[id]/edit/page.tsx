@@ -5,7 +5,7 @@ import { getPostTaxonomies } from "@/app/actions/post";
 import { PostForm } from "@/components/posts/PostForm";
 
 export const metadata = {
-  title: "Chỉnh sửa bài viết - Law Blog Admin",
+  title: "Chỉnh sửa bài viết - Công Nhân Pháp Lý Admin",
 };
 
 interface EditPostPageProps {

@@ -20,7 +20,7 @@ export default function AdminLandingPage() {
             <div className="w-12 h-12 bg-white/20 dark:bg-white/10 rounded-xl flex items-center justify-center backdrop-blur-sm">
               <Scale strokeWidth={1.5} className="w-7 h-7 text-white" />
             </div>
-            <span className="text-2xl font-bold tracking-tight">Law Blog</span>
+            <span className="text-2xl font-bold tracking-tight">Công Nhân Pháp Lý</span>
           </div>
         </div>
 
@@ -46,7 +46,7 @@ export default function AdminLandingPage() {
         </div>
 
         <div className="relative z-10 text-sm text-blue-200">
-          &copy; 2026 Law Blog Workspace. All rights reserved.
+          &copy; 2026 Công Nhân Pháp Lý Workspace. All rights reserved.
         </div>
       </div>
 
@@ -62,7 +62,7 @@ export default function AdminLandingPage() {
             <div className="w-12 h-12 bg-[#1E3A8A] dark:bg-blue-500 rounded-xl flex items-center justify-center shadow-lg">
               <Scale strokeWidth={1.5} className="w-7 h-7 text-white" />
             </div>
-            <span className="text-3xl font-bold tracking-tight text-[#1E3A8A] dark:text-slate-50">Law Blog</span>
+            <span className="text-3xl font-bold tracking-tight text-[#1E3A8A] dark:text-slate-50">Công Nhân Pháp Lý</span>
           </div>
 
           <div className="bg-white dark:bg-slate-900 p-8 rounded-2xl shadow-xl shadow-gray-200/50 dark:shadow-black/20 border border-gray-100 dark:border-slate-800 text-center transition-colors">

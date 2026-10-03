@@ -4,7 +4,7 @@ import { getPostTaxonomies } from "@/app/actions/post";
 import { PostForm } from "@/components/posts/PostForm";
 
 export const metadata = {
-  title: "Soạn bài viết mới - Law Blog Admin",
+  title: "Soạn bài viết mới - Công Nhân Pháp Lý Admin",
 };
 
 export default async function NewPostPage() {

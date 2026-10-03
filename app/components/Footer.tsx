@@ -8,7 +8,7 @@ export default function Footer() {
   return (
     <footer className="mt-20 border-t border-gray-200 pt-12 pb-8 transition-colors dark:border-gray-800">
       <div className="grid grid-cols-1 gap-8 md:grid-cols-3 lg:gap-12">
-        {/* Cột 1: Về Law Blog & Tuyên ngôn sứ mệnh */}
+        {/* Cột 1: Về Công Nhân Pháp Lý & Tuyên ngôn sứ mệnh */}
         <div className="space-y-4">
           <div className="flex items-center gap-3">
             <div className="flex h-10 w-10 items-center justify-center rounded-lg border border-[#c29b38]/30 bg-[#f0f5fa] p-2 text-[#0f2942] dark:border-[#c29b38]/40 dark:bg-[#0f1a26] dark:text-[#c29b38]">
@@ -124,7 +124,7 @@ export default function Footer() {
             <strong className="font-semibold text-gray-700 dark:text-gray-300">
               Tuyên bố miễn trừ trách nhiệm:
             </strong>{' '}
-            Toàn bộ thông tin, bài viết và tài liệu được chia sẻ trên Law Blog chỉ nhằm mục đích phổ
+            Toàn bộ thông tin, bài viết và tài liệu được chia sẻ trên Công Nhân Pháp Lý chỉ nhằm mục đích phổ
             biến kiến thức và tham khảo pháp lý chung, không cấu thành ý kiến tư vấn pháp lý chính
             thức cho bất kỳ vụ việc cụ thể nào. Độc giả vui lòng liên hệ trực tiếp luật sư để được
             hỗ trợ căn cứ theo hồ sơ thực tế.

@@ -119,7 +119,7 @@ export default function LockAccountPage() {
             <div className="w-12 h-12 bg-[#1E3A8A] dark:bg-blue-500 rounded-xl flex items-center justify-center shadow-lg">
               <Scale strokeWidth={1.5} className="w-7 h-7 text-white" />
             </div>
-            <span className="text-3xl font-bold tracking-tight text-[#1E3A8A] dark:text-slate-50">Law Blog</span>
+            <span className="text-3xl font-bold tracking-tight text-[#1E3A8A] dark:text-slate-50">Công Nhân Pháp Lý</span>
           </div>
 
           <Suspense fallback={<div className="text-center p-8 text-gray-500">Đang tải biểu mẫu bảo mật...</div>}>

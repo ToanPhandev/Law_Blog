@@ -118,7 +118,7 @@ export function AuthModal({
             </DialogTitle>
             <DialogDescription className="sm:text-center">
               {view === "login" && "Nhập thông tin xác thực để đăng nhập vào hệ thống."}
-              {view === "register" && "Điền thông tin bên dưới để tham gia hệ thống Law Blog."}
+              {view === "register" && "Điền thông tin bên dưới để tham gia hệ thống Công Nhân Pháp Lý."}
               {view === "pending_approval" && pendingMessage}
               {view === "forgot_password" && "Nhập địa chỉ email của bạn để nhận liên kết đặt lại mật khẩu."}
               {view === "forgot_password_success" && "Vui lòng kiểm tra hòm thư của bạn."}

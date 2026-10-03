@@ -29,7 +29,7 @@ export default function ClientLayout({ children, role }: { children: React.React
           <div className="w-8 h-8 bg-[#0F2942] border border-[#C29B38]/40 rounded-lg flex items-center justify-center shadow-sm">
             <Scale strokeWidth={1.75} className="w-5 h-5 text-[#C29B38]" />
           </div>
-          <span className="font-serif text-lg font-bold text-[#0F2942] dark:text-slate-50 tracking-tight">Law Blog</span>
+          <span className="font-serif text-lg font-bold text-[#0F2942] dark:text-slate-50 tracking-tight">Công Nhân Pháp Lý</span>
         </div>
         
         <div className="px-4 py-4">

@@ -114,7 +114,7 @@ export default async function SettingsPage() {
               </div>
             </div>
             <div className="mt-6 pt-4 border-t border-gray-100 dark:border-slate-800 text-xs text-gray-400 text-center">
-              Law Blog Workspace v1.0.0
+              Công Nhân Pháp Lý Workspace v1.0.0
             </div>
           </div>
         </div>

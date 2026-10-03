@@ -25,7 +25,7 @@ export async function sendPasswordResetEmail(to: string, token: string) {
     <div style="font-family: Arial, sans-serif; max-w-md; margin: 0 auto; padding: 20px; border: 1px solid #e2e8f0; border-radius: 10px;">
       <h2 style="color: #1E3A8A; text-align: center;">Yêu cầu Đặt lại Mật khẩu</h2>
       <p style="color: #333; font-size: 16px;">Xin chào,</p>
-      <p style="color: #333; font-size: 16px;">Hệ thống Law Blog vừa nhận được yêu cầu đặt lại mật khẩu cho tài khoản liên kết với email này.</p>
+      <p style="color: #333; font-size: 16px;">Hệ thống Công Nhân Pháp Lý vừa nhận được yêu cầu đặt lại mật khẩu cho tài khoản liên kết với email này.</p>
       <p style="color: #333; font-size: 16px;">Vui lòng nhấp vào nút bên dưới để tiến hành đổi mật khẩu mới. Liên kết này sẽ tự động hết hạn sau <strong>1 tiếng</strong>.</p>
       
       <div style="text-align: center; margin: 30px 0;">
@@ -37,11 +37,11 @@ export async function sendPasswordResetEmail(to: string, token: string) {
       
       <hr style="border: 0; border-top: 1px solid #e2e8f0; margin: 20px 0;" />
       <p style="color: #999; font-size: 12px; text-align: center;">Nếu bạn không thực hiện yêu cầu này, xin vui lòng bỏ qua email này. Tài khoản của bạn vẫn an toàn.</p>
-      <p style="color: #999; font-size: 12px; text-align: center;">© 2026 Law Blog Admin.</p>
+      <p style="color: #999; font-size: 12px; text-align: center;">© 2026 Công Nhân Pháp Lý Admin.</p>
     </div>
   `;
 
-  return sendMail(to, "Yêu cầu Đặt lại Mật khẩu - Law Blog", htmlContent);
+  return sendMail(to, "Yêu cầu Đặt lại Mật khẩu - Công Nhân Pháp Lý", htmlContent);
 }
 
 export async function sendNewUserNotification(adminEmails: string[], newUser: { name: string; email: string }) {
@@ -54,7 +54,7 @@ export async function sendNewUserNotification(adminEmails: string[], newUser: { 
     <div style="font-family: Arial, sans-serif; max-w-md; margin: 0 auto; padding: 20px; border: 1px solid #e2e8f0; border-radius: 10px;">
       <h2 style="color: #1E3A8A; text-align: center;">Người dùng mới đăng ký</h2>
       <p style="color: #333; font-size: 16px;">Xin chào Quản trị viên,</p>
-      <p style="color: #333; font-size: 16px;">Hệ thống Law Blog vừa có một người dùng mới đăng ký tài khoản và đang chờ được phê duyệt.</p>
+      <p style="color: #333; font-size: 16px;">Hệ thống Công Nhân Pháp Lý vừa có một người dùng mới đăng ký tài khoản và đang chờ được phê duyệt.</p>
       
       <div style="background-color: #f8fafc; padding: 15px; border-radius: 8px; margin: 20px 0;">
         <p style="margin: 5px 0;"><strong>Họ và tên:</strong> ${newUser.name}</p>
@@ -69,11 +69,11 @@ export async function sendNewUserNotification(adminEmails: string[], newUser: { 
       </div>
       
       <hr style="border: 0; border-top: 1px solid #e2e8f0; margin: 20px 0;" />
-      <p style="color: #999; font-size: 12px; text-align: center;">Đây là email tự động từ hệ thống quản trị Law Blog.</p>
+      <p style="color: #999; font-size: 12px; text-align: center;">Đây là email tự động từ hệ thống quản trị Công Nhân Pháp Lý.</p>
     </div>
   `;
 
-  return sendMail(adminEmails, `[Law Blog] Tài khoản mới cần duyệt: ${newUser.name}`, htmlContent);
+  return sendMail(adminEmails, `[Công Nhân Pháp Lý] Tài khoản mới cần duyệt: ${newUser.name}`, htmlContent);
 }
 
 // 1. Mẫu Email: Phân quyền & Giám sát (Cho Người dùng và Admin)
@@ -93,7 +93,7 @@ export async function sendRoleChangeNotification(
       <div style="font-family: Arial, sans-serif; max-w-md; margin: 0 auto; padding: 20px; border: 1px solid #e2e8f0; border-radius: 10px;">
         <h2 style="color: #1E3A8A; text-align: center;">Cập nhật Chức vụ</h2>
         <p style="color: #333; font-size: 16px;">Xin chào ${user.name},</p>
-        <p style="color: #333; font-size: 16px;">Chức vụ của bạn trên hệ thống Law Blog vừa được ban quản trị thay đổi.</p>
+        <p style="color: #333; font-size: 16px;">Chức vụ của bạn trên hệ thống Công Nhân Pháp Lý vừa được ban quản trị thay đổi.</p>
         
         <div style="background-color: #f8fafc; padding: 15px; border-radius: 8px; margin: 20px 0;">
           <p style="margin: 5px 0;"><strong>Chức vụ cũ:</strong> ${oldRole}</p>
@@ -106,7 +106,7 @@ export async function sendRoleChangeNotification(
         </div>
       </div>
     `;
-    sendMail(user.email, `[Law Blog] Cập nhật chức vụ của bạn`, userHtml);
+    sendMail(user.email, `[Công Nhân Pháp Lý] Cập nhật chức vụ của bạn`, userHtml);
   }
 
   // 1.2 Gửi cho tập thể Admin (Audit Log)
@@ -139,7 +139,7 @@ export async function sendAccountLockedNotification(user: { name: string, email:
     <div style="padding: 24px;">
       <h2 style="color: #dc2626; text-align: center; margin-top: 0;">⚠️ Khóa Tài Khoản Khẩn Cấp</h2>
       <p style="color: #334155; font-size: 15px; line-height: 1.6;">Xin chào <strong>${user.name}</strong>,</p>
-      <p style="color: #334155; font-size: 15px; line-height: 1.6;">Hệ thống Law Blog xác nhận tài khoản <strong>${user.email}</strong> của bạn đã được chuyển sang trạng thái <strong>ĐÃ KHÓA</strong> vào lúc <strong>${time}</strong> theo cơ chế bảo vệ khẩn cấp.</p>
+      <p style="color: #334155; font-size: 15px; line-height: 1.6;">Hệ thống Công Nhân Pháp Lý xác nhận tài khoản <strong>${user.email}</strong> của bạn đã được chuyển sang trạng thái <strong>ĐÃ KHÓA</strong> vào lúc <strong>${time}</strong> theo cơ chế bảo vệ khẩn cấp.</p>
       
       <div style="background-color: #fef2f2; border-left: 4px solid #dc2626; padding: 14px; border-radius: 6px; margin: 20px 0;">
         <p style="margin: 0; color: #991b1b; font-size: 14px; font-weight: bold;">Tài khoản hiện đang được bảo vệ an toàn:</p>
@@ -149,7 +149,7 @@ export async function sendAccountLockedNotification(user: { name: string, email:
       <p style="color: #334155; font-size: 15px; line-height: 1.6;">Nếu bạn muốn khôi phục quyền truy cập, vui lòng liên hệ trực tiếp với Ban Quản Trị Hệ Thống (Superadmin).</p>
       
       <hr style="border: 0; border-top: 1px solid #e2e8f0; margin: 25px 0;" />
-      <p style="color: #94a3b8; font-size: 13px; text-align: center; margin-bottom: 0;">© 2026 Law Blog Security Team.</p>
+      <p style="color: #94a3b8; font-size: 13px; text-align: center; margin-bottom: 0;">© 2026 Công Nhân Pháp Lý Security Team.</p>
     </div>
   `;
   return sendMail(user.email, `[Bảo mật] Tài khoản của bạn đã được khóa khẩn cấp`, htmlContent);
@@ -161,7 +161,7 @@ export async function sendAccountApprovalNotification(user: { name: string, emai
     <div style="font-family: Arial, sans-serif; max-w-md; margin: 0 auto; padding: 20px; border: 1px solid #e2e8f0; border-radius: 10px;">
       <h2 style="color: #16a34a; text-align: center;">Tài khoản đã được Phê duyệt!</h2>
       <p style="color: #333; font-size: 16px;">Xin chào ${user.name},</p>
-      <p style="color: #333; font-size: 16px;">Chào mừng bạn đến với nền tảng Law Blog! Chúng tôi vui mừng thông báo rằng tài khoản của bạn đã được Ban quản trị phê duyệt thành công.</p>
+      <p style="color: #333; font-size: 16px;">Chào mừng bạn đến với nền tảng Công Nhân Pháp Lý! Chúng tôi vui mừng thông báo rằng tài khoản của bạn đã được Ban quản trị phê duyệt thành công.</p>
       
       <p style="color: #333; font-size: 16px;"><strong>Hãy bắt đầu với 3 bước đơn giản:</strong></p>
       <ol style="color: #333; font-size: 16px;">
@@ -175,7 +175,7 @@ export async function sendAccountApprovalNotification(user: { name: string, emai
       </div>
     </div>
   `;
-  return sendMail(user.email, `[Law Blog] Chúc mừng! Tài khoản của bạn đã được phê duyệt`, htmlContent);
+  return sendMail(user.email, `[Công Nhân Pháp Lý] Chúc mừng! Tài khoản của bạn đã được phê duyệt`, htmlContent);
 }
 
 // 3. Mẫu Email: Cảnh báo Bảo mật (Security Alert)
@@ -201,10 +201,10 @@ export async function sendSecurityAlertEmail(user: { name: string, email: string
       </div>
       
       <hr style="border: 0; border-top: 1px solid #e2e8f0; margin: 20px 0;" />
-      <p style="color: #999; font-size: 12px; text-align: center;">Email này được tự động gửi từ hệ thống giám sát an ninh Law Blog.</p>
+      <p style="color: #999; font-size: 12px; text-align: center;">Email này được tự động gửi từ hệ thống giám sát an ninh Công Nhân Pháp Lý.</p>
     </div>
   `;
-  return sendMail(user.email, `⚠️ Báo động: Thay đổi thông tin tài khoản Law Blog`, htmlContent);
+  return sendMail(user.email, `⚠️ Báo động: Thay đổi thông tin tài khoản Công Nhân Pháp Lý`, htmlContent);
 }
 
 // Bọc khung HTML chuẩn UTF-8 và Responsive cho email
@@ -228,7 +228,7 @@ function wrapEmailHtml(content: string) {
 async function sendMail(to: string | string[], subject: string, html: string) {
   try {
     const info = await transporter.sendMail({
-      from: `"Law Blog Admin" <${emailUser}>`,
+      from: `"Công Nhân Pháp Lý Admin" <${emailUser}>`,
       to,
       subject,
       html: wrapEmailHtml(html),

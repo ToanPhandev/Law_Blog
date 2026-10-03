@@ -1,8 +1,8 @@
 /** @type {import("pliny/config").PlinyConfig } */
 const siteMetadata = {
-  title: 'Law Blog | Góc nhìn pháp lý',
+  title: 'Công Nhân Pháp Lý | Góc nhìn pháp lý',
   author: 'Toàn Phan',
-  headerTitle: 'Law Blog',
+  headerTitle: 'Công Nhân Pháp Lý',
   description: 'Nơi chia sẻ góc nhìn pháp lý chuyên sâu, tối giản và khách quan.',
   language: 'vi-VN',
   theme: 'system', // system, dark or light

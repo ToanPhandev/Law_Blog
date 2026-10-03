@@ -5,7 +5,7 @@ import siteMetadata from '@/data/siteMetadata'
 
 export const metadata = genPageMetadata({
   title: 'Giới thiệu về Ban biên tập & Luật sư',
-  description: 'Thông tin đội ngũ luật sư và chuyên gia tư vấn pháp lý của Law Blog',
+  description: 'Thông tin đội ngũ luật sư và chuyên gia tư vấn pháp lý của Công Nhân Pháp Lý',
 })
 
 export const revalidate = 30
@@ -24,7 +24,7 @@ export default async function Page() {
     name: authorUser?.name || siteMetadata.author,
     avatar: authorUser?.avatar || '/static/images/avatar.png',
     occupation: 'Luật sư / Quản trị viên',
-    company: 'Law Blog & Tư vấn Pháp lý',
+    company: 'Công Nhân Pháp Lý & Tư vấn Pháp lý',
     email: authorUser?.email || siteMetadata.email,
     linkedin: authorUser?.linkedIn || siteMetadata.linkedin,
     github: siteMetadata.github,
@@ -35,7 +35,7 @@ export default async function Page() {
     <AuthorLayout content={authorContent}>
       <div className="space-y-4 text-gray-700 dark:text-gray-300">
         <p>
-          Chào mừng bạn đến với <strong>Law Blog</strong> – Trang thông tin, phân tích và tư vấn
+          Chào mừng bạn đến với <strong>Công Nhân Pháp Lý</strong> – Trang thông tin, phân tích và tư vấn
           pháp lý chuyên sâu.
         </p>
         {authorUser?.bio ? (
@@ -48,7 +48,7 @@ export default async function Page() {
               doanh nghiệp và người dân.
             </p>
             <p>
-              Các bài viết trên Law Blog tập trung vào các lĩnh vực: Luật Dân sự, Doanh nghiệp, Đất
+              Các bài viết trên Công Nhân Pháp Lý tập trung vào các lĩnh vực: Luật Dân sự, Doanh nghiệp, Đất
               đai, Lao động, Sở hữu trí tuệ và Thủ tục tố tụng.
             </p>
           </>
