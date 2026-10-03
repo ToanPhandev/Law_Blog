@@ -65,7 +65,7 @@ export function PostRowActions({ post, currentUserId, isSuperAdmin }: PostRowAct
         target="_blank"
         rel="noopener noreferrer"
         title="Xem bài viết ngoài trang web"
-        className="p-1.5 rounded-lg hover:bg-gray-100 dark:hover:bg-slate-800 text-gray-500 hover:text-gray-900 dark:text-slate-400 dark:hover:text-slate-200 transition-colors"
+        className="p-1.5 rounded-lg hover:bg-[#f0f5fa] dark:hover:bg-[#1c2a3a] text-gray-500 hover:text-[#0f2942] dark:text-slate-400 dark:hover:text-[#f4d48b] transition-colors"
       >
         <ExternalLink className="w-4 h-4" />
       </a>
@@ -95,7 +95,7 @@ export function PostRowActions({ post, currentUserId, isSuperAdmin }: PostRowAct
       <Link
         href={`/dashboard/posts/${post.id}/edit`}
         title="Chỉnh sửa nội dung"
-        className="p-1.5 rounded-lg hover:bg-blue-50 dark:hover:bg-blue-950/40 text-blue-600 dark:text-blue-400 transition-colors"
+        className="p-1.5 rounded-lg hover:bg-[#f0f5fa] dark:hover:bg-[#1c2a3a] text-[#0f2942] dark:text-[#f4d48b] transition-colors"
       >
         <Edit className="w-4 h-4" />
       </Link>

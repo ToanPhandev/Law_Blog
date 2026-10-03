@@ -166,7 +166,7 @@ export function TipTapEditor({
         <div className="absolute inset-0 bg-white/70 dark:bg-[#0f1a26]/70 backdrop-blur-[1px] z-40 flex flex-col items-center justify-center rounded-xl transition-all">
           <Loader2 className="w-8 h-8 text-[#0f2942] dark:text-[#f4d48b] animate-spin mb-2" />
           <p className="text-sm font-medium text-gray-700 dark:text-slate-200">
-            Đang tải ảnh lên Supabase Storage...
+            Đang tải ảnh lên hệ thống...
           </p>
         </div>
       )}

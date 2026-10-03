@@ -52,7 +52,7 @@ function LockAccountContent() {
         </p>
         <Button 
           onClick={() => router.push("/")} 
-          className="w-full bg-[#1E3A8A] dark:bg-blue-500 text-white hover:bg-[#152C69] dark:hover:bg-blue-600 transition-all"
+          className="w-full"
         >
           Quay về Trang chủ
         </Button>
@@ -61,7 +61,7 @@ function LockAccountContent() {
   }
 
   return (
-    <div className="bg-white dark:bg-slate-900 p-8 rounded-2xl shadow-xl shadow-gray-200/50 dark:shadow-black/20 border border-red-100 dark:border-red-950/30 transition-colors">
+    <div className="bg-white dark:bg-[#0f1a26] p-8 rounded-2xl shadow-xl shadow-black/5 dark:shadow-black/20 border border-gray-200 dark:border-[#1c2a3a] transition-colors">
       <div className="flex justify-center mb-4">
         <div className="w-16 h-16 rounded-full bg-red-100 dark:bg-red-950/50 flex items-center justify-center">
           <ShieldAlert className="w-9 h-9 text-red-600 dark:text-red-400" />

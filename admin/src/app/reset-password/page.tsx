@@ -54,13 +54,13 @@ function ResetPasswordForm() {
 
   if (success) {
     return (
-      <div className="bg-white dark:bg-slate-900 p-8 rounded-2xl shadow-xl shadow-gray-200/50 dark:shadow-black/20 border border-gray-100 dark:border-slate-800 text-center transition-colors">
+      <div className="bg-white dark:bg-[#0f1a26] p-8 rounded-2xl shadow-xl shadow-black/5 dark:shadow-black/20 border border-gray-100 dark:border-[#1c2a3a] text-center transition-colors">
         <div className="flex justify-center mb-4">
-          <CheckCircle2 className="w-16 h-16 text-green-500" />
+          <CheckCircle2 className="w-16 h-16 text-emerald-500" />
         </div>
-        <h2 className="text-2xl font-bold text-gray-900 dark:text-slate-50 mb-2">Thành công!</h2>
+        <h2 className="font-serif text-2xl font-bold text-[#0f2942] dark:text-slate-50 mb-2">Thành công!</h2>
         <p className="text-gray-500 dark:text-slate-400 mb-8">Mật khẩu của bạn đã được cập nhật an toàn. Bạn có thể đăng nhập ngay bây giờ.</p>
-        <Button onClick={() => router.push("/")} className="w-full bg-[#1E3A8A] dark:bg-blue-500 text-white hover:bg-[#152C69] dark:hover:bg-blue-600 transition-all">
+        <Button onClick={() => router.push("/")} className="w-full">
           Quay về trang đăng nhập
         </Button>
       </div>
@@ -68,12 +68,12 @@ function ResetPasswordForm() {
   }
 
   return (
-    <div className="bg-white dark:bg-slate-900 p-8 rounded-2xl shadow-xl shadow-gray-200/50 dark:shadow-black/20 border border-gray-100 dark:border-slate-800 transition-colors">
-      <h2 className="text-2xl font-bold text-gray-900 dark:text-slate-50 mb-2 text-center">Tạo mật khẩu mới</h2>
+    <div className="bg-white dark:bg-[#0f1a26] p-8 rounded-2xl shadow-xl shadow-black/5 dark:shadow-black/20 border border-gray-100 dark:border-[#1c2a3a] transition-colors">
+      <h2 className="font-serif text-2xl font-bold text-[#0f2942] dark:text-slate-50 mb-2 text-center">Tạo mật khẩu mới</h2>
       <p className="text-gray-500 dark:text-slate-400 mb-8 text-center text-sm">Vui lòng tạo một mật khẩu mạnh mà bạn chưa từng sử dụng ở các nơi khác.</p>
       
       {!token && (
-        <div className="bg-red-50 text-red-600 p-3 rounded-lg mb-4 text-sm text-center">
+        <div className="bg-red-50 dark:bg-red-950/30 text-red-600 dark:text-red-400 p-3 rounded-lg mb-4 text-sm text-center border border-red-200 dark:border-red-900/50">
           Không tìm thấy mã bảo mật trên đường dẫn. Bạn sẽ không thể đặt lại mật khẩu!
         </div>
       )}
@@ -125,7 +125,7 @@ function ResetPasswordForm() {
             </div>
           </div>
         </div>
-        <Button type="submit" className="w-full bg-[#1E3A8A] dark:bg-blue-500 text-white hover:bg-[#152C69] dark:hover:bg-blue-600 transition-all" disabled={!token || loading}>
+        <Button type="submit" className="w-full" disabled={!token || loading}>
           {loading ? "Đang cập nhật..." : "Xác nhận đổi mật khẩu"}
         </Button>
       </form>

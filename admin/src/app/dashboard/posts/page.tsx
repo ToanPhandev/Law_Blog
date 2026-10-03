@@ -23,19 +23,19 @@ export default async function PostsPage() {
       {/* Header */}
       <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
         <div>
-          <h1 className="text-2xl font-bold text-gray-900 dark:text-slate-50">Quản lý Bài viết</h1>
+          <h1 className="font-serif text-2xl font-bold text-[#0f2942] dark:text-slate-50">Quản lý Bài viết</h1>
           <p className="text-sm text-gray-500 dark:text-slate-400 mt-1">
             Danh sách tất cả bài viết pháp lý được xuất bản và bản nháp trong hệ thống.
           </p>
         </div>
         <div className="flex items-center gap-3">
-          <div className="bg-white dark:bg-slate-900 px-4 py-2 rounded-lg border border-gray-200 dark:border-slate-800 shadow-sm transition-colors text-sm">
+          <div className="bg-white dark:bg-[#0f1a26] px-4 py-2 rounded-lg border border-gray-200 dark:border-[#1c2a3a] shadow-xs transition-colors text-sm">
             <span className="text-gray-500 dark:text-slate-400">Tổng bài viết: </span>
-            <span className="font-bold text-gray-900 dark:text-slate-50">{posts.length}</span>
+            <span className="font-bold text-[#0f2942] dark:text-[#f4d48b]">{posts.length}</span>
           </div>
           <Link
             href="/dashboard/posts/new"
-            className="flex items-center gap-2 bg-[#1E3A8A] dark:bg-blue-500 hover:bg-[#152C69] dark:hover:bg-blue-600 text-white px-4 py-2 rounded-lg font-medium text-sm transition-all shadow-sm shadow-blue-900/10"
+            className="flex items-center gap-2 bg-[#0f2942] hover:bg-[#163a5c] text-white dark:bg-[#c29b38] dark:hover:bg-[#d6ad44] dark:text-[#080e15] px-4 py-2 rounded-lg font-semibold text-sm transition-all shadow-xs"
           >
             <Plus className="w-4 h-4" />
             Soạn bài mới
@@ -44,13 +44,13 @@ export default async function PostsPage() {
       </div>
 
       {/* Posts List / Table */}
-      <div className="bg-white dark:bg-slate-900 rounded-xl shadow-sm border border-gray-200 dark:border-slate-800 overflow-hidden transition-colors">
+      <div className="bg-white dark:bg-[#0f1a26] rounded-xl shadow-xs border border-gray-200 dark:border-[#1c2a3a] overflow-hidden transition-colors">
         {posts.length === 0 ? (
           <div className="flex flex-col items-center justify-center py-16 px-4 text-center">
-            <div className="w-12 h-12 rounded-xl bg-gray-100 dark:bg-slate-800 flex items-center justify-center mb-3">
+            <div className="w-12 h-12 rounded-xl bg-gray-100 dark:bg-[#1c2a3a] flex items-center justify-center mb-3">
               <FileText className="w-6 h-6 text-gray-400 dark:text-slate-500" />
             </div>
-            <h3 className="text-base font-semibold text-gray-900 dark:text-slate-100">
+            <h3 className="font-serif text-base font-semibold text-[#0f2942] dark:text-slate-100">
               Chưa có bài viết nào
             </h3>
             <p className="text-sm text-gray-500 dark:text-slate-400 max-w-sm mt-1 mb-4">
@@ -58,7 +58,7 @@ export default async function PostsPage() {
             </p>
             <Link
               href="/dashboard/posts/new"
-              className="inline-flex items-center gap-2 bg-[#1E3A8A] dark:bg-blue-500 text-white px-4 py-2 rounded-lg font-medium text-sm hover:bg-[#152C69] transition-all"
+              className="inline-flex items-center gap-2 bg-[#0f2942] hover:bg-[#163a5c] text-white dark:bg-[#c29b38] dark:hover:bg-[#d6ad44] dark:text-[#080e15] px-4 py-2 rounded-lg font-semibold text-sm transition-all shadow-xs"
             >
               <Plus className="w-4 h-4" />
               Soạn bài viết đầu tiên
@@ -67,7 +67,7 @@ export default async function PostsPage() {
         ) : (
           <div className="overflow-x-auto">
             <table className="w-full text-left text-sm text-gray-600 dark:text-slate-400">
-              <thead className="bg-gray-50 dark:bg-slate-800/60 text-xs uppercase font-semibold text-gray-500 dark:text-slate-400 border-b border-gray-200 dark:border-slate-800">
+              <thead className="bg-gray-50/80 dark:bg-[#1c2a3a]/60 text-xs uppercase font-semibold text-gray-500 dark:text-slate-300 border-b border-gray-200 dark:border-[#1c2a3a]">
                 <tr>
                   <th className="px-6 py-3.5">Bài viết</th>
                   <th className="px-6 py-3.5">Tác giả</th>
@@ -78,11 +78,11 @@ export default async function PostsPage() {
                   <th className="px-6 py-3.5 text-right">Thao tác</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-gray-100 dark:divide-slate-800">
+              <tbody className="divide-y divide-gray-100 dark:divide-[#1c2a3a]">
                 {posts.map((post) => (
                   <tr
                     key={post.id}
-                    className="hover:bg-gray-50/50 dark:hover:bg-slate-800/40 transition-colors"
+                    className="hover:bg-gray-50/50 dark:hover:bg-[#1c2a3a]/40 transition-colors"
                   >
                     <td className="px-6 py-4">
                       <div className="flex items-center gap-3">
@@ -90,21 +90,21 @@ export default async function PostsPage() {
                           <img
                             src={post.coverImage}
                             alt=""
-                            className="w-12 h-12 rounded-lg object-cover border border-gray-200 dark:border-slate-700 shrink-0"
+                            className="w-12 h-12 rounded-lg object-cover border border-gray-200 dark:border-[#1c2a3a] shrink-0"
                           />
                         ) : (
-                          <div className="w-12 h-12 rounded-lg bg-gray-100 dark:bg-slate-800 border border-gray-200 dark:border-slate-700 flex items-center justify-center shrink-0 text-gray-400">
+                          <div className="w-12 h-12 rounded-lg bg-gray-100 dark:bg-[#1c2a3a] border border-gray-200 dark:border-[#1c2a3a] flex items-center justify-center shrink-0 text-gray-400">
                             <ImageIcon className="w-5 h-5" />
                           </div>
                         )}
                         <div className="max-w-xs sm:max-w-sm truncate">
                           <Link
                             href={`/dashboard/posts/${post.id}/edit`}
-                            className="font-semibold text-gray-900 dark:text-slate-100 hover:text-blue-600 dark:hover:text-blue-400 transition-colors block truncate"
+                            className="font-serif font-bold text-[#0f2942] dark:text-slate-100 hover:text-[#b45309] dark:hover:text-[#f4d48b] transition-colors block truncate"
                           >
                             {post.title}
                           </Link>
-                          <span className="text-xs text-gray-400 block truncate mt-0.5">
+                          <span className="text-xs text-gray-400 dark:text-slate-500 block truncate mt-0.5">
                             /blog/{post.slug}
                           </span>
                         </div>

@@ -32,18 +32,18 @@ export default async function UsersPage() {
     <div className="space-y-6">
       <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
         <div>
-          <h1 className="text-2xl font-bold text-gray-900 dark:text-slate-50">Quản lý Người dùng</h1>
+          <h1 className="font-serif text-2xl font-bold text-[#0f2942] dark:text-slate-50">Quản lý Người dùng</h1>
           <p className="text-sm text-gray-500 dark:text-slate-400 mt-1">
             Danh sách tất cả tác giả và quản trị viên trong hệ thống.
           </p>
         </div>
-        <div className="flex items-center gap-2 bg-white dark:bg-slate-900 px-4 py-2 rounded-lg border border-gray-200 dark:border-slate-800 shadow-sm shadow-black/5 dark:shadow-black/20 transition-colors">
+        <div className="flex items-center gap-2 bg-white dark:bg-[#0f1a26] px-4 py-2 rounded-lg border border-gray-200 dark:border-[#1c2a3a] shadow-xs transition-colors">
           <span className="text-sm font-medium text-gray-700 dark:text-slate-400">Tổng cộng:</span>
-          <span className="text-sm font-bold text-gray-900 dark:text-slate-50">{users.length}</span>
+          <span className="text-sm font-bold text-[#0f2942] dark:text-[#f4d48b]">{users.length}</span>
         </div>
       </div>
 
-      <div className="bg-white dark:bg-slate-900 rounded-xl shadow-sm shadow-black/5 dark:shadow-black/20 border border-gray-200 dark:border-slate-800 overflow-hidden transition-colors">
+      <div className="bg-white dark:bg-[#0f1a26] rounded-xl shadow-xs border border-gray-200 dark:border-[#1c2a3a] overflow-hidden transition-colors">
         <UserTable 
           users={users} 
           currentRole={currentRole} 
