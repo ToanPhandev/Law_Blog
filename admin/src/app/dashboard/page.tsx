@@ -99,7 +99,7 @@ export default async function DashboardPage() {
             Chào mừng bạn quay lại hệ thống quản trị Công Nhân Pháp Lý. Dưới đây là thống kê lượt xem và bài viết theo thời gian thực.
           </p>
         </div>
-        <div className="bg-[#fdf4df] dark:bg-[#c29b38]/15 border border-[#c29b38]/30 dark:border-[#c29b38]/40 px-3.5 py-1.5 rounded-lg flex flex-col items-end transition-colors">
+        <div className="bg-[#fdf4df] dark:bg-[#c29b38]/15 border border-[#c29b38]/30 dark:border-[#c29b38]/40 px-3.5 py-1.5 rounded-lg flex flex-col items-start text-left transition-colors">
           <span className="text-[10px] text-[#85631e] dark:text-[#f4d48b] font-semibold uppercase tracking-wider">Vai trò</span>
           <span className="text-sm font-bold text-[#0f2942] dark:text-[#f4d48b]">
             {isSuperAdmin ? "Quản trị viên (SUPERADMIN)" : "Tác giả (AUTHOR)"}
@@ -111,13 +111,13 @@ export default async function DashboardPage() {
       <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
         {/* Thẻ 1: Lượt xem bài của bạn */}
         <div className="bg-white dark:bg-[#0f1a26] rounded-xl shadow-sm shadow-black/5 dark:shadow-black/20 border border-gray-200 dark:border-[#1c2a3a] p-6 transition-colors">
-          <div className="flex items-center justify-between mb-4">
-            <span className="text-sm font-medium text-gray-500 dark:text-slate-400">Lượt xem bài của bạn</span>
-            <div className="p-2 bg-[#fdf4df] dark:bg-[#c29b38]/20 border border-[#c29b38]/30 rounded-lg">
+          <div className="flex items-start justify-between gap-3 mb-4">
+            <span className="text-sm font-medium text-gray-500 dark:text-slate-400 leading-snug">Lượt xem bài của bạn</span>
+            <div className="p-2 bg-[#fdf4df] dark:bg-[#c29b38]/20 border border-[#c29b38]/30 rounded-lg shrink-0">
               <Eye className="w-5 h-5 text-[#c29b38]" />
             </div>
           </div>
-          <div className="flex items-baseline gap-2">
+          <div className="flex items-baseline gap-2 flex-wrap">
             <span className="font-serif text-3xl font-bold text-[#0f2942] dark:text-slate-100">
               {myViews.toLocaleString("vi-VN")}
             </span>
@@ -132,13 +132,13 @@ export default async function DashboardPage() {
 
         {/* Thẻ 2: Tổng lượt xem toàn trang */}
         <div className="bg-white dark:bg-[#0f1a26] rounded-xl shadow-sm shadow-black/5 dark:shadow-black/20 border border-gray-200 dark:border-[#1c2a3a] p-6 transition-colors">
-          <div className="flex items-center justify-between mb-4">
-            <span className="text-sm font-medium text-gray-500 dark:text-slate-400">Tổng lượt xem toàn trang</span>
-            <div className="p-2 bg-[#f0f5fa] dark:bg-[#1c2a3a] border border-[#0f2942]/20 dark:border-[#c29b38]/30 rounded-lg">
+          <div className="flex items-start justify-between gap-3 mb-4">
+            <span className="text-sm font-medium text-gray-500 dark:text-slate-400 leading-snug">Tổng lượt xem toàn trang</span>
+            <div className="p-2 bg-[#f0f5fa] dark:bg-[#1c2a3a] border border-[#0f2942]/20 dark:border-[#c29b38]/30 rounded-lg shrink-0">
               <TrendingUp className="w-5 h-5 text-[#0f2942] dark:text-[#f4d48b]" />
             </div>
           </div>
-          <div className="flex items-baseline gap-2">
+          <div className="flex items-baseline gap-2 flex-wrap">
             <span className="font-serif text-3xl font-bold text-[#0f2942] dark:text-slate-100">
               {totalViews.toLocaleString("vi-VN")}
             </span>
@@ -153,13 +153,13 @@ export default async function DashboardPage() {
 
         {/* Thẻ 3: Bài viết của bạn */}
         <div className="bg-white dark:bg-[#0f1a26] rounded-xl shadow-sm shadow-black/5 dark:shadow-black/20 border border-gray-200 dark:border-[#1c2a3a] p-6 transition-colors">
-          <div className="flex items-center justify-between mb-4">
-            <span className="text-sm font-medium text-gray-500 dark:text-slate-400">Bài viết của bạn</span>
-            <div className="p-2 bg-[#f0f5fa] dark:bg-[#1c2a3a] border border-[#0f2942]/20 dark:border-[#c29b38]/30 rounded-lg">
+          <div className="flex items-start justify-between gap-3 mb-4">
+            <span className="text-sm font-medium text-gray-500 dark:text-slate-400 leading-snug">Bài viết của bạn</span>
+            <div className="p-2 bg-[#f0f5fa] dark:bg-[#1c2a3a] border border-[#0f2942]/20 dark:border-[#c29b38]/30 rounded-lg shrink-0">
               <FileText className="w-5 h-5 text-[#0f2942] dark:text-[#f4d48b]" />
             </div>
           </div>
-          <div className="flex items-baseline gap-2">
+          <div className="flex items-baseline gap-2 flex-wrap">
             <span className="font-serif text-3xl font-bold text-[#0f2942] dark:text-slate-100">
               {myPostsCount}
             </span>
@@ -174,13 +174,13 @@ export default async function DashboardPage() {
 
         {/* Thẻ 4: Lĩnh vực được quan tâm nhất */}
         <div className="bg-white dark:bg-[#0f1a26] rounded-xl shadow-sm shadow-black/5 dark:shadow-black/20 border border-gray-200 dark:border-[#1c2a3a] p-6 transition-colors">
-          <div className="flex items-center justify-between mb-4">
-            <span className="text-sm font-medium text-gray-500 dark:text-slate-400">Lĩnh vực dẫn đầu</span>
-            <div className="p-2 bg-[#fdf4df] dark:bg-[#c29b38]/20 border border-[#c29b38]/30 rounded-lg">
+          <div className="flex items-start justify-between gap-3 mb-4">
+            <span className="text-sm font-medium text-gray-500 dark:text-slate-400 leading-snug">Lĩnh vực dẫn đầu</span>
+            <div className="p-2 bg-[#fdf4df] dark:bg-[#c29b38]/20 border border-[#c29b38]/30 rounded-lg shrink-0">
               <Scale className="w-5 h-5 text-[#c29b38]" />
             </div>
           </div>
-          <div className="flex flex-col">
+          <div className="flex flex-col min-w-0">
             <span className="font-serif text-lg font-bold text-[#0f2942] dark:text-[#f4d48b] truncate" title={topCategory.name}>
               {topCategory.viewCount > 0 ? topCategory.name : "Đang cập nhật"}
             </span>
@@ -199,7 +199,7 @@ export default async function DashboardPage() {
         <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-2 mb-6">
           <div>
             <h3 className="font-serif text-lg font-bold text-[#0f2942] dark:text-slate-100 flex items-center gap-2">
-              <BarChart3 className="w-5 h-5 text-[#c29b38]" />
+              <BarChart3 className="w-5 h-5 text-[#c29b38] shrink-0" />
               Lượt truy cập theo 4 Lĩnh vực bài viết
             </h3>
             <p className="text-xs text-gray-500 dark:text-slate-400 mt-1">
@@ -210,7 +210,7 @@ export default async function DashboardPage() {
             href="/dashboard/posts"
             className="text-xs font-semibold text-[#0f2942] hover:text-[#b45309] dark:text-[#f4d48b] dark:hover:text-[#fde68a] inline-flex items-center gap-1 transition-colors"
           >
-            Xem tất cả bài viết <ArrowRight className="w-3.5 h-3.5" />
+            Xem tất cả bài viết <ArrowRight className="w-3.5 h-3.5 shrink-0" />
           </Link>
         </div>
 
@@ -223,12 +223,12 @@ export default async function DashboardPage() {
                 className="p-4 rounded-xl border border-gray-100 dark:border-[#1c2a3a]/80 bg-[#f8fafc]/60 dark:bg-[#080e15]/40 hover:border-[#c29b38]/40 transition-colors"
               >
                 <div className="flex items-start justify-between gap-3">
-                  <div className="flex items-center gap-2.5">
+                  <div className="flex items-center gap-2.5 min-w-0">
                     <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-lg border border-[#c29b38]/30 bg-[#fdf4df] dark:border-[#c29b38]/40 dark:bg-[#c29b38]/15 text-xs font-bold text-[#85631e] dark:text-[#f4d48b]">
                       {index + 1}
                     </span>
-                    <div>
-                      <h4 className="text-sm font-bold text-[#0f2942] dark:text-slate-100">
+                    <div className="min-w-0">
+                      <h4 className="text-sm font-bold text-[#0f2942] dark:text-slate-100 truncate">
                         {item.name}
                       </h4>
                       <span className="text-xs text-gray-500 dark:text-slate-400">
@@ -236,7 +236,7 @@ export default async function DashboardPage() {
                       </span>
                     </div>
                   </div>
-                  <div className="text-right">
+                  <div className="text-right shrink-0">
                     <span className="font-serif text-base font-bold text-[#0f2942] dark:text-[#f4d48b]">
                       {item.viewCount.toLocaleString("vi-VN")}
                     </span>
@@ -264,7 +264,7 @@ export default async function DashboardPage() {
         <div className="flex justify-between items-center mb-4">
           <div>
             <h3 className="font-serif text-lg font-bold text-[#0f2942] dark:text-slate-100 flex items-center gap-2">
-              <BookOpen className="w-5 h-5 text-[#c29b38]" />
+              <BookOpen className="w-5 h-5 text-[#c29b38] shrink-0" />
               Bài viết được đọc nhiều nhất {isSuperAdmin ? "(Toàn trang)" : "(Của bạn)"}
             </h3>
             <p className="text-xs text-gray-500 dark:text-slate-400 mt-1">
@@ -273,7 +273,7 @@ export default async function DashboardPage() {
           </div>
           <Link
             href="/dashboard/posts/new"
-            className="hidden sm:inline-flex items-center gap-1.5 bg-[#0f2942] hover:bg-[#163a5c] text-white dark:bg-[#c29b38] dark:hover:bg-[#e5c058] dark:text-[#080e15] px-3 py-1.5 rounded-lg text-xs font-semibold transition-all shadow-xs"
+            className="hidden sm:inline-flex items-center gap-1.5 bg-[#0f2942] hover:bg-[#163a5c] text-white dark:bg-[#c29b38] dark:hover:bg-[#e5c058] dark:text-[#080e15] px-3 py-1.5 rounded-lg text-xs font-semibold transition-all shadow-xs shrink-0"
           >
             Soạn bài mới
           </Link>
@@ -321,8 +321,8 @@ export default async function DashboardPage() {
 
                 <div className="flex items-center gap-2 shrink-0 self-end sm:self-center">
                   <div className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-emerald-50 dark:bg-emerald-950/40 border border-emerald-200 dark:border-emerald-800/60 text-xs font-bold text-emerald-700 dark:text-emerald-300">
-                    <Eye className="w-3.5 h-3.5" />
-                    {post.viewCount.toLocaleString("vi-VN")} lượt xem
+                    <Eye className="w-3.5 h-3.5 shrink-0" />
+                    <span>{post.viewCount.toLocaleString("vi-VN")} lượt xem</span>
                   </div>
                 </div>
               </div>
