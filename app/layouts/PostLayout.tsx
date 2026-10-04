@@ -4,6 +4,7 @@ import PageTitle from '@/components/PageTitle'
 import SectionContainer from '@/components/SectionContainer'
 import Image from '@/components/Image'
 import Tag from '@/components/Tag'
+import CategoryBadge from '@/components/CategoryBadge'
 import siteMetadata from '@/data/siteMetadata'
 import ScrollTopAndComment from '@/components/ScrollTopAndComment'
 import { Eye, BookOpen, ExternalLink, Calendar, User } from 'lucide-react'
@@ -47,7 +48,7 @@ interface LayoutProps {
 }
 
 export default function PostLayout({ content, authorDetails, next, prev, children }: LayoutProps) {
-  const { slug, date, title, tags, coverImage, viewCount, legalDocs } = content
+  const { slug, date, title, tags, coverImage, viewCount, legalDocs, categories } = content
 
   return (
     <SectionContainer>
@@ -56,6 +57,14 @@ export default function PostLayout({ content, authorDetails, next, prev, childre
         <div className="xl:divide-y xl:divide-gray-200 xl:dark:divide-gray-700">
           <header className="pt-6 xl:pb-6">
             <div className="space-y-3 text-center">
+              {/* Chuyên mục bài viết */}
+              {categories && categories.length > 0 && (
+                <div className="flex flex-wrap justify-center gap-2">
+                  {categories.map((cat) => (
+                    <CategoryBadge key={cat} name={cat} />
+                  ))}
+                </div>
+              )}
               <dl className="space-y-10">
                 <div>
                   <dt className="sr-only">Published on</dt>

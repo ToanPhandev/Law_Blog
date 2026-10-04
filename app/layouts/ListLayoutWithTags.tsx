@@ -5,6 +5,8 @@ import { slug } from 'github-slugger'
 import { formatDate } from 'pliny/utils/formatDate'
 import Link from '@/components/Link'
 import Tag from '@/components/Tag'
+import CategoryBadge from '@/components/CategoryBadge'
+import Image from '@/components/Image'
 import siteMetadata from '@/data/siteMetadata'
 
 export interface PostListItem {
@@ -147,21 +149,43 @@ export default function ListLayoutWithTags({
                 <li className="py-8 text-gray-500">Chưa có bài viết nào trong mục này.</li>
               ) : (
                 displayPosts.map((post) => {
-                  const { path, date, title, summary, tags } = post
+                  const { path, date, title, summary, tags, categories, coverImage } = post
                   return (
-                    <li key={path} className="py-5">
-                      <article className="flex flex-col space-y-2 xl:space-y-0">
-                        <dl>
-                          <dt className="sr-only">Ngày đăng</dt>
-                          <dd className="text-base leading-6 font-medium text-gray-500 dark:text-gray-400">
-                            <time dateTime={date} suppressHydrationWarning>
-                              {formatDate(date, siteMetadata.locale)}
-                            </time>
-                          </dd>
-                        </dl>
-                        <div className="space-y-3">
-                          <div>
-                            <h2 className="font-serif text-2xl leading-8 font-bold tracking-tight">
+                    <li key={path} className="py-8">
+                      <article className="group">
+                        <div className="flex flex-col gap-5 sm:flex-row sm:items-start">
+                          {/* Ảnh bìa bài viết nếu có */}
+                          {coverImage && (
+                            <Link
+                              href={`/${path}`}
+                              className="relative block aspect-video w-full shrink-0 overflow-hidden rounded-xl border border-gray-100 bg-gray-100 shadow-xs sm:w-48 md:w-56 dark:border-gray-800 dark:bg-gray-800"
+                              aria-label={`Xem bài viết: ${title}`}
+                            >
+                              <Image
+                                src={coverImage}
+                                alt={title}
+                                fill
+                                className="object-cover transition-transform duration-300 group-hover:scale-105"
+                                sizes="(max-width: 640px) 100vw, 224px"
+                              />
+                            </Link>
+                          )}
+
+                          <div className="flex-1 min-w-0 space-y-2.5">
+                            <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-sm font-medium text-gray-500 dark:text-gray-400">
+                              <time dateTime={date} suppressHydrationWarning>
+                                {formatDate(date, siteMetadata.locale)}
+                              </time>
+                              {categories && categories.length > 0 && (
+                                <div className="flex flex-wrap gap-1.5">
+                                  {categories.map((cat) => (
+                                    <CategoryBadge key={cat} name={cat} />
+                                  ))}
+                                </div>
+                              )}
+                            </div>
+
+                            <h2 className="font-serif text-2xl font-bold tracking-tight">
                               <Link
                                 href={`/${path}`}
                                 className="text-[#0F2942] transition-colors duration-200 hover:text-[#B45309] hover:underline dark:text-slate-100 dark:hover:text-[#F4D48B]"
@@ -169,14 +193,24 @@ export default function ListLayoutWithTags({
                                 {title}
                               </Link>
                             </h2>
-                            <div className="flex flex-wrap">
-                              {tags?.map((tag) => (
-                                <Tag key={tag} text={tag} />
-                              ))}
-                            </div>
-                          </div>
-                          <div className="prose max-w-none text-gray-500 dark:text-gray-400">
-                            {summary}
+
+                            {summary && (
+                              <div className="prose max-w-none text-gray-500 line-clamp-2 dark:text-gray-400">
+                                {summary}
+                              </div>
+                            )}
+
+                            {/* Hashtags từ khóa */}
+                            {tags && tags.length > 0 && (
+                              <div className="pt-1 flex flex-wrap items-center gap-1.5">
+                                <span className="text-xs font-medium text-gray-400 dark:text-gray-500 mr-1">
+                                  Từ khóa:
+                                </span>
+                                {tags.map((tag) => (
+                                  <Tag key={tag} text={tag} />
+                                ))}
+                              </div>
+                            )}
                           </div>
                         </div>
                       </article>

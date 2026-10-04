@@ -1,5 +1,7 @@
 import Link from '@/components/Link'
 import Tag from '@/components/Tag'
+import CategoryBadge from '@/components/CategoryBadge'
+import Image from '@/components/Image'
 import siteMetadata from '@/data/siteMetadata'
 import { formatDate } from 'pliny/utils/formatDate'
 import NewsletterForm from 'pliny/ui/NewsletterForm'
@@ -25,38 +27,67 @@ export default function Home({ posts }) {
             </li>
           )}
           {posts.slice(0, MAX_DISPLAY).map((post) => {
-            const { slug, date, title, summary, tags } = post
+            const { slug, date, title, summary, tags, categories, coverImage } = post
             return (
-              <li key={slug} className="py-12">
-                <article>
-                  <div className="space-y-2 xl:grid xl:grid-cols-4 xl:items-baseline xl:space-y-0">
-                    <dl>
-                      <dt className="sr-only">Ngày đăng</dt>
-                      <dd className="text-base leading-6 font-medium text-gray-500 dark:text-gray-400">
+              <li key={slug} className="py-10">
+                <article className="group">
+                  <div className="flex flex-col gap-6 md:flex-row md:items-start">
+                    {/* Ảnh bìa bài viết nếu có */}
+                    {coverImage && (
+                      <Link
+                        href={`/blog/${slug}`}
+                        className="relative block aspect-video w-full shrink-0 overflow-hidden rounded-xl border border-gray-100 bg-gray-100 shadow-xs md:w-56 lg:w-64 dark:border-gray-800 dark:bg-gray-800"
+                        aria-label={`Xem bài viết: ${title}`}
+                      >
+                        <Image
+                          src={coverImage}
+                          alt={title}
+                          fill
+                          className="object-cover transition-transform duration-300 group-hover:scale-105"
+                          sizes="(max-width: 768px) 100vw, (max-width: 1200px) 224px, 256px"
+                        />
+                      </Link>
+                    )}
+
+                    <div className="flex-1 min-w-0 space-y-3">
+                      <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-sm font-medium text-gray-500 dark:text-gray-400">
                         <time dateTime={date}>{formatDate(date, siteMetadata.locale)}</time>
-                      </dd>
-                    </dl>
-                    <div className="space-y-5 xl:col-span-3">
-                      <div className="space-y-6">
-                        <div>
-                          <h2 className="font-serif text-2xl leading-8 font-bold tracking-tight">
-                            <Link
-                              href={`/blog/${slug}`}
-                              className="text-[#0F2942] transition-colors duration-200 hover:text-[#B45309] hover:underline dark:text-slate-100 dark:hover:text-[#F4D48B]"
-                            >
-                              {title}
-                            </Link>
-                          </h2>
-                          <div className="mt-2 flex flex-wrap">
-                            {tags.map((tag) => (
-                              <Tag key={tag} text={tag} />
+                        {categories && categories.length > 0 && (
+                          <div className="flex flex-wrap gap-1.5">
+                            {categories.map((cat) => (
+                              <CategoryBadge key={cat} name={cat} />
                             ))}
                           </div>
-                        </div>
-                        <div className="prose max-w-none text-gray-500 dark:text-gray-400">
+                        )}
+                      </div>
+
+                      <h2 className="font-serif text-2xl font-bold tracking-tight">
+                        <Link
+                          href={`/blog/${slug}`}
+                          className="text-[#0F2942] transition-colors duration-200 hover:text-[#B45309] hover:underline dark:text-slate-100 dark:hover:text-[#F4D48B]"
+                        >
+                          {title}
+                        </Link>
+                      </h2>
+
+                      {summary && (
+                        <div className="prose max-w-none text-gray-500 line-clamp-3 dark:text-gray-400">
                           {summary}
                         </div>
-                      </div>
+                      )}
+
+                      {/* Hashtags từ khóa */}
+                      {tags && tags.length > 0 && (
+                        <div className="pt-1 flex flex-wrap items-center gap-1.5">
+                          <span className="text-xs font-medium text-gray-400 dark:text-gray-500 mr-1">
+                            Từ khóa:
+                          </span>
+                          {tags.map((tag) => (
+                            <Tag key={tag} text={tag} />
+                          ))}
+                        </div>
+                      )}
+
                       <div className="pt-2 text-base leading-6 font-medium">
                         <Link
                           href={`/blog/${slug}`}
