@@ -49,7 +49,7 @@ export default function Home({ posts }) {
                       </Link>
                     )}
 
-                    <div className="flex-1 min-w-0 space-y-3">
+                    <div className="min-w-0 flex-1 space-y-3">
                       <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-sm font-medium text-gray-500 dark:text-gray-400">
                         <time dateTime={date}>{formatDate(date, siteMetadata.locale)}</time>
                         {categories && categories.length > 0 && (
@@ -71,15 +71,15 @@ export default function Home({ posts }) {
                       </h2>
 
                       {summary && (
-                        <div className="prose max-w-none text-gray-500 line-clamp-3 dark:text-gray-400">
+                        <div className="prose line-clamp-3 max-w-none text-gray-500 dark:text-gray-400">
                           {summary}
                         </div>
                       )}
 
                       {/* Hashtags từ khóa */}
                       {tags && tags.length > 0 && (
-                        <div className="pt-1 flex flex-wrap items-center gap-1.5">
-                          <span className="text-xs font-medium text-gray-400 dark:text-gray-500 mr-1">
+                        <div className="flex flex-wrap items-center gap-1.5 pt-1">
+                          <span className="mr-1 text-xs font-medium text-gray-400 dark:text-gray-500">
                             Từ khóa:
                           </span>
                           {tags.map((tag) => (
