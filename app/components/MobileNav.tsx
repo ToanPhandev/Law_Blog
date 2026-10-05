@@ -174,15 +174,6 @@ const MobileNav = () => {
                   )}
                 </div>
 
-                {/* Bài viết */}
-                <Link
-                  href="/blog"
-                  className="mb-4 py-2 pr-4 font-serif text-2xl font-bold tracking-wide text-gray-900 transition-colors hover:text-[#0f2942] dark:text-gray-100 dark:hover:text-[#c29b38]"
-                  onClick={onToggleNav}
-                >
-                  Bài viết
-                </Link>
-
                 {/* Khu vực nút Liên hệ dạng Accordion sổ ra thông tin */}
                 <div className="mt-6 w-full border-t border-gray-200 pt-6 dark:border-gray-800">
                   <button

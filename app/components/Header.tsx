@@ -218,14 +218,6 @@ const Header = () => {
                 </div>
               )}
             </div>
-
-            {/* Bài viết */}
-            <Link
-              href="/blog"
-              className="rounded-xl px-3 py-2 text-sm font-semibold text-gray-700 transition-colors hover:bg-gray-100/80 hover:text-[#0f2942] dark:text-gray-200 dark:hover:bg-gray-800/80 dark:hover:text-[#c29b38]"
-            >
-              Bài viết
-            </Link>
           </nav>
 
           {/* Nút Liên hệ kèm Popup thông tin chi tiết */}
