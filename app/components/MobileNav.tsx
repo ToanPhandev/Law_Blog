@@ -101,7 +101,7 @@ const MobileNav = () => {
                     className="btn-primary w-full text-center"
                     onClick={onToggleNav}
                   >
-                    Liên hệ tư vấn
+                    Liên hệ
                   </Link>
                 </div>
               </nav>
