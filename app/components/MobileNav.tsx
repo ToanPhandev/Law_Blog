@@ -6,16 +6,18 @@ import { Fragment, useState, useEffect, useRef } from 'react'
 import Link from './Link'
 import headerNavLinks from '@/data/headerNavLinks'
 import siteMetadata from '@/data/siteMetadata'
-import { Phone } from 'lucide-react'
+import { Phone, Mail, Clock, ChevronDown, ShieldCheck } from 'lucide-react'
 
 const MobileNav = () => {
   const [navShow, setNavShow] = useState(false)
+  const [isContactOpen, setIsContactOpen] = useState(false)
   const navRef = useRef(null)
 
   const onToggleNav = () => {
     setNavShow((status) => {
       if (status) {
         enableBodyScroll(navRef.current)
+        setIsContactOpen(false)
       } else {
         // Prevent scrolling
         disableBodyScroll(navRef.current)
@@ -23,6 +25,12 @@ const MobileNav = () => {
       return !status
     })
   }
+
+  useEffect(() => {
+    if (!navShow) {
+      setIsContactOpen(false)
+    }
+  }, [navShow])
 
   useEffect(() => {
     return clearAllBodyScrollLocks
@@ -88,21 +96,94 @@ const MobileNav = () => {
                   </Link>
                 ))}
 
-                <div className="mt-8 w-full space-y-4 border-t border-gray-200 pt-6 dark:border-gray-800">
-                  <a
-                    href={`tel:${siteMetadata.phone || '0901234567'}`}
-                    className="flex items-center gap-2 text-sm font-semibold text-[#0f2942] dark:text-[#f4d48b]"
+                {/* Khu vực nút Liên hệ dạng Accordion sổ ra thông tin */}
+                <div className="mt-6 w-full border-t border-gray-200 pt-6 dark:border-gray-800">
+                  <button
+                    type="button"
+                    onClick={() => setIsContactOpen((prev) => !prev)}
+                    className="btn-primary flex w-full items-center justify-between gap-2 text-center"
+                    aria-expanded={isContactOpen}
                   >
-                    <Phone className="h-4 w-4 text-[#c29b38]" />
-                    Hotline: {siteMetadata.phone || '0901.234.567'}
-                  </a>
-                  <Link
-                    href={`mailto:${siteMetadata.email}?subject=Yêu cầu Tư vấn Pháp lý`}
-                    className="btn-primary w-full text-center"
-                    onClick={onToggleNav}
-                  >
-                    Liên hệ
-                  </Link>
+                    <div className="flex items-center gap-2">
+                      <Phone className="h-4 w-4" />
+                      <span>Liên hệ</span>
+                    </div>
+                    <ChevronDown
+                      className={`h-4 w-4 transition-transform duration-200 ${
+                        isContactOpen ? 'rotate-180' : ''
+                      }`}
+                    />
+                  </button>
+
+                  {/* Bảng thông tin liên hệ sổ xuống mượt mà */}
+                  {isContactOpen && (
+                    <div className="mt-3 w-full rounded-2xl border border-gray-200/90 bg-white/95 p-4 shadow-sm backdrop-blur-md dark:border-gray-800/90 dark:bg-[#0f1a26]/95">
+                      {/* Tiêu đề & phương châm */}
+                      <div className="border-b border-gray-100 pb-2.5 dark:border-gray-800/80">
+                        <div className="flex items-center gap-1.5 text-xs font-bold text-[#0f2942] uppercase dark:text-[#f4d48b]">
+                          <ShieldCheck className="h-4 w-4 text-[#c29b38]" />
+                          <span>Tư vấn & Phân tích Pháp lý</span>
+                        </div>
+                        <p className="mt-0.5 text-[11px] text-gray-500 dark:text-gray-400">
+                          Sẵn sàng hỗ trợ và giải đáp thắc mắc pháp lý
+                        </p>
+                      </div>
+
+                      {/* Danh sách thông tin liên lạc */}
+                      <div className="space-y-2.5 pt-3 text-xs">
+                        {/* Hotline */}
+                        <a
+                          href={`tel:${(siteMetadata.phone || '0901234567').replace(/[^0-9]/g, '')}`}
+                          className="group flex items-start gap-2.5 rounded-xl p-2 transition-colors hover:bg-gray-50 dark:hover:bg-gray-800/60"
+                        >
+                          <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-[#f0f5fa] text-[#0f2942] transition-colors group-hover:bg-[#0f2942] group-hover:text-white dark:bg-[#1c2a3a] dark:text-[#f4d48b] dark:group-hover:bg-[#c29b38] dark:group-hover:text-[#080e15]">
+                            <Phone className="h-4 w-4" />
+                          </div>
+                          <div className="min-w-0 flex-1">
+                            <div className="text-[11px] font-medium text-gray-400 dark:text-gray-500">
+                              Hotline tư vấn (bấm để gọi):
+                            </div>
+                            <div className="font-bold text-[#0f2942] dark:text-[#f4d48b]">
+                              {siteMetadata.phone || '0901.234.567'}
+                            </div>
+                          </div>
+                        </a>
+
+                        {/* Email */}
+                        <a
+                          href={`mailto:${siteMetadata.email}?subject=Yêu cầu Tư vấn Pháp lý`}
+                          className="group flex items-start gap-2.5 rounded-xl p-2 transition-colors hover:bg-gray-50 dark:hover:bg-gray-800/60"
+                        >
+                          <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-[#f0f5fa] text-[#0f2942] transition-colors group-hover:bg-[#0f2942] group-hover:text-white dark:bg-[#1c2a3a] dark:text-[#f4d48b] dark:group-hover:bg-[#c29b38] dark:group-hover:text-[#080e15]">
+                            <Mail className="h-4 w-4" />
+                          </div>
+                          <div className="min-w-0 flex-1">
+                            <div className="text-[11px] font-medium text-gray-400 dark:text-gray-500">
+                              Hòm thư điện tử:
+                            </div>
+                            <div className="truncate font-semibold text-gray-700 dark:text-gray-200">
+                              {siteMetadata.email}
+                            </div>
+                          </div>
+                        </a>
+
+                        {/* Giờ làm việc */}
+                        <div className="flex items-start gap-2.5 rounded-xl p-2">
+                          <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-[#f0f5fa] text-[#0f2942] dark:bg-[#1c2a3a] dark:text-[#f4d48b]">
+                            <Clock className="h-4 w-4" />
+                          </div>
+                          <div className="min-w-0 flex-1">
+                            <div className="text-[11px] font-medium text-gray-400 dark:text-gray-500">
+                              Giờ làm việc:
+                            </div>
+                            <div className="font-medium text-gray-600 dark:text-gray-300">
+                              {siteMetadata.officeHours || 'T2 - T6: 08:00 - 17:30'}
+                            </div>
+                          </div>
+                        </div>
+                      </div>
+                    </div>
+                  )}
                 </div>
               </nav>
 
