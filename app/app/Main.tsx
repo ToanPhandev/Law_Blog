@@ -7,13 +7,23 @@ import { formatDate } from 'pliny/utils/formatDate'
 import NewsletterForm from 'pliny/ui/NewsletterForm'
 import Pagination from '@/components/Pagination'
 
+interface PostItem {
+  slug: string
+  date: string
+  title: string
+  summary?: string
+  tags?: string[]
+  coverImage?: string | null
+  categories?: string[]
+}
+
 interface PaginationProps {
   totalPages: number
   currentPage: number
 }
 
 interface HomeProps {
-  posts: any[]
+  posts: PostItem[]
   pagination?: PaginationProps
 }
 

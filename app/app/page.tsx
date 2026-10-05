@@ -4,9 +4,7 @@ import Main from './Main'
 export const revalidate = 30
 const POSTS_PER_PAGE = 5
 
-export default async function Page(props: {
-  searchParams?: Promise<{ page?: string }>
-}) {
+export default async function Page(props: { searchParams?: Promise<{ page?: string }> }) {
   const searchParams = await props.searchParams
   const pageNumber = parseInt(searchParams?.page || '1', 10)
   const page = isNaN(pageNumber) || pageNumber < 1 ? 1 : pageNumber
@@ -30,4 +28,3 @@ export default async function Page(props: {
 
   return <Main posts={formattedPosts} pagination={pagination} />
 }
-

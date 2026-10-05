@@ -71,20 +71,20 @@ const Header = () => {
 
   return (
     <div
-      className={`sticky top-2 sm:top-4 z-50 w-full transition-all duration-300 ease-in-out ${
-        isVisible ? 'translate-y-0 opacity-100' : '-translate-y-full opacity-0 pointer-events-none'
+      className={`sticky top-2 z-50 w-full transition-all duration-300 ease-in-out sm:top-4 ${
+        isVisible ? 'translate-y-0 opacity-100' : 'pointer-events-none -translate-y-full opacity-0'
       }`}
     >
       {/* Main Header Capsule - Bo tròn mềm mại rounded-2xl sm:rounded-3xl */}
-      <header className="flex w-full items-center justify-between rounded-2xl sm:rounded-3xl border border-gray-200/80 bg-white/90 px-4 py-2.5 shadow-md shadow-gray-200/50 backdrop-blur-md transition-all sm:px-6 sm:py-3.5 dark:border-gray-800/80 dark:bg-[#0f1a26]/90 dark:shadow-gray-950/50">
+      <header className="flex w-full items-center justify-between rounded-2xl border border-gray-200/80 bg-white/90 px-4 py-2.5 shadow-md shadow-gray-200/50 backdrop-blur-md transition-all sm:rounded-3xl sm:px-6 sm:py-3.5 dark:border-gray-800/80 dark:bg-[#0f1a26]/90 dark:shadow-gray-950/50">
         {/* Logo & Brand Name */}
         <Link href="/" aria-label={siteMetadata.headerTitle} className="group">
           <div className="flex items-center gap-3">
-            <div className="flex h-10 w-10 sm:h-11 sm:w-11 items-center justify-center rounded-xl border border-[#c29b38]/30 bg-[#f0f5fa] p-2 text-[#0f2942] shadow-xs transition-all group-hover:border-[#c29b38] dark:border-[#c29b38]/40 dark:bg-[#0f1a26] dark:text-[#c29b38]">
+            <div className="flex h-10 w-10 items-center justify-center rounded-xl border border-[#c29b38]/30 bg-[#f0f5fa] p-2 text-[#0f2942] shadow-xs transition-all group-hover:border-[#c29b38] sm:h-11 sm:w-11 dark:border-[#c29b38]/40 dark:bg-[#0f1a26] dark:text-[#c29b38]">
               <Logo />
             </div>
             <div className="flex flex-col">
-              <span className="font-serif text-xl sm:text-2xl font-bold tracking-tight text-[#0f2942] transition-colors group-hover:text-[#163a5c] dark:text-gray-100 dark:group-hover:text-[#c29b38]">
+              <span className="font-serif text-xl font-bold tracking-tight text-[#0f2942] transition-colors group-hover:text-[#163a5c] sm:text-2xl dark:text-gray-100 dark:group-hover:text-[#c29b38]">
                 {siteMetadata.headerTitle}
               </span>
               <span className="hidden text-xs font-medium text-gray-500 sm:inline-block dark:text-gray-400">
@@ -130,7 +130,7 @@ const Header = () => {
 
             {/* Popup chi tiết thông tin liên hệ */}
             {isContactOpen && (
-              <div className="absolute right-0 top-full z-50 mt-2 w-80 rounded-2xl border border-gray-200/90 bg-white/95 p-4 shadow-xl backdrop-blur-md transition-all dark:border-gray-800/90 dark:bg-[#0f1a26]/95 dark:shadow-black/60">
+              <div className="absolute top-full right-0 z-50 mt-2 w-80 rounded-2xl border border-gray-200/90 bg-white/95 p-4 shadow-xl backdrop-blur-md transition-all dark:border-gray-800/90 dark:bg-[#0f1a26]/95 dark:shadow-black/60">
                 {/* Tiêu đề & phương châm */}
                 <div className="border-b border-gray-100 pb-2.5 dark:border-gray-800/80">
                   <div className="flex items-center gap-1.5 text-xs font-bold text-[#0f2942] uppercase dark:text-[#f4d48b]">
