@@ -5,10 +5,19 @@ import Image from '@/components/Image'
 import siteMetadata from '@/data/siteMetadata'
 import { formatDate } from 'pliny/utils/formatDate'
 import NewsletterForm from 'pliny/ui/NewsletterForm'
+import Pagination from '@/components/Pagination'
 
-const MAX_DISPLAY = 5
+interface PaginationProps {
+  totalPages: number
+  currentPage: number
+}
 
-export default function Home({ posts }) {
+interface HomeProps {
+  posts: any[]
+  pagination?: PaginationProps
+}
+
+export default function Home({ posts, pagination }: HomeProps) {
   return (
     <>
       <div className="divide-y divide-gray-200 dark:divide-gray-700">
@@ -26,7 +35,7 @@ export default function Home({ posts }) {
               Chưa có bài viết nào được xuất bản.
             </li>
           )}
-          {posts.slice(0, MAX_DISPLAY).map((post) => {
+          {posts.map((post) => {
             const { slug, date, title, summary, tags, categories, coverImage } = post
             return (
               <li key={slug} className="py-10">
@@ -105,12 +114,8 @@ export default function Home({ posts }) {
           })}
         </ul>
       </div>
-      {posts.length > MAX_DISPLAY && (
-        <div className="flex justify-end pt-6 text-base leading-6 font-medium">
-          <Link href="/blog" className="btn-primary" aria-label="Tất cả bài viết">
-            Tất cả bài viết &rarr;
-          </Link>
-        </div>
+      {pagination && pagination.totalPages > 1 && (
+        <Pagination currentPage={pagination.currentPage} totalPages={pagination.totalPages} />
       )}
       {siteMetadata.newsletter?.provider && (
         <div className="flex items-center justify-center pt-4">

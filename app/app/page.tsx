@@ -1,10 +1,17 @@
-import { getRecentPosts } from '@/lib/posts'
+import { getPaginatedPosts } from '@/lib/posts'
 import Main from './Main'
 
 export const revalidate = 30
+const POSTS_PER_PAGE = 5
 
-export default async function Page() {
-  const posts = await getRecentPosts(5)
+export default async function Page(props: {
+  searchParams?: Promise<{ page?: string }>
+}) {
+  const searchParams = await props.searchParams
+  const pageNumber = parseInt(searchParams?.page || '1', 10)
+  const page = isNaN(pageNumber) || pageNumber < 1 ? 1 : pageNumber
+
+  const { posts, totalPages, currentPage } = await getPaginatedPosts(page, POSTS_PER_PAGE)
 
   const formattedPosts = posts.map((post) => ({
     slug: post.slug,
@@ -16,5 +23,11 @@ export default async function Page() {
     categories: post.categories.map((c) => c.name),
   }))
 
-  return <Main posts={formattedPosts} />
+  const pagination = {
+    currentPage,
+    totalPages,
+  }
+
+  return <Main posts={formattedPosts} pagination={pagination} />
 }
+

@@ -8,6 +8,7 @@ import Tag from '@/components/Tag'
 import CategoryBadge from '@/components/CategoryBadge'
 import Image from '@/components/Image'
 import siteMetadata from '@/data/siteMetadata'
+import Pagination from '@/components/Pagination'
 
 export interface PostListItem {
   slug: string
@@ -31,54 +32,6 @@ interface ListLayoutProps {
   initialDisplayPosts?: PostListItem[]
   pagination?: PaginationProps
   tagCounts?: Record<string, number>
-}
-
-function Pagination({ totalPages, currentPage }: PaginationProps) {
-  const pathname = usePathname()
-  const basePath = pathname
-    .replace(/^\//, '') // Remove leading slash
-    .replace(/\/page\/\d+\/?$/, '') // Remove any trailing /page
-    .replace(/\/$/, '') // Remove trailing slash
-  const prevPage = currentPage - 1 > 0
-  const nextPage = currentPage + 1 <= totalPages
-
-  return (
-    <div className="space-y-2 pt-6 pb-8 md:space-y-5">
-      <nav className="flex items-center justify-between">
-        {!prevPage ? (
-          <button
-            className="inline-flex cursor-not-allowed items-center rounded-lg border border-gray-200 bg-gray-100 px-4 py-2 text-sm font-semibold text-gray-400 opacity-60 dark:border-gray-800 dark:bg-gray-900 dark:text-gray-600"
-            disabled
-          >
-            &larr; Trang trước
-          </button>
-        ) : (
-          <Link
-            href={currentPage - 1 === 1 ? `/${basePath}/` : `/${basePath}/page/${currentPage - 1}`}
-            rel="prev"
-            className="btn-secondary"
-          >
-            &larr; Trang trước
-          </Link>
-        )}
-        <span className="rounded-md border border-gray-200 bg-white px-3 py-1.5 text-xs font-semibold text-gray-600 shadow-xs dark:border-gray-800 dark:bg-[#0f1a26] dark:text-gray-300">
-          Trang {currentPage} / {totalPages}
-        </span>
-        {!nextPage ? (
-          <button
-            className="inline-flex cursor-not-allowed items-center rounded-lg border border-gray-200 bg-gray-100 px-4 py-2 text-sm font-semibold text-gray-400 opacity-60 dark:border-gray-800 dark:bg-gray-900 dark:text-gray-600"
-            disabled
-          >
-            Trang sau &rarr;
-          </button>
-        ) : (
-          <Link href={`/${basePath}/page/${currentPage + 1}`} rel="next" className="btn-secondary">
-            Trang sau &rarr;
-          </Link>
-        )}
-      </nav>
-    </div>
-  )
 }
 
 export default function ListLayoutWithTags({
