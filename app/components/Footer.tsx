@@ -3,8 +3,11 @@ import siteMetadata from '@/data/siteMetadata'
 import SocialIcon from '@/components/social-icons'
 import Logo from '@/data/logo.svg'
 import { Phone, Mail, MapPin, Clock, ShieldCheck } from 'lucide-react'
+import { getAllCategoriesWithCount } from '@/lib/posts'
 
-export default function Footer() {
+export default async function Footer() {
+  const categories = await getAllCategoriesWithCount()
+
   return (
     <footer className="mt-20 border-t border-gray-200 pt-12 pb-8 transition-colors dark:border-gray-800">
       <div className="grid grid-cols-1 gap-8 md:grid-cols-3 lg:gap-12">
@@ -31,52 +34,59 @@ export default function Footer() {
           </div>
         </div>
 
-        {/* Cột 2: Lĩnh vực Phân tích Trọng tâm */}
+        {/* Cột 2: Chuyên mục Pháp luật */}
         <div className="space-y-3">
           <h3 className="font-serif text-base font-bold text-[#0f2942] dark:text-[#f4d48b]">
-            Lĩnh vực Pháp luật
+            Chuyên mục Pháp luật
           </h3>
           <ul className="space-y-2 text-sm text-gray-600 dark:text-gray-300">
-            <li>
-              <Link
-                href="/tags/doanh-nghiep"
-                className="transition-colors hover:text-[#0f2942] dark:hover:text-[#c29b38]"
-              >
-                Luật Doanh nghiệp & Đầu tư
-              </Link>
-            </li>
-            <li>
-              <Link
-                href="/tags/dat-dai"
-                className="transition-colors hover:text-[#0f2942] dark:hover:text-[#c29b38]"
-              >
-                Đất đai & Bất động sản
-              </Link>
-            </li>
-            <li>
-              <Link
-                href="/tags/dan-su"
-                className="transition-colors hover:text-[#0f2942] dark:hover:text-[#c29b38]"
-              >
-                Hợp đồng & Luật Dân sự
-              </Link>
-            </li>
-            <li>
-              <Link
-                href="/tags/lao-dong"
-                className="transition-colors hover:text-[#0f2942] dark:hover:text-[#c29b38]"
-              >
-                Lao động & Tiền lương
-              </Link>
-            </li>
-            <li>
-              <Link
-                href="/tags/so-huu-tri-tue"
-                className="transition-colors hover:text-[#0f2942] dark:hover:text-[#c29b38]"
-              >
-                Sở hữu Trí tuệ & Bản quyền
-              </Link>
-            </li>
+            {categories.length > 0 ? (
+              categories.map((cat) => (
+                <li key={cat.slug}>
+                  <Link
+                    href={`/categories/${cat.slug}`}
+                    className="transition-colors hover:text-[#0f2942] dark:hover:text-[#c29b38]"
+                  >
+                    {cat.name}
+                  </Link>
+                </li>
+              ))
+            ) : (
+              <>
+                <li>
+                  <Link
+                    href="/categories/phan-tich-ban-an-so-bo"
+                    className="transition-colors hover:text-[#0f2942] dark:hover:text-[#c29b38]"
+                  >
+                    Phân tích bản án sơ bộ
+                  </Link>
+                </li>
+                <li>
+                  <Link
+                    href="/categories/phan-tich-ban-an-chi-tiet"
+                    className="transition-colors hover:text-[#0f2942] dark:hover:text-[#c29b38]"
+                  >
+                    Phân tích bản án chi tiết
+                  </Link>
+                </li>
+                <li>
+                  <Link
+                    href="/categories/binh-luan-luat-moi"
+                    className="transition-colors hover:text-[#0f2942] dark:hover:text-[#c29b38]"
+                  >
+                    Bình luận luật mới
+                  </Link>
+                </li>
+                <li>
+                  <Link
+                    href="/categories/binh-luan-tinh-huong-phap-ly"
+                    className="transition-colors hover:text-[#0f2942] dark:hover:text-[#c29b38]"
+                  >
+                    Bình luận tình huống pháp lý
+                  </Link>
+                </li>
+              </>
+            )}
           </ul>
         </div>
 

@@ -2,19 +2,57 @@
 
 import { useState, useEffect, useRef } from 'react'
 import siteMetadata from '@/data/siteMetadata'
-import headerNavLinks from '@/data/headerNavLinks'
 import Logo from '@/data/logo.svg'
 import Link from './Link'
 import MobileNav from './MobileNav'
 import SearchButton from './SearchButton'
 import { Theme } from '@/components/ui/theme'
-import { Phone, Mail, Clock, ChevronDown, ShieldCheck } from 'lucide-react'
+import {
+  Phone,
+  Mail,
+  Clock,
+  ChevronDown,
+  ShieldCheck,
+  Scale,
+  FileText,
+  BookOpen,
+  Briefcase,
+} from 'lucide-react'
+
+const CATEGORIES = [
+  {
+    name: 'Phân tích bản án sơ bộ',
+    slug: 'phan-tich-ban-an-so-bo',
+    desc: 'Đánh giá ban đầu các phán quyết, tranh chấp thực tiễn',
+    icon: Scale,
+  },
+  {
+    name: 'Phân tích bản án chi tiết',
+    slug: 'phan-tich-ban-an-chi-tiet',
+    desc: 'Phân tích chuyên sâu lập luận & căn cứ pháp lý',
+    icon: FileText,
+  },
+  {
+    name: 'Bình luận luật mới',
+    slug: 'binh-luan-luat-moi',
+    desc: 'Cập nhật, phân tích các đạo luật & nghị định mới',
+    icon: BookOpen,
+  },
+  {
+    name: 'Bình luận tình huống pháp lý',
+    slug: 'binh-luan-tinh-huong-phap-ly',
+    desc: 'Mổ xẻ vụ việc, rủi ro pháp lý doanh nghiệp',
+    icon: Briefcase,
+  },
+]
 
 const Header = () => {
   const [isVisible, setIsVisible] = useState(true)
   const [isContactOpen, setIsContactOpen] = useState(false)
+  const [isCategoryOpen, setIsCategoryOpen] = useState(false)
   const lastScrollY = useRef(0)
   const contactRef = useRef<HTMLDivElement>(null)
+  const categoryRef = useRef<HTMLDivElement>(null)
 
   // Xử lý tự động ẩn / hiện khi cuộn trang
   useEffect(() => {
@@ -34,6 +72,7 @@ const Header = () => {
       if (scrollDiff > 8 && currentScrollY > 80) {
         setIsVisible(false)
         setIsContactOpen(false) // Tự đóng popup liên hệ khi lướt xuống
+        setIsCategoryOpen(false) // Tự đóng popup chuyên mục khi lướt xuống
       } else if (scrollDiff < -8) {
         // Lướt lên (scrollDiff < -8) ở bất kỳ đâu -> hiện header
         setIsVisible(true)
@@ -46,20 +85,24 @@ const Header = () => {
     return () => window.removeEventListener('scroll', handleScroll)
   }, [])
 
-  // Xử lý đóng Popup liên hệ khi click ra ngoài hoặc bấm phím Escape
+  // Xử lý đóng Popup khi click ra ngoài hoặc bấm phím Escape
   useEffect(() => {
     const handleClickOutside = (event: MouseEvent) => {
       if (contactRef.current && !contactRef.current.contains(event.target as Node)) {
         setIsContactOpen(false)
       }
+      if (categoryRef.current && !categoryRef.current.contains(event.target as Node)) {
+        setIsCategoryOpen(false)
+      }
     }
     const handleKeyDown = (event: KeyboardEvent) => {
       if (event.key === 'Escape') {
         setIsContactOpen(false)
+        setIsCategoryOpen(false)
       }
     }
 
-    if (isContactOpen) {
+    if (isContactOpen || isCategoryOpen) {
       document.addEventListener('mousedown', handleClickOutside)
       document.addEventListener('keydown', handleKeyDown)
     }
@@ -67,7 +110,7 @@ const Header = () => {
       document.removeEventListener('mousedown', handleClickOutside)
       document.removeEventListener('keydown', handleKeyDown)
     }
-  }, [isContactOpen])
+  }, [isContactOpen, isCategoryOpen])
 
   return (
     <div
@@ -97,24 +140,102 @@ const Header = () => {
         {/* Navigation & Actions */}
         <div className="flex items-center space-x-2 sm:space-x-4">
           <nav className="hidden items-center space-x-1 sm:flex">
-            {headerNavLinks
-              .filter((link) => link.href !== '/')
-              .map((link) => (
-                <Link
-                  key={link.title}
-                  href={link.href}
-                  className="rounded-xl px-3 py-2 text-sm font-semibold text-gray-700 transition-colors hover:bg-gray-100/80 hover:text-[#0f2942] dark:text-gray-200 dark:hover:bg-gray-800/80 dark:hover:text-[#c29b38]"
-                >
-                  {link.title}
-                </Link>
-              ))}
+            {/* Trang chủ */}
+            <Link
+              href="/"
+              className="rounded-xl px-3 py-2 text-sm font-semibold text-gray-700 transition-colors hover:bg-gray-100/80 hover:text-[#0f2942] dark:text-gray-200 dark:hover:bg-gray-800/80 dark:hover:text-[#c29b38]"
+            >
+              Trang chủ
+            </Link>
+
+            {/* Menu sổ xuống: Chuyên mục */}
+            <div className="relative" ref={categoryRef}>
+              <button
+                type="button"
+                onClick={() => {
+                  setIsCategoryOpen((prev) => !prev)
+                  setIsContactOpen(false)
+                }}
+                className={`inline-flex items-center gap-1.5 rounded-xl px-3 py-2 text-sm font-semibold transition-colors ${
+                  isCategoryOpen
+                    ? 'bg-gray-100 text-[#0f2942] dark:bg-gray-800 dark:text-[#c29b38]'
+                    : 'text-gray-700 hover:bg-gray-100/80 hover:text-[#0f2942] dark:text-gray-200 dark:hover:bg-gray-800/80 dark:hover:text-[#c29b38]'
+                }`}
+                aria-expanded={isCategoryOpen}
+                aria-haspopup="true"
+              >
+                <span>Chuyên mục</span>
+                <ChevronDown
+                  className={`h-3.5 w-3.5 transition-transform duration-200 ${
+                    isCategoryOpen ? 'rotate-180 text-[#c29b38]' : 'text-gray-400'
+                  }`}
+                />
+              </button>
+
+              {/* Popup danh sách chuyên mục sổ xuống */}
+              {isCategoryOpen && (
+                <div className="absolute top-full left-0 z-50 mt-2 w-80 rounded-2xl border border-gray-200/90 bg-white/95 p-3 shadow-xl backdrop-blur-md transition-all dark:border-gray-800/90 dark:bg-[#0f1a26]/95 dark:shadow-black/60">
+                  <div className="border-b border-gray-100 px-3 pb-2 dark:border-gray-800/80">
+                    <span className="text-[11px] font-bold tracking-wider text-gray-400 uppercase dark:text-gray-500">
+                      Lĩnh vực & Chuyên mục
+                    </span>
+                  </div>
+                  <div className="mt-1.5 space-y-1">
+                    {CATEGORIES.map((cat) => {
+                      const Icon = cat.icon
+                      return (
+                        <Link
+                          key={cat.slug}
+                          href={`/categories/${cat.slug}`}
+                          onClick={() => setIsCategoryOpen(false)}
+                          className="group flex items-start gap-3 rounded-xl p-2.5 transition-colors hover:bg-[#f0f5fa] dark:hover:bg-gray-800/70"
+                        >
+                          <div className="mt-0.5 flex h-7 w-7 shrink-0 items-center justify-center rounded-lg bg-[#0f2942]/5 text-[#0f2942] transition-colors group-hover:bg-[#c29b38]/15 group-hover:text-[#c29b38] dark:bg-white/5 dark:text-gray-300 dark:group-hover:text-[#f4d48b]">
+                            <Icon className="h-4 w-4" />
+                          </div>
+                          <div className="min-w-0 flex-1">
+                            <span className="block font-serif text-sm font-bold text-[#0f2942] transition-colors group-hover:text-[#B45309] dark:text-gray-200 dark:group-hover:text-[#F4D48B]">
+                              {cat.name}
+                            </span>
+                            <span className="line-clamp-1 text-[11px] text-gray-500 dark:text-gray-400">
+                              {cat.desc}
+                            </span>
+                          </div>
+                        </Link>
+                      )
+                    })}
+                  </div>
+                  <div className="mt-2 border-t border-gray-100 pt-2 dark:border-gray-800/80">
+                    <Link
+                      href="/categories"
+                      onClick={() => setIsCategoryOpen(false)}
+                      className="flex items-center justify-between rounded-xl px-3 py-1.5 text-xs font-semibold text-[#c29b38] transition-colors hover:bg-[#fdf4df] dark:hover:bg-[#c29b38]/15"
+                    >
+                      <span>Xem tất cả chuyên mục</span>
+                      <span>&rarr;</span>
+                    </Link>
+                  </div>
+                </div>
+              )}
+            </div>
+
+            {/* Bài viết */}
+            <Link
+              href="/blog"
+              className="rounded-xl px-3 py-2 text-sm font-semibold text-gray-700 transition-colors hover:bg-gray-100/80 hover:text-[#0f2942] dark:text-gray-200 dark:hover:bg-gray-800/80 dark:hover:text-[#c29b38]"
+            >
+              Bài viết
+            </Link>
           </nav>
 
           {/* Nút Liên hệ kèm Popup thông tin chi tiết */}
           <div className="relative hidden sm:inline-block" ref={contactRef}>
             <button
               type="button"
-              onClick={() => setIsContactOpen((prev) => !prev)}
+              onClick={() => {
+                setIsContactOpen((prev) => !prev)
+                setIsCategoryOpen(false)
+              }}
               className="inline-flex items-center gap-1.5 rounded-xl border border-[#c29b38]/40 bg-[#0f2942] px-3.5 py-2 text-xs font-bold tracking-wide text-white uppercase shadow-xs transition-all hover:bg-[#163a5c] dark:bg-[#c29b38] dark:text-[#080e15] dark:hover:bg-[#d4af37]"
               aria-expanded={isContactOpen}
               aria-haspopup="true"
@@ -164,7 +285,7 @@ const Header = () => {
 
                   {/* Email */}
                   <a
-                    href={`mailto:${siteMetadata.email}?subject=Yêu cầu Tư vấn Pháp lý`}
+                    href={`mailto:${siteMetadata.email}`}
                     className="group flex items-start gap-2.5 rounded-xl p-2 transition-colors hover:bg-gray-50 dark:hover:bg-gray-800/60"
                   >
                     <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-[#f0f5fa] text-[#0f2942] transition-colors group-hover:bg-[#0f2942] group-hover:text-white dark:bg-[#1c2a3a] dark:text-[#f4d48b] dark:group-hover:bg-[#c29b38] dark:group-hover:text-[#080e15]">
@@ -172,7 +293,7 @@ const Header = () => {
                     </div>
                     <div className="min-w-0 flex-1">
                       <div className="text-[11px] font-medium text-gray-400 dark:text-gray-500">
-                        Hòm thư điện tử:
+                        Email trao đổi:
                       </div>
                       <div className="truncate font-semibold text-gray-700 dark:text-gray-200">
                         {siteMetadata.email}
@@ -181,26 +302,31 @@ const Header = () => {
                   </a>
 
                   {/* Giờ làm việc */}
-                  <div className="flex items-start gap-2.5 rounded-xl p-2">
-                    <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-[#f0f5fa] text-[#0f2942] dark:bg-[#1c2a3a] dark:text-[#f4d48b]">
+                  <div className="flex items-start gap-2.5 rounded-xl p-2 text-gray-600 dark:text-gray-400">
+                    <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-gray-100 text-gray-500 dark:bg-gray-800 dark:text-gray-400">
                       <Clock className="h-4 w-4" />
                     </div>
                     <div className="min-w-0 flex-1">
                       <div className="text-[11px] font-medium text-gray-400 dark:text-gray-500">
-                        Giờ làm việc:
+                        Thời gian làm việc:
                       </div>
-                      <div className="font-medium text-gray-600 dark:text-gray-300">
+                      <div className="font-medium text-gray-700 dark:text-gray-300">
                         {siteMetadata.officeHours || 'T2 - T6: 08:00 - 17:30'}
                       </div>
                     </div>
                   </div>
+                </div>
+
+                {/* Slogan tôn chỉ */}
+                <div className="mt-3 rounded-xl border border-[#c29b38]/20 bg-[#fdf4df]/60 px-3 py-2 text-center text-[11px] text-[#85631e] italic dark:border-[#c29b38]/25 dark:bg-[#c29b38]/10 dark:text-[#f4d48b]">
+                  &ldquo;Bảo vệ quyền lợi hợp pháp - Tận tâm & Khách quan&rdquo;
                 </div>
               </div>
             )}
           </div>
 
           <SearchButton />
-          <Theme variant="tabs" size="sm" themes={['light', 'dark', 'system']} />
+          <Theme />
           <MobileNav />
         </div>
       </header>

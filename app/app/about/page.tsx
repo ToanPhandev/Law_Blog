@@ -48,8 +48,9 @@ export default async function Page() {
               doanh nghiệp và người dân.
             </p>
             <p>
-              Các bài viết trên Công Nhân Pháp Lý tập trung vào các lĩnh vực: Luật Dân sự, Doanh
-              nghiệp, Đất đai, Lao động, Sở hữu trí tuệ và Thủ tục tố tụng.
+              Các bài viết trên Công Nhân Pháp Lý tập trung vào 4 chuyên mục chuyên sâu: Phân tích
+              bản án sơ bộ, Phân tích bản án chi tiết, Bình luận luật mới và Bình luận tình huống
+              pháp lý.
             </p>
           </>
         )}

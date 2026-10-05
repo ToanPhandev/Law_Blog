@@ -293,3 +293,110 @@ export async function getAllPostSlugs() {
     return []
   }
 }
+
+/**
+ * Lấy danh sách tất cả các Chuyên mục kèm số lượng bài viết đã xuất bản
+ */
+export const getAllCategoriesWithCount = cache(async () => {
+  try {
+    const categories = await prisma.category.findMany({
+      include: {
+        _count: {
+          select: { posts: { where: { published: true } } },
+        },
+      },
+      orderBy: { name: 'asc' },
+    })
+
+    return categories.map((cat) => ({
+      id: cat.id,
+      name: cat.name,
+      slug: cat.slug,
+      count: cat._count.posts,
+    }))
+  } catch (error) {
+    console.error('Lỗi khi lấy danh sách chuyên mục:', error)
+    return []
+  }
+})
+
+/**
+ * Lấy danh sách bài viết theo Chuyên mục (hỗ trợ phân trang)
+ */
+export async function getPostsByCategory(categorySlug: string, page = 1, perPage = 5) {
+  try {
+    const category = await prisma.category.findUnique({
+      where: { slug: categorySlug },
+      select: { id: true, name: true, slug: true },
+    })
+
+    if (!category) {
+      return {
+        category: null,
+        posts: [],
+        totalPosts: 0,
+        totalPages: 1,
+        currentPage: 1,
+      }
+    }
+
+    const totalPosts = await prisma.post.count({
+      where: {
+        published: true,
+        categories: { some: { slug: categorySlug } },
+      },
+    })
+
+    const totalPages = Math.ceil(totalPosts / perPage) || 1
+    const currentPage = Math.max(1, Math.min(page, totalPages))
+    const skip = (currentPage - 1) * perPage
+
+    const posts = await prisma.post.findMany({
+      where: {
+        published: true,
+        categories: { some: { slug: categorySlug } },
+      },
+      orderBy: { createdAt: 'desc' },
+      skip,
+      take: perPage,
+      include: {
+        author: {
+          select: { id: true, name: true, email: true, avatar: true, bio: true, linkedIn: true },
+        },
+        categories: true,
+        tags: true,
+      },
+    })
+
+    return {
+      category,
+      posts: posts as unknown as PostWithRelations[],
+      totalPosts,
+      totalPages,
+      currentPage,
+    }
+  } catch (error) {
+    console.error('Lỗi khi lấy bài viết theo chuyên mục:', error)
+    return {
+      category: null,
+      posts: [],
+      totalPosts: 0,
+      totalPages: 1,
+      currentPage: 1,
+    }
+  }
+}
+
+/**
+ * Lấy tất cả các slug chuyên mục
+ */
+export async function getAllCategorySlugs() {
+  try {
+    return await prisma.category.findMany({
+      select: { slug: true },
+    })
+  } catch (error) {
+    console.error('Lỗi lấy danh sách slug chuyên mục:', error)
+    return []
+  }
+}
