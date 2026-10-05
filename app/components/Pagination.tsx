@@ -144,7 +144,6 @@ export default function Pagination({ totalPages, currentPage, basePath }: Pagina
                     }}
                     placeholder={`${currentPage}`}
                     className="h-7 w-12 rounded border-0 bg-transparent px-1 text-center text-xs font-bold text-[#0F2942] focus:ring-0 dark:text-[#f4d48b]"
-                    autoFocus
                   />
                   <button
                     type="submit"
