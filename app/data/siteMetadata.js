@@ -15,7 +15,6 @@ const siteMetadata = {
   phone: '0901.234.567',
   address: 'Tầng 5, Tòa nhà Văn phòng, TP. Hồ Chí Minh',
   officeHours: 'T2 - T6: 08:00 - 17:30',
-  github: 'https://github.com',
   x: 'https://twitter.com/x',
   // twitter: 'https://twitter.com/Twitter',
   facebook: 'https://facebook.com',

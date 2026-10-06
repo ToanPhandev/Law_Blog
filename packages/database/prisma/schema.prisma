@@ -137,3 +137,19 @@ model EmergencyLockToken {
 
   @@unique([userId, token])
 }
+
+// Bảng 10: Cấu hình thông tin liên hệ chung của Website
+model SiteSetting {
+  id          String   @id @default("default")
+  siteName    String?  // Tên thương hiệu/Blog
+  description String?  @db.Text
+  address     String?  // Địa chỉ văn phòng
+  phone       String?  // Hotline liên hệ
+  email       String?  // Email liên hệ
+  officeHours String?  // Giờ làm việc
+  facebook    String?  // Link Facebook
+  linkedin    String?  // Link LinkedIn
+  youtube     String?  // Link YouTube
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+}

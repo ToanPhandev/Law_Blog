@@ -1,11 +1,14 @@
 import { auth } from "@/auth";
 import { User, Shield, Mail, Database, KeyRound, Server } from "lucide-react";
 import Link from "next/link";
+import { getSiteSettings } from "@/app/actions/settings";
+import { ContactSettingsForm } from "./ContactSettingsForm";
 
 export default async function SettingsPage() {
   const session = await auth();
   const user = session?.user;
   const role = user?.role;
+  const siteSettings = await getSiteSettings();
 
   return (
     <div className="space-y-6">
@@ -56,6 +59,9 @@ export default async function SettingsPage() {
               </div>
             </div>
           </div>
+
+          {/* Contact Settings Card */}
+          <ContactSettingsForm initialSettings={siteSettings} isSuperAdmin={role === "SUPERADMIN"} />
 
           {/* Security Card */}
           <div className="bg-white dark:bg-[#0f1a26] rounded-xl shadow-xs border border-gray-200 dark:border-[#1c2a3a] p-6 transition-colors">
