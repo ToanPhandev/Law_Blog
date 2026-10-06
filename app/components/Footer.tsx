@@ -4,13 +4,18 @@ import SocialIcon from '@/components/social-icons'
 import Logo from '@/data/logo.svg'
 import { Phone, Mail, MapPin, Clock, ShieldCheck } from 'lucide-react'
 import { getAllCategoriesWithCount } from '@/lib/posts'
-import { getSiteContactSettings } from '@/lib/settings'
+import { getSiteContactSettings, type ContactSettings } from '@/lib/settings'
 
-export default async function Footer() {
-  const [categories, settings] = await Promise.all([
+export default async function Footer({
+  contactSettings,
+}: {
+  contactSettings?: ContactSettings
+} = {}) {
+  const [categories, fetchedSettings] = await Promise.all([
     getAllCategoriesWithCount(),
-    getSiteContactSettings(),
+    contactSettings ? Promise.resolve(contactSettings) : getSiteContactSettings(),
   ])
+  const settings = contactSettings || fetchedSettings
 
   const hasAnyContactInfo = Boolean(
     settings.address || settings.phone || settings.email || settings.officeHours

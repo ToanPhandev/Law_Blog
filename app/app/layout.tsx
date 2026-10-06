@@ -67,8 +67,13 @@ export const metadata: Metadata = {
   },
 }
 
-export default function RootLayout({ children }: { children: React.ReactNode }) {
+import { getSiteContactSettings } from '@/lib/settings'
+
+export const revalidate = 0
+
+export default async function RootLayout({ children }: { children: React.ReactNode }) {
   const basePath = process.env.BASE_PATH || ''
+  const settings = await getSiteContactSettings()
 
   return (
     <html
@@ -85,10 +90,10 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
           <Analytics analyticsConfig={siteMetadata.analytics as AnalyticsConfig} />
           <SectionContainer>
             <SearchProvider searchConfig={siteMetadata.search as SearchConfig}>
-              <Header />
+              <Header contactSettings={settings} />
               <main className="mb-auto pt-6 sm:pt-8 md:pt-10">{children}</main>
             </SearchProvider>
-            <Footer />
+            <Footer contactSettings={settings} />
           </SectionContainer>
         </ThemeProviders>
       </body>
