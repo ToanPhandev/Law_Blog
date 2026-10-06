@@ -46,9 +46,15 @@ export default async function Footer() {
 
           {hasAnySocial && (
             <div className="flex flex-wrap gap-3 pt-2">
-              {settings.email && <SocialIcon kind="mail" href={`mailto:${settings.email}`} size={5} />}
-              {settings.facebook && <SocialIcon kind="facebook" href={settings.facebook} size={5} />}
-              {settings.linkedin && <SocialIcon kind="linkedin" href={settings.linkedin} size={5} />}
+              {settings.email && (
+                <SocialIcon kind="mail" href={`mailto:${settings.email}`} size={5} />
+              )}
+              {settings.facebook && (
+                <SocialIcon kind="facebook" href={settings.facebook} size={5} />
+              )}
+              {settings.linkedin && (
+                <SocialIcon kind="linkedin" href={settings.linkedin} size={5} />
+              )}
               {settings.youtube && <SocialIcon kind="youtube" href={settings.youtube} size={5} />}
             </div>
           )}
@@ -164,10 +170,10 @@ export default async function Footer() {
             <strong className="font-semibold text-gray-700 dark:text-gray-300">
               Tuyên bố miễn trừ trách nhiệm:
             </strong>{' '}
-            Toàn bộ thông tin, bài viết và tài liệu được chia sẻ trên {settings.siteName} chỉ nhằm mục
-            đích phổ biến kiến thức và tham khảo pháp lý chung, không cấu thành ý kiến tư vấn pháp
-            lý chính thức cho bất kỳ vụ việc cụ thể nào. Độc giả vui lòng liên hệ trực tiếp luật sư
-            để được hỗ trợ căn cứ theo hồ sơ thực tế.
+            Toàn bộ thông tin, bài viết và tài liệu được chia sẻ trên {settings.siteName} chỉ nhằm
+            mục đích phổ biến kiến thức và tham khảo pháp lý chung, không cấu thành ý kiến tư vấn
+            pháp lý chính thức cho bất kỳ vụ việc cụ thể nào. Độc giả vui lòng liên hệ trực tiếp
+            luật sư để được hỗ trợ căn cứ theo hồ sơ thực tế.
           </div>
         </div>
       </div>

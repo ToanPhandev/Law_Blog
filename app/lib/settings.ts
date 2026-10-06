@@ -14,13 +14,31 @@ export interface ContactSettings {
   youtube: string | null
 }
 
+interface PrismaSiteSettingRecord {
+  siteName?: string | null
+  description?: string | null
+  address?: string | null
+  phone?: string | null
+  email?: string | null
+  officeHours?: string | null
+  facebook?: string | null
+  linkedin?: string | null
+  youtube?: string | null
+}
+
+interface PrismaWithSiteSetting {
+  siteSetting: {
+    findUnique: (args: { where: { id: string } }) => Promise<PrismaSiteSettingRecord | null>
+  }
+}
+
 /**
  * Lấy thông tin liên hệ chung từ CSDL với fallback cấu hình mặc định.
  * Tự động cache theo từng request trong Next.js App Router.
  */
 export const getSiteContactSettings = cache(async (): Promise<ContactSettings> => {
   try {
-    const db = prisma as any
+    const db = prisma as unknown as PrismaWithSiteSetting
     const settings = await db.siteSetting.findUnique({
       where: { id: 'default' },
     })
