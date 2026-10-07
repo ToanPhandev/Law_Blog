@@ -1,5 +1,4 @@
 import { cache } from 'react'
-import { unstable_noStore as noStore } from 'next/cache'
 import { prisma } from '@law-blog/database'
 import siteMetadata from '@/data/siteMetadata'
 
@@ -35,10 +34,8 @@ interface PrismaWithSiteSetting {
 
 /**
  * Lấy thông tin liên hệ chung từ CSDL với fallback cấu hình mặc định.
- * Bỏ qua static cache để luôn phản ánh dữ liệu mới nhất khi sửa từ Admin.
  */
 export const getSiteContactSettings = cache(async (): Promise<ContactSettings> => {
-  noStore()
   try {
     const db = prisma as unknown as PrismaWithSiteSetting
     const settings = await db.siteSetting.findUnique({

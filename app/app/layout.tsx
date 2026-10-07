@@ -69,7 +69,7 @@ export const metadata: Metadata = {
 
 import { getSiteContactSettings } from '@/lib/settings'
 
-export const revalidate = 0
+export const revalidate = 60
 
 export default async function RootLayout({ children }: { children: React.ReactNode }) {
   const basePath = process.env.BASE_PATH || ''

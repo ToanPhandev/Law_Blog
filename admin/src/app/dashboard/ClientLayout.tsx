@@ -57,6 +57,7 @@ export default function ClientLayout({ children, role }: { children: React.React
                 <Link
                   key={item.name}
                   href={item.href}
+                  prefetch={true}
                   title={isCollapsed ? item.name : undefined}
                   className={`flex items-center rounded-lg text-sm font-medium transition-colors ${
                     isCollapsed ? "justify-center p-2.5" : "px-3 py-2"
