@@ -10,12 +10,15 @@ export async function checkUserStatus() {
     
     const dbUser = await prisma.user.findUnique({
       where: { email: session.user.email },
-      select: { status: true }
+      select: { status: true, role: true }
     });
 
     if (!dbUser) return { status: "NOT_FOUND" };
     
-    return { status: dbUser.status };
+    return { 
+      status: dbUser.status,
+      role: dbUser.role 
+    };
   } catch (error) {
     console.error("Lỗi khi kiểm tra trạng thái user:", error);
     return { status: "ERROR" };

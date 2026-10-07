@@ -57,4 +57,27 @@ export const { handlers, signIn, signOut, auth } = NextAuth({
       }
     })
   ],
+  callbacks: {
+    ...authConfig.callbacks,
+    async session({ session, token }) {
+      if (session?.user && token?.id) {
+        session.user.id = token.id as string;
+        try {
+          const dbUser = await prisma.user.findUnique({
+            where: { id: token.id as string },
+            select: { role: true, status: true }
+          });
+          if (dbUser) {
+            session.user.role = dbUser.role;
+            session.user.status = dbUser.status;
+          } else {
+            session.user.role = token.role;
+          }
+        } catch {
+          session.user.role = token.role;
+        }
+      }
+      return session;
+    }
+  }
 });

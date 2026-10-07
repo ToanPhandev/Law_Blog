@@ -29,6 +29,7 @@ export async function updateUserStatus(userId: string, newStatus: Status) {
       data: { status: newStatus }
     });
 
+    revalidatePath("/dashboard", "layout");
     revalidatePath("/dashboard/users");
 
     // NOTIFICATION LOGIC (Change Tracker)
@@ -72,6 +73,7 @@ export async function updateUserRole(userId: string, newRole: Role) {
       data: { role: newRole }
     });
 
+    revalidatePath("/dashboard", "layout");
     revalidatePath("/dashboard/users");
 
     // NOTIFICATION LOGIC (Change Tracker)

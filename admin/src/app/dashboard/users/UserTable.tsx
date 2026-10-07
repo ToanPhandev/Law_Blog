@@ -1,10 +1,17 @@
 "use client";
 
-import { useState } from "react";
+import { useState, useEffect } from "react";
+import { useRouter } from "next/navigation";
 import { updateUserStatus, updateUserRole } from "@/app/actions/user";
-import { Check, X, ShieldAlert, User as UserIcon } from "lucide-react";
+import { Check, X, ShieldAlert, User as UserIcon, ChevronDown, Loader2 } from "lucide-react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuTrigger,
+} from "@/components/ui/dropdown-menu";
 import type { Role, Status } from "@prisma/client";
 
 type User = {
@@ -27,28 +34,63 @@ export function UserTable({
   currentRole: string;
   currentUserId: string;
 }) {
+  const router = useRouter();
+  const [userList, setUserList] = useState<User[]>(users);
   const [loadingId, setLoadingId] = useState<string | null>(null);
   const isSuperAdmin = currentRole === "SUPERADMIN";
 
+  useEffect(() => {
+    setUserList(users);
+  }, [users]);
+
   const handleStatusChange = async (userId: string, newStatus: Status) => {
+    const targetUser = userList.find((u) => u.id === userId);
+    const oldStatus = targetUser?.status;
+
+    // Optimistic Update: Hiển thị ngay lập tức (0ms)
+    setUserList((prev) =>
+      prev.map((u) => (u.id === userId ? { ...u, status: newStatus } : u))
+    );
     setLoadingId(userId);
+
     const res = await updateUserStatus(userId, newStatus);
     if (res?.error) {
+      if (oldStatus) {
+        setUserList((prev) =>
+          prev.map((u) => (u.id === userId ? { ...u, status: oldStatus } : u))
+        );
+      }
       toast.error(res.error);
     } else {
       toast.success("Đã cập nhật trạng thái thành công!");
+      router.refresh();
     }
     setLoadingId(null);
   };
 
   const handleRoleChange = async (userId: string, newRole: Role) => {
     if (!confirm("Bạn có chắc chắn muốn thay đổi quyền của người này?")) return;
+
+    const targetUser = userList.find((u) => u.id === userId);
+    const oldRole = targetUser?.role;
+
+    // Optimistic Update: Hiển thị vai trò mới ngay lập tức (0ms)
+    setUserList((prev) =>
+      prev.map((u) => (u.id === userId ? { ...u, role: newRole } : u))
+    );
     setLoadingId(userId);
+
     const res = await updateUserRole(userId, newRole);
     if (res?.error) {
+      if (oldRole) {
+        setUserList((prev) =>
+          prev.map((u) => (u.id === userId ? { ...u, role: oldRole } : u))
+        );
+      }
       toast.error(res.error);
     } else {
       toast.success("Cập nhật phân quyền thành công!");
+      router.refresh();
     }
     setLoadingId(null);
   };
@@ -66,7 +108,7 @@ export function UserTable({
           </tr>
         </thead>
         <tbody className="divide-y divide-gray-200 dark:divide-slate-800">
-          {users.map((user) => {
+          {userList.map((user) => {
             const isMe = user.id === currentUserId;
             const isRootSuperAdmin = user.email.toLowerCase() === ROOT_SUPERADMIN_EMAIL.toLowerCase();
 
@@ -97,18 +139,80 @@ export function UserTable({
                 
                 <td className="px-6 py-4 align-middle">
                   {isSuperAdmin && !isMe && !isRootSuperAdmin ? (
-                    <select
-                      disabled={loadingId === user.id}
-                      value={user.role}
-                      onChange={(e) => handleRoleChange(user.id, e.target.value as Role)}
-                      className="text-xs font-medium border border-gray-200 dark:border-slate-700 rounded-md text-gray-900 dark:text-slate-100 focus:ring-2 focus:ring-gray-900 dark:focus:ring-slate-500 focus:border-transparent px-2 py-1.5 bg-gray-50 dark:bg-slate-800 hover:bg-gray-100 dark:hover:bg-slate-700 transition-colors cursor-pointer outline-none"
-                    >
-                      <option value="AUTHOR">Tác giả</option>
-                      <option value="SUPERADMIN">Quản trị viên</option>
-                    </select>
+                    <DropdownMenu>
+                      <DropdownMenuTrigger asChild>
+                        <button
+                          type="button"
+                          disabled={loadingId === user.id}
+                          className="inline-flex items-center gap-2 px-2.5 py-1.5 rounded-lg text-xs font-medium border border-gray-200 dark:border-[#1c2a3a] bg-white dark:bg-[#0f1a26] text-gray-800 dark:text-slate-200 hover:bg-gray-50 dark:hover:bg-[#152333] hover:border-gray-300 dark:hover:border-[#c29b38]/40 transition-all shadow-2xs cursor-pointer focus:outline-none focus:ring-2 focus:ring-[#0f2942]/20 dark:focus:ring-[#f4d48b]/20 disabled:opacity-50"
+                        >
+                          {loadingId === user.id ? (
+                            <Loader2 className="w-3.5 h-3.5 animate-spin text-[#c29b38]" />
+                          ) : user.role === "SUPERADMIN" ? (
+                            <ShieldAlert className="w-3.5 h-3.5 text-[#0f2942] dark:text-[#f4d48b]" />
+                          ) : (
+                            <UserIcon className="w-3.5 h-3.5 text-gray-500 dark:text-slate-400" />
+                          )}
+                          <span>
+                            {user.role === "SUPERADMIN" ? "Quản trị viên" : "Tác giả"}
+                          </span>
+                          <ChevronDown className="w-3 h-3 text-gray-400 dark:text-slate-500 ml-0.5" />
+                        </button>
+                      </DropdownMenuTrigger>
+                      <DropdownMenuContent align="start" className="w-44 bg-white dark:bg-[#0f1a26] border border-gray-200 dark:border-[#1c2a3a] p-1.5 rounded-xl shadow-lg">
+                        <DropdownMenuItem
+                          onClick={() => {
+                            if (user.role !== "AUTHOR") handleRoleChange(user.id, "AUTHOR");
+                          }}
+                          className={`flex items-center justify-between px-3 py-2 text-xs rounded-lg cursor-pointer transition-colors ${
+                            user.role === "AUTHOR"
+                              ? "bg-[#0f2942]/10 dark:bg-[#f4d48b]/10 text-[#0f2942] dark:text-[#f4d48b] font-semibold"
+                              : "text-gray-700 dark:text-slate-300 hover:bg-gray-100 dark:hover:bg-[#1c2a3a]"
+                          }`}
+                        >
+                          <div className="flex items-center gap-2">
+                            <UserIcon className="w-4 h-4 text-gray-500 dark:text-slate-400" />
+                            <span>Tác giả</span>
+                          </div>
+                          {user.role === "AUTHOR" && <Check className="w-3.5 h-3.5 text-[#0f2942] dark:text-[#f4d48b]" />}
+                        </DropdownMenuItem>
+
+                        <DropdownMenuItem
+                          onClick={() => {
+                            if (user.role !== "SUPERADMIN") handleRoleChange(user.id, "SUPERADMIN");
+                          }}
+                          className={`flex items-center justify-between px-3 py-2 text-xs rounded-lg cursor-pointer transition-colors ${
+                            user.role === "SUPERADMIN"
+                              ? "bg-[#0f2942]/10 dark:bg-[#f4d48b]/10 text-[#0f2942] dark:text-[#f4d48b] font-semibold"
+                              : "text-gray-700 dark:text-slate-300 hover:bg-gray-100 dark:hover:bg-[#1c2a3a]"
+                          }`}
+                        >
+                          <div className="flex items-center gap-2">
+                            <ShieldAlert className="w-4 h-4 text-[#0f2942] dark:text-[#f4d48b]" />
+                            <span>Quản trị viên</span>
+                          </div>
+                          {user.role === "SUPERADMIN" && <Check className="w-3.5 h-3.5 text-[#0f2942] dark:text-[#f4d48b]" />}
+                        </DropdownMenuItem>
+                      </DropdownMenuContent>
+                    </DropdownMenu>
                   ) : (
-                    <span className="text-xs font-medium text-gray-900 dark:text-slate-200 bg-gray-100 dark:bg-slate-800 px-2.5 py-1 rounded-md border border-gray-200 dark:border-slate-700">
-                      {isRootSuperAdmin ? "Quản trị viên tối cao" : user.role === "SUPERADMIN" ? "Quản trị viên" : "Tác giả"}
+                    <span className="inline-flex items-center gap-1.5 text-xs font-medium text-gray-900 dark:text-slate-200 bg-gray-100 dark:bg-slate-800 px-2.5 py-1.5 rounded-lg border border-gray-200 dark:border-slate-700">
+                      {isRootSuperAdmin ? (
+                        <>
+                          <ShieldAlert className="w-3.5 h-3.5 text-amber-500" />
+                          <span>Quản trị viên tối cao</span>
+                        </>
+                      ) : user.role === "SUPERADMIN" ? (
+                        <>
+                          <ShieldAlert className="w-3.5 h-3.5 text-[#0f2942] dark:text-[#f4d48b]" />
+                          <span>Quản trị viên</span>
+                        </>
+                      ) : (
+                        <>
+                          <UserIcon className="w-3.5 h-3.5 text-gray-500 dark:text-slate-400" />
+                          <span>Tác giả</span>
+                        </>
+                      )}
                     </span>
                   )}
                 </td>
@@ -185,7 +289,7 @@ export function UserTable({
             );
           })}
           
-          {users.length === 0 && (
+          {userList.length === 0 && (
             <tr>
               <td colSpan={5} className="px-6 py-12 text-center text-gray-500 dark:text-slate-500">
                 <div className="flex flex-col items-center justify-center">
