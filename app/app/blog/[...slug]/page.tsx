@@ -21,10 +21,20 @@ export async function generateMetadata(props: {
   const publishedAt = new Date(post.createdAt).toISOString()
   const modifiedAt = new Date(post.updatedAt).toISOString()
 
-  let ogImages = [siteMetadata.socialBanner]
-  if (post.coverImage) {
-    ogImages = [post.coverImage]
-  }
+  const rawImage = post.coverImage || siteMetadata.socialBanner
+  const imageUrl =
+    rawImage.startsWith('http://') || rawImage.startsWith('https://')
+      ? rawImage
+      : `${siteMetadata.siteUrl.replace(/\/$/, '')}${rawImage.startsWith('/') ? '' : '/'}${rawImage}`
+
+  const ogImages = [
+    {
+      url: imageUrl,
+      width: 1200,
+      height: 630,
+      alt: post.seoTitle || post.title,
+    },
+  ]
 
   return {
     title: post.seoTitle || post.title,
@@ -45,7 +55,7 @@ export async function generateMetadata(props: {
       card: 'summary_large_image',
       title: post.seoTitle || post.title,
       description: post.seoDescription || post.excerpt || siteMetadata.description,
-      images: ogImages,
+      images: [imageUrl],
     },
   }
 }

@@ -1,3 +1,12 @@
+const defaultSiteUrl =
+  process.env.NEXT_PUBLIC_SITE_URL ||
+  process.env.NEXT_PUBLIC_APP_URL ||
+  (process.env.VERCEL_PROJECT_PRODUCTION_URL
+    ? `https://${process.env.VERCEL_PROJECT_PRODUCTION_URL}`
+    : null) ||
+  (process.env.VERCEL_URL ? `https://${process.env.VERCEL_URL}` : null) ||
+  'https://law-blog-black.vercel.app'
+
 /** @type {import("pliny/config").PlinyConfig } */
 const siteMetadata = {
   title: 'Công Nhân Pháp Lý | Góc nhìn pháp lý',
@@ -6,10 +15,10 @@ const siteMetadata = {
   description: 'Nơi chia sẻ góc nhìn pháp lý chuyên sâu, tối giản và khách quan.',
   language: 'vi-VN',
   theme: 'system', // system, dark or light
-  siteUrl: 'https://tailwind-nextjs-starter-blog.vercel.app',
+  siteUrl: defaultSiteUrl,
   siteRepo: '',
   siteLogo: `${process.env.BASE_PATH || ''}/static/images/logo.png`,
-  socialBanner: `${process.env.BASE_PATH || ''}/static/images/twitter-card.png`,
+  socialBanner: `${defaultSiteUrl}/static/images/twitter-card.png`,
   mastodon: 'https://mastodon.social/@mastodonuser',
   email: 'address@yoursite.com',
   phone: '0901.234.567',
