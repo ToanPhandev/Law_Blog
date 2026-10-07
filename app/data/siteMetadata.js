@@ -18,7 +18,7 @@ const siteMetadata = {
   siteUrl: defaultSiteUrl,
   siteRepo: '',
   siteLogo: `${process.env.BASE_PATH || ''}/static/images/logo.png`,
-  socialBanner: `${defaultSiteUrl}/static/images/twitter-card.png`,
+  socialBanner: `${defaultSiteUrl}/opengraph-image`,
   mastodon: 'https://mastodon.social/@mastodonuser',
   email: 'address@yoursite.com',
   phone: '0901.234.567',
