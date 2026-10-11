@@ -268,7 +268,7 @@ const MobileNav = ({ categories = [], contactSettings }: MobileNavProps) => {
                             )}
                           </>
                         ) : (
-                          <div className="py-2 text-center text-[11px] text-gray-400 dark:text-gray-500 italic">
+                          <div className="py-2 text-center text-[11px] text-gray-400 italic dark:text-gray-500">
                             Thông tin liên hệ đang được cập nhật
                           </div>
                         )}
