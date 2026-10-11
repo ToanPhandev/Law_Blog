@@ -58,9 +58,14 @@ export default function ClientLayout({
             <Scale strokeWidth={1.75} className="w-5 h-5 shrink-0" />
           </div>
           {!isCollapsed && (
-            <span className="font-serif text-lg font-bold text-[#0F2942] dark:text-slate-100 tracking-tight truncate">
-              Công Nhân Pháp Lý
-            </span>
+            <div className="flex flex-col justify-center leading-tight">
+              <span className="font-serif text-[15px] font-bold tracking-tight text-[#0F2942] dark:text-slate-100">
+                Công Nhân
+              </span>
+              <span className="font-serif text-[15px] font-bold tracking-tight text-[#0F2942] dark:text-slate-100">
+                Pháp Lý
+              </span>
+            </div>
           )}
         </div>
 
