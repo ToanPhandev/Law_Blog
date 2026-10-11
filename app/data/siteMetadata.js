@@ -14,7 +14,7 @@ const siteMetadata = {
   headerTitle: 'Công Nhân Pháp Lý',
   description: 'Nơi chia sẻ góc nhìn pháp lý chuyên sâu, tối giản và khách quan.',
   language: 'vi-VN',
-  theme: 'system', // system, dark or light
+  theme: 'light', // dark or light
   siteUrl: defaultSiteUrl,
   siteRepo: '',
   siteLogo: `${process.env.BASE_PATH || ''}/static/images/logo.png`,

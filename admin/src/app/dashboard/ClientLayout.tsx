@@ -3,7 +3,18 @@
 import { useState } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { LayoutDashboard, Users, FileText, FolderTree, Settings, LogOut, Scale, Bell, PanelLeftClose, PanelLeftOpen } from "lucide-react";
+import {
+  LayoutDashboard,
+  Users,
+  FileText,
+  FolderTree,
+  Settings,
+  LogOut,
+  Scale,
+  Bell,
+  PanelLeftClose,
+  PanelLeftOpen,
+} from "lucide-react";
 import { signOut } from "next-auth/react";
 import { Theme } from "@/components/ui/theme";
 
@@ -15,11 +26,17 @@ const navigation = [
   { name: "Cài đặt", href: "/dashboard/settings", icon: Settings },
 ];
 
-export default function ClientLayout({ children, role }: { children: React.ReactNode, role?: string }) {
+export default function ClientLayout({
+  children,
+  role,
+}: {
+  children: React.ReactNode;
+  role?: string;
+}) {
   const pathname = usePathname();
   const [isCollapsed, setIsCollapsed] = useState(false);
-  
-  const filteredNavigation = navigation.filter(item => {
+
+  const filteredNavigation = navigation.filter((item) => {
     if (item.name === "Người dùng" && role !== "SUPERADMIN") return false;
     return true;
   });
@@ -27,14 +44,16 @@ export default function ClientLayout({ children, role }: { children: React.React
   return (
     <div className="flex h-screen bg-[#f8fafc] dark:bg-[#080e15] transition-colors overflow-hidden">
       {/* Sidebar */}
-      <aside 
-        className={`bg-white dark:bg-[#0f1a26] border-r border-gray-200 dark:border-[#1c2a3a] flex flex-col shadow-sm transition-all duration-300 ease-in-out shrink-0 z-20 ${
+      <aside
+        className={`bg-white dark:bg-[#0f1a26] border-r border-gray-200 dark:border-[#1c2a3a] flex flex-col shadow-sm transition-[width,background-color,border-color] duration-300 ease-in-out shrink-0 z-20 ${
           isCollapsed ? "w-20" : "w-64"
         }`}
       >
-        <div className={`h-16 flex items-center border-b border-gray-200 dark:border-[#1c2a3a] transition-all duration-300 ${
-          isCollapsed ? "justify-center px-2" : "px-6 gap-3"
-        }`}>
+        <div
+          className={`h-16 flex items-center border-b border-gray-200 dark:border-[#1c2a3a] transition-all duration-300 ${
+            isCollapsed ? "justify-center px-2" : "px-6 gap-3"
+          }`}
+        >
           <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl border border-[#c29b38]/30 bg-[#f0f5fa] p-1.5 text-[#0f2942] shadow-sm dark:border-[#c29b38]/40 dark:bg-[#0f1a26] dark:text-[#c29b38]">
             <Scale strokeWidth={1.75} className="w-5 h-5 shrink-0" />
           </div>
@@ -44,7 +63,7 @@ export default function ClientLayout({ children, role }: { children: React.React
             </span>
           )}
         </div>
-        
+
         <div className="px-3 py-4 flex-1 overflow-y-auto">
           {!isCollapsed && (
             <p className="text-xs font-medium text-gray-400 dark:text-slate-500 mb-2 px-3 uppercase tracking-wider">
@@ -63,13 +82,17 @@ export default function ClientLayout({ children, role }: { children: React.React
                   className={`flex items-center rounded-lg text-sm font-medium transition-colors ${
                     isCollapsed ? "justify-center p-2.5" : "px-3 py-2"
                   } ${
-                    isActive 
-                      ? "bg-[#0F2942] text-white dark:bg-[#1c2a3a] dark:text-[#F4D48B] dark:border dark:border-[#C29B38]/40 shadow-sm" 
+                    isActive
+                      ? "bg-[#0F2942] text-white dark:bg-[#1c2a3a] dark:text-[#F4D48B] dark:border dark:border-[#C29B38]/40 shadow-sm"
                       : "text-gray-600 dark:text-slate-300 hover:bg-[#F0F5FA] dark:hover:bg-[#1c2a3a]/60 hover:text-[#0F2942] dark:hover:text-[#F4D48B]"
                   }`}
                 >
-                  <item.icon className={`h-5 w-5 shrink-0 ${isCollapsed ? "" : "mr-3"} ${isActive ? "text-white dark:text-[#F4D48B]" : "text-gray-400 dark:text-slate-400"}`} />
-                  {!isCollapsed && <span className="truncate">{item.name}</span>}
+                  <item.icon
+                    className={`h-5 w-5 shrink-0 ${isCollapsed ? "" : "mr-3"} ${isActive ? "text-white dark:text-[#F4D48B]" : "text-gray-400 dark:text-slate-400"}`}
+                  />
+                  {!isCollapsed && (
+                    <span className="truncate">{item.name}</span>
+                  )}
                 </Link>
               );
             })}
@@ -84,7 +107,9 @@ export default function ClientLayout({ children, role }: { children: React.React
               isCollapsed ? "justify-center p-2.5" : "px-3 py-2"
             }`}
           >
-            <LogOut className={`h-5 w-5 shrink-0 ${isCollapsed ? "" : "mr-3"}`} />
+            <LogOut
+              className={`h-5 w-5 shrink-0 ${isCollapsed ? "" : "mr-3"}`}
+            />
             {!isCollapsed && <span>Đăng xuất</span>}
           </button>
         </div>
@@ -108,12 +133,13 @@ export default function ClientLayout({ children, role }: { children: React.React
               )}
             </button>
             <h1 className="text-lg font-semibold text-gray-900 dark:text-slate-50">
-              {filteredNavigation.find(n => n.href === pathname)?.name || "Dashboard"}
+              {filteredNavigation.find((n) => n.href === pathname)?.name ||
+                "Dashboard"}
             </h1>
           </div>
 
           <div className="flex items-center gap-4">
-            <Theme variant="tabs" size="sm" themes={["light", "dark", "system"]} />
+            <Theme />
             <button className="text-gray-400 dark:text-slate-500 hover:text-gray-600 dark:hover:text-slate-300 transition-colors relative cursor-pointer">
               <Bell className="w-5 h-5" />
               <span className="absolute top-0 right-0 w-2 h-2 bg-red-500 rounded-full border border-white dark:border-slate-900"></span>
@@ -124,9 +150,7 @@ export default function ClientLayout({ children, role }: { children: React.React
 
         {/* Content Area */}
         <main className="flex-1 overflow-y-auto p-6 lg:p-8">
-          <div className="max-w-6xl mx-auto">
-            {children}
-          </div>
+          <div className="max-w-6xl mx-auto">{children}</div>
         </main>
       </div>
     </div>

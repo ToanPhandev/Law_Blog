@@ -18,7 +18,6 @@ import { RadioGroup, RadioGroupItem } from '@/components/ui/radio-group'
 const themeIcons = {
   light: Sun,
   dark: Moon,
-  system: Monitor,
   sunset: Sunset,
   ocean: Waves,
   forest: Trees,
@@ -37,17 +36,17 @@ interface ThemeToggleProps {
 }
 
 function isTheme(value: unknown): value is Theme {
-  return typeof value === 'string' && ['light', 'dark', 'system'].includes(value)
+  return typeof value === 'string' && ['light', 'dark'].includes(value)
 }
 
 export function Theme({
   variant = 'button',
   size = 'md',
   showLabel = false,
-  themes = ['light', 'dark', 'system'],
+  themes = ['light', 'dark'],
   className,
 }: ThemeToggleProps) {
-  const { theme, setTheme } = useTheme()
+  const { theme, setTheme, resolvedTheme } = useTheme()
   const [isOpen, setIsOpen] = useState(false)
   const [isMounted, setIsMounted] = useState(false)
 
@@ -55,10 +54,17 @@ export function Theme({
     setIsMounted(true)
   }, [])
 
+  // Chuẩn hóa nếu theme trước đó là 'system' thành 'light' hoặc 'dark'
+  useEffect(() => {
+    if (theme === 'system') {
+      setTheme(resolvedTheme === 'dark' ? 'dark' : 'light')
+    }
+  }, [theme, resolvedTheme, setTheme])
+
   const sizeClasses = {
     sm: 'h-8 px-2 text-xs',
-    md: 'h-10 px-3 text-sm',
-    lg: 'h-12 px-4 text-base',
+    md: 'h-9 px-3 text-sm',
+    lg: 'h-10 px-4 text-base',
   }
 
   const iconSizes = {
@@ -67,56 +73,91 @@ export function Theme({
     lg: 20,
   }
 
-  if (!isMounted) return null
+  if (!isMounted) {
+    return (
+      <div
+        className={cn(
+          'inline-flex items-center justify-center rounded-xl border border-transparent',
+          size === 'sm' ? 'h-8 w-8' : size === 'md' ? 'h-9 w-9' : 'h-10 w-10',
+          className
+        )}
+        aria-hidden="true"
+      />
+    )
+  }
+
+  const currentTheme: Theme =
+    theme === 'dark' || (theme === 'system' && resolvedTheme === 'dark') ? 'dark' : 'light'
+  const nextTheme: Theme = currentTheme === 'light' ? 'dark' : 'light'
+  const activeThemes = themes.filter((t) => t === 'light' || t === 'dark')
 
   if (variant === 'button') {
-    const safeTheme: Theme = isTheme(theme) && themes.includes(theme) ? theme : 'light'
-
-    const nextTheme = themes[(themes.indexOf(safeTheme) + 1) % themes.length]
-    const Icon = themeIcons[safeTheme]
+    const isLight = currentTheme === 'light'
 
     return (
       <motion.button
+        type="button"
         onClick={() => setTheme(nextTheme)}
+        aria-label={
+          isLight ? 'Chuyển sang chế độ Tối (Mặt trăng)' : 'Chuyển sang chế độ Sáng (Mặt trời)'
+        }
+        title={isLight ? 'Chuyển sang chế độ Tối' : 'Chuyển sang chế độ Sáng'}
         className={cn(
-          'inline-flex items-center justify-center gap-2 rounded-lg border transition-all duration-200',
-          'border-[var(--color-border)] bg-[var(--color-card)] text-[var(--color-foreground)]',
-          'hover:scale-105 hover:bg-[var(--color-muted)] active:scale-95',
-          sizeClasses[size],
+          'inline-flex items-center justify-center gap-2 rounded-xl border transition-all duration-200',
+          'border-gray-200/80 bg-white/80 text-gray-700 shadow-sm backdrop-blur-sm',
+          'hover:scale-105 hover:border-gray-300 hover:bg-gray-100 hover:text-gray-900',
+          'dark:border-gray-800 dark:bg-[#0f1a26]/80 dark:text-gray-300 dark:hover:border-gray-700 dark:hover:bg-[#162232] dark:hover:text-white',
+          'active:scale-95',
+          showLabel
+            ? sizeClasses[size]
+            : size === 'sm'
+              ? 'h-8 w-8'
+              : size === 'md'
+                ? 'h-9 w-9'
+                : 'h-10 w-10',
           className
         )}
         whileHover={{ scale: 1.05 }}
         whileTap={{ scale: 0.95 }}
       >
         <motion.div
-          key={safeTheme}
-          initial={{ rotate: -180, opacity: 0 }}
-          animate={{ rotate: 0, opacity: 1 }}
-          transition={{ duration: 0.3 }}
+          key={currentTheme}
+          initial={{ rotate: -90, scale: 0.7, opacity: 0 }}
+          animate={{ rotate: 0, scale: 1, opacity: 1 }}
+          transition={{ duration: 0.25, ease: 'easeOut' }}
+          className="flex items-center justify-center"
         >
-          <Icon size={iconSizes[size]} />
+          {isLight ? (
+            <Sun className={cn(size === 'sm' ? 'h-4 w-4' : 'h-4.5 w-4.5', 'text-amber-500')} />
+          ) : (
+            <Moon className={cn(size === 'sm' ? 'h-4 w-4' : 'h-4.5 w-4.5', 'text-[#f4d48b]')} />
+          )}
         </motion.div>
-        {showLabel && <span className="font-medium">{themeConfigs[safeTheme].label}</span>}
+        {showLabel && (
+          <span className="text-xs font-semibold">{isLight ? 'Chế độ Sáng' : 'Chế độ Tối'}</span>
+        )}
       </motion.button>
     )
   }
 
   if (variant === 'switch') {
-    const isLight = theme === 'light'
+    const isLight = currentTheme === 'light'
 
     return (
       <motion.button
+        type="button"
         onClick={() => setTheme(isLight ? 'dark' : 'light')}
+        aria-label={isLight ? 'Chuyển sang chế độ Tối' : 'Chuyển sang chế độ Sáng'}
         className={cn(
           'relative inline-flex items-center rounded-full border-2 transition-all duration-300',
-          'border-[var(--color-border)] bg-[var(--color-muted)]',
+          'border-gray-200 bg-gray-100 dark:border-gray-800 dark:bg-gray-900',
           size === 'sm' ? 'h-6 w-11.5' : size === 'md' ? 'h-7 w-13' : 'h-8 w-15',
           className
         )}
       >
         <motion.div
           className={cn(
-            'inline-flex items-center justify-center rounded-full bg-black shadow-lg dark:bg-white',
+            'inline-flex items-center justify-center rounded-full bg-white shadow-md dark:bg-[#0f1a26]',
             size === 'sm' ? 'h-4 w-4' : size === 'md' ? 'h-5 w-5' : 'h-6 w-6'
           )}
           animate={{
@@ -125,20 +166,17 @@ export function Theme({
           transition={{ type: 'spring', stiffness: 500, damping: 30 }}
         >
           <motion.div
-            key={theme}
+            key={currentTheme}
             initial={{ rotate: -180, opacity: 0 }}
             animate={{ rotate: 0, opacity: 1 }}
             transition={{ duration: 0.3 }}
           >
             {isLight ? (
-              <Sun
-                size={size === 'sm' ? 10 : size === 'md' ? 12 : 14}
-                className="text-yellow-500"
-              />
+              <Sun size={size === 'sm' ? 10 : size === 'md' ? 12 : 14} className="text-amber-500" />
             ) : (
               <Moon
                 size={size === 'sm' ? 10 : size === 'md' ? 12 : 14}
-                className="text-slate-700"
+                className="text-[#f4d48b]"
               />
             )}
           </motion.div>
@@ -148,7 +186,7 @@ export function Theme({
   }
 
   if (variant === 'dropdown') {
-    const safeTheme: Theme = isTheme(theme) && themes?.includes(theme) ? theme : 'light'
+    const safeTheme: Theme = currentTheme
 
     return (
       <div className="relative">
@@ -156,6 +194,7 @@ export function Theme({
           <DropdownMenuTrigger asChild>
             {showLabel ? (
               <motion.button
+                type="button"
                 className={cn(
                   'inline-flex items-center justify-between gap-2 rounded-lg border transition-all duration-200',
                   'border-gray-200 bg-white text-gray-900 dark:border-slate-800 dark:bg-slate-900 dark:text-slate-50',
@@ -177,6 +216,7 @@ export function Theme({
               </motion.button>
             ) : (
               <motion.button
+                type="button"
                 className={cn(
                   'inline-flex items-center justify-center rounded-lg border transition-all duration-200',
                   'border-gray-200 bg-white text-gray-900 dark:border-slate-800 dark:bg-slate-900 dark:text-slate-50',
@@ -195,9 +235,9 @@ export function Theme({
           </DropdownMenuTrigger>
 
           <DropdownMenuContent align="start" className="z-50 min-w-[100px] space-y-1">
-            {themes.map((themeOption) => {
+            {activeThemes.map((themeOption) => {
               const Icon = themeIcons[themeOption]
-              const isSelected = theme === themeOption
+              const isSelected = currentTheme === themeOption
 
               return (
                 <DropdownMenuItem
@@ -225,16 +265,16 @@ export function Theme({
 
   if (variant === 'tabs') {
     return (
-      <Tabs value={theme} onValueChange={setTheme} className={cn(className)}>
+      <Tabs value={currentTheme} onValueChange={setTheme} className={cn(className)}>
         <TabsList
           className={cn(
             'inline-flex items-center rounded-lg border p-1',
             'border-gray-200 bg-gray-50 dark:border-slate-800 dark:bg-slate-900'
           )}
         >
-          {themes.map((themeOption) => {
+          {activeThemes.map((themeOption) => {
             const Icon = themeIcons[themeOption]
-            const isSelected = theme === themeOption
+            const isSelected = currentTheme === themeOption
 
             return (
               <TabsTrigger
@@ -265,14 +305,12 @@ export function Theme({
     )
   }
 
-  // Fallbacks for grid and radial to standard CSS variables if not fully refactored for Tailwind,
-  // but they are rarely used in headers.
   if (variant === 'grid') {
-    return null // Omitted for brevity since user only requested tabs
+    return null
   }
 
   if (variant === 'radial') {
-    return null // Omitted for brevity
+    return null
   }
 
   return null
@@ -298,7 +336,7 @@ export type ThemeConfig = {
 export const themeConfigs: Record<Theme, ThemeConfig> = {
   light: {
     name: 'light',
-    label: 'Light',
+    label: 'Sáng',
     colors: {
       background: '#ffffff',
       foreground: '#0f172a',
@@ -312,7 +350,7 @@ export const themeConfigs: Record<Theme, ThemeConfig> = {
   },
   dark: {
     name: 'dark',
-    label: 'Dark',
+    label: 'Tối',
     colors: {
       background: '#0f172a',
       foreground: '#f8fafc',

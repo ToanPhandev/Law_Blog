@@ -5,6 +5,7 @@ import { disableBodyScroll, enableBodyScroll, clearAllBodyScrollLocks } from 'bo
 import { Fragment, useState, useEffect, useRef } from 'react'
 import Link from './Link'
 import siteMetadata from '@/data/siteMetadata'
+import { Theme } from './ui/theme'
 import {
   Phone,
   Mail,
@@ -280,6 +281,14 @@ const MobileNav = ({ categories = [], contactSettings }: MobileNavProps) => {
                       </div>
                     </div>
                   )}
+                </div>
+
+                {/* Chế độ giao diện (Sáng / Tối) */}
+                <div className="mt-6 flex w-full items-center justify-between border-t border-gray-200/80 pt-6 pb-8 dark:border-gray-800">
+                  <span className="text-sm font-semibold text-gray-700 dark:text-gray-300">
+                    Chế độ giao diện
+                  </span>
+                  <Theme showLabel size="sm" />
                 </div>
               </nav>
 
