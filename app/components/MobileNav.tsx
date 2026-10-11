@@ -27,15 +27,23 @@ const KNOWN_ICONS: Record<string, any> = {
   'chuyen-muc-khac': FolderTree,
 }
 
+import type { ContactSettings } from '@/lib/settings'
+
 interface MobileNavProps {
   categories?: { id?: string; name: string; slug: string; count?: number }[]
+  contactSettings?: ContactSettings
 }
 
-const MobileNav = ({ categories = [] }: MobileNavProps) => {
+const MobileNav = ({ categories = [], contactSettings }: MobileNavProps) => {
   const [navShow, setNavShow] = useState(false)
   const [isContactOpen, setIsContactOpen] = useState(false)
   const [isCategoriesOpen, setIsCategoriesOpen] = useState(false)
   const navRef = useRef(null)
+
+  const phone = contactSettings ? contactSettings.phone : siteMetadata.phone
+  const email = contactSettings ? contactSettings.email : siteMetadata.email
+  const officeHours = contactSettings ? contactSettings.officeHours : siteMetadata.officeHours
+  const hasAnyContact = Boolean(phone || email || officeHours)
 
   const onToggleNav = () => {
     setNavShow((status) => {
@@ -200,56 +208,70 @@ const MobileNav = ({ categories = [] }: MobileNavProps) => {
 
                       {/* Danh sách thông tin liên lạc */}
                       <div className="space-y-2.5 pt-3 text-xs">
-                        {/* Hotline */}
-                        <a
-                          href={`tel:${(siteMetadata.phone || '0901234567').replace(/[^0-9]/g, '')}`}
-                          className="group flex items-start gap-2.5 rounded-xl p-2 transition-colors hover:bg-gray-50 dark:hover:bg-gray-800/60"
-                        >
-                          <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-[#f0f5fa] text-[#0f2942] transition-colors group-hover:bg-[#0f2942] group-hover:text-white dark:bg-[#1c2a3a] dark:text-[#f4d48b] dark:group-hover:bg-[#c29b38] dark:group-hover:text-[#080e15]">
-                            <Phone className="h-4 w-4" />
-                          </div>
-                          <div className="min-w-0 flex-1">
-                            <div className="text-[11px] font-medium text-gray-400 dark:text-gray-500">
-                              Hotline tư vấn (bấm để gọi):
-                            </div>
-                            <div className="font-bold text-[#0f2942] dark:text-[#f4d48b]">
-                              {siteMetadata.phone || '0901.234.567'}
-                            </div>
-                          </div>
-                        </a>
+                        {hasAnyContact ? (
+                          <>
+                            {/* Hotline */}
+                            {phone && (
+                              <a
+                                href={`tel:${phone.replace(/[^0-9]/g, '')}`}
+                                className="group flex items-start gap-2.5 rounded-xl p-2 transition-colors hover:bg-gray-50 dark:hover:bg-gray-800/60"
+                              >
+                                <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-[#f0f5fa] text-[#0f2942] transition-colors group-hover:bg-[#0f2942] group-hover:text-white dark:bg-[#1c2a3a] dark:text-[#f4d48b] dark:group-hover:bg-[#c29b38] dark:group-hover:text-[#080e15]">
+                                  <Phone className="h-4 w-4" />
+                                </div>
+                                <div className="min-w-0 flex-1">
+                                  <div className="text-[11px] font-medium text-gray-400 dark:text-gray-500">
+                                    Hotline tư vấn (bấm để gọi):
+                                  </div>
+                                  <div className="font-bold text-[#0f2942] dark:text-[#f4d48b]">
+                                    {phone}
+                                  </div>
+                                </div>
+                              </a>
+                            )}
 
-                        {/* Email */}
-                        <a
-                          href={`mailto:${siteMetadata.email}`}
-                          className="group flex items-start gap-2.5 rounded-xl p-2 transition-colors hover:bg-gray-50 dark:hover:bg-gray-800/60"
-                        >
-                          <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-[#f0f5fa] text-[#0f2942] transition-colors group-hover:bg-[#0f2942] group-hover:text-white dark:bg-[#1c2a3a] dark:text-[#f4d48b] dark:group-hover:bg-[#c29b38] dark:group-hover:text-[#080e15]">
-                            <Mail className="h-4 w-4" />
-                          </div>
-                          <div className="min-w-0 flex-1">
-                            <div className="text-[11px] font-medium text-gray-400 dark:text-gray-500">
-                              Email trao đổi:
-                            </div>
-                            <div className="truncate font-semibold text-gray-700 dark:text-gray-200">
-                              {siteMetadata.email}
-                            </div>
-                          </div>
-                        </a>
+                            {/* Email */}
+                            {email && (
+                              <a
+                                href={`mailto:${email}`}
+                                className="group flex items-start gap-2.5 rounded-xl p-2 transition-colors hover:bg-gray-50 dark:hover:bg-gray-800/60"
+                              >
+                                <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-[#f0f5fa] text-[#0f2942] transition-colors group-hover:bg-[#0f2942] group-hover:text-white dark:bg-[#1c2a3a] dark:text-[#f4d48b] dark:group-hover:bg-[#c29b38] dark:group-hover:text-[#080e15]">
+                                  <Mail className="h-4 w-4" />
+                                </div>
+                                <div className="min-w-0 flex-1">
+                                  <div className="text-[11px] font-medium text-gray-400 dark:text-gray-500">
+                                    Email trao đổi:
+                                  </div>
+                                  <div className="truncate font-semibold text-gray-700 dark:text-gray-200">
+                                    {email}
+                                  </div>
+                                </div>
+                              </a>
+                            )}
 
-                        {/* Giờ làm việc */}
-                        <div className="flex items-start gap-2.5 rounded-xl p-2 text-gray-600 dark:text-gray-400">
-                          <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-gray-100 text-gray-500 dark:bg-gray-800 dark:text-gray-400">
-                            <Clock className="h-4 w-4" />
+                            {/* Giờ làm việc */}
+                            {officeHours && (
+                              <div className="flex items-start gap-2.5 rounded-xl p-2 text-gray-600 dark:text-gray-400">
+                                <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-gray-100 text-gray-500 dark:bg-gray-800 dark:text-gray-400">
+                                  <Clock className="h-4 w-4" />
+                                </div>
+                                <div className="min-w-0 flex-1">
+                                  <div className="text-[11px] font-medium text-gray-400 dark:text-gray-500">
+                                    Thời gian làm việc:
+                                  </div>
+                                  <div className="font-medium text-gray-700 dark:text-gray-300">
+                                    {officeHours}
+                                  </div>
+                                </div>
+                              </div>
+                            )}
+                          </>
+                        ) : (
+                          <div className="py-2 text-center text-[11px] text-gray-400 dark:text-gray-500 italic">
+                            Thông tin liên hệ đang được cập nhật
                           </div>
-                          <div className="min-w-0 flex-1">
-                            <div className="text-[11px] font-medium text-gray-400 dark:text-gray-500">
-                              Thời gian làm việc:
-                            </div>
-                            <div className="font-medium text-gray-700 dark:text-gray-300">
-                              {siteMetadata.officeHours || 'T2 - T6: 08:00 - 17:30'}
-                            </div>
-                          </div>
-                        </div>
+                        )}
                       </div>
 
                       {/* Slogan tôn chỉ */}
