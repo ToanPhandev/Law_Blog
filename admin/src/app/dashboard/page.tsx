@@ -3,13 +3,6 @@ import { prisma } from "@law-blog/database";
 import { Users, FileText, Scale, TrendingUp, Eye, BarChart3, ArrowRight, FolderOpen, BookOpen } from "lucide-react";
 import Link from "next/link";
 
-const TARGET_CATEGORIES = [
-  { name: "Phân tích bản án sơ bộ", slug: "phan-tich-ban-an-so-bo" },
-  { name: "Phân tích bản án chi tiết", slug: "phan-tich-ban-an-chi-tiet" },
-  { name: "Bình luận luật mới", slug: "binh-luan-luat-moi" },
-  { name: "Bình luận tình huống pháp lý", slug: "binh-luan-tinh-huong-phap-ly" },
-];
-
 export default async function DashboardPage() {
   const session = await auth();
   const role = (session?.user as any)?.role;
@@ -40,16 +33,14 @@ export default async function DashboardPage() {
     prisma.post.count({
       where: { author: { email: userEmail } },
     }),
-    // Danh sách 4 lĩnh vực và các bài viết thuộc lĩnh vực đó
+    // Danh sách toàn bộ chuyên mục và các bài viết thuộc chuyên mục đó
     prisma.category.findMany({
-      where: {
-        slug: { in: TARGET_CATEGORIES.map((c) => c.slug) },
-      },
       include: {
         posts: {
-          select: { id: true, viewCount: true },
+          select: { id: true, viewCount: true, published: true },
         },
       },
+      orderBy: { name: "asc" },
     }),
     // Top 5 bài viết có lượt xem cao nhất
     prisma.post.findMany({
@@ -67,15 +58,14 @@ export default async function DashboardPage() {
   const myViews = myViewsAgg._sum.viewCount || 0;
   const myViewsPercentage = totalViews > 0 ? Math.round((myViews / totalViews) * 100) : 0;
 
-  // 2. Tính toán số liệu thống kê cho 4 lĩnh vực bài viết
-  const categoryStats = TARGET_CATEGORIES.map((target) => {
-    const matched = categoriesData.find(
-      (c) => c.slug === target.slug || c.name.toLowerCase() === target.name.toLowerCase()
-    );
-    const postCount = matched?.posts.length || 0;
-    const viewCount = matched?.posts.reduce((sum, p) => sum + (p.viewCount || 0), 0) || 0;
+  // 2. Tính toán số liệu thống kê cho các chuyên mục bài viết
+  const categoryStats = categoriesData.map((cat) => {
+    const postCount = cat.posts.filter((p) => p.published).length;
+    const viewCount = cat.posts.reduce((sum, p) => sum + (p.viewCount || 0), 0);
     return {
-      ...target,
+      id: cat.id,
+      name: cat.name,
+      slug: cat.slug,
       postCount,
       viewCount,
     };
@@ -85,7 +75,7 @@ export default async function DashboardPage() {
 
   // Lĩnh vực có lượt đọc cao nhất
   const sortedCategories = [...categoryStats].sort((a, b) => b.viewCount - a.viewCount);
-  const topCategory = sortedCategories[0];
+  const topCategory = sortedCategories[0] || { name: "Chưa có", slug: "", postCount: 0, viewCount: 0 };
 
   return (
     <div className="space-y-8">
@@ -200,17 +190,17 @@ export default async function DashboardPage() {
           <div>
             <h3 className="font-serif text-lg font-bold text-[#0f2942] dark:text-slate-100 flex items-center gap-2">
               <BarChart3 className="w-5 h-5 text-[#c29b38] shrink-0" />
-              Lượt truy cập theo 4 Lĩnh vực bài viết
+              Lượt truy cập theo Chuyên mục bài viết
             </h3>
             <p className="text-xs text-gray-500 dark:text-slate-400 mt-1">
               Thống kê mức độ quan tâm của độc giả theo từng thể loại chuyên môn pháp lý.
             </p>
           </div>
           <Link
-            href="/dashboard/posts"
+            href="/dashboard/categories"
             className="text-xs font-semibold text-[#0f2942] hover:text-[#b45309] dark:text-[#f4d48b] dark:hover:text-[#fde68a] inline-flex items-center gap-1 transition-colors"
           >
-            Xem tất cả bài viết <ArrowRight className="w-3.5 h-3.5 shrink-0" />
+            Quản lý chuyên mục <ArrowRight className="w-3.5 h-3.5 shrink-0" />
           </Link>
         </div>
 

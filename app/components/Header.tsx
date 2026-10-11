@@ -17,42 +17,47 @@ import {
   FileText,
   BookOpen,
   Briefcase,
+  FolderTree,
 } from 'lucide-react'
 
-const CATEGORIES = [
-  {
-    name: 'Phân tích bản án sơ bộ',
-    slug: 'phan-tich-ban-an-so-bo',
+const KNOWN_CATEGORY_META: Record<string, { desc: string; icon: any }> = {
+  'phan-tich-ban-an-so-bo': {
     desc: 'Đánh giá ban đầu các phán quyết, tranh chấp thực tiễn',
     icon: Scale,
   },
-  {
-    name: 'Phân tích bản án chi tiết',
-    slug: 'phan-tich-ban-an-chi-tiet',
+  'phan-tich-ban-an-chi-tiet': {
     desc: 'Phân tích chuyên sâu lập luận & căn cứ pháp lý',
     icon: FileText,
   },
-  {
-    name: 'Bình luận luật mới',
-    slug: 'binh-luan-luat-moi',
+  'binh-luan-luat-moi': {
     desc: 'Cập nhật, phân tích các đạo luật & nghị định mới',
     icon: BookOpen,
   },
-  {
-    name: 'Bình luận tình huống pháp lý',
-    slug: 'binh-luan-tinh-huong-phap-ly',
+  'binh-luan-tinh-huong-phap-ly': {
     desc: 'Mổ xẻ vụ việc, rủi ro pháp lý doanh nghiệp',
     icon: Briefcase,
   },
-]
+  'chuyen-muc-khac': {
+    desc: 'Các bài viết và bình luận pháp lý tổng hợp khác',
+    icon: FolderTree,
+  },
+}
 
 import type { ContactSettings } from '@/lib/settings'
 
-interface HeaderProps {
-  contactSettings?: ContactSettings
+export interface HeaderCategoryItem {
+  id?: string
+  name: string
+  slug: string
+  count?: number
 }
 
-const Header = ({ contactSettings }: HeaderProps) => {
+interface HeaderProps {
+  contactSettings?: ContactSettings
+  categories?: HeaderCategoryItem[]
+}
+
+const Header = ({ contactSettings, categories = [] }: HeaderProps) => {
   const [isVisible, setIsVisible] = useState(true)
   const [isContactOpen, setIsContactOpen] = useState(false)
   const [isCategoryOpen, setIsCategoryOpen] = useState(false)
@@ -187,8 +192,14 @@ const Header = ({ contactSettings }: HeaderProps) => {
                     </span>
                   </div>
                   <div className="mt-1.5 space-y-1">
-                    {CATEGORIES.map((cat) => {
-                      const Icon = cat.icon
+                    {categories.map((cat) => {
+                      const meta = KNOWN_CATEGORY_META[cat.slug]
+                      const Icon = meta?.icon || FolderTree
+                      const desc =
+                        meta?.desc ||
+                        (cat.count !== undefined
+                          ? `${cat.count} bài viết phân tích`
+                          : 'Phân tích & bình luận pháp lý')
                       return (
                         <Link
                           key={cat.slug}
@@ -204,7 +215,7 @@ const Header = ({ contactSettings }: HeaderProps) => {
                               {cat.name}
                             </span>
                             <span className="line-clamp-1 text-[11px] text-gray-500 dark:text-gray-400">
-                              {cat.desc}
+                              {desc}
                             </span>
                           </div>
                         </Link>
@@ -331,7 +342,7 @@ const Header = ({ contactSettings }: HeaderProps) => {
 
           <SearchButton />
           <Theme />
-          <MobileNav />
+          <MobileNav categories={categories} />
         </div>
       </header>
     </div>

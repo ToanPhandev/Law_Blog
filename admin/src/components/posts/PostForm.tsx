@@ -72,11 +72,17 @@ export function PostForm({ initialData, taxonomies }: PostFormProps) {
   const [seoDescription, setSeoDescription] = useState(initialData?.seoDescription || "");
 
   // Taxonomies State
+  const [categorySuggestions, setCategorySuggestions] = useState<{ id: string; name: string }[]>(
+    taxonomies.categories || []
+  );
   const [selectedCategories, setSelectedCategories] = useState<string[]>(
     initialData?.categories?.map((c) => c.name) || []
   );
   const [newCategoryInput, setNewCategoryInput] = useState("");
 
+  const [tagSuggestions, setTagSuggestions] = useState<{ id: string; name: string }[]>(
+    taxonomies.tags || []
+  );
   const [selectedTags, setSelectedTags] = useState<string[]>(
     initialData?.tags?.map((t) => t.name) || []
   );
@@ -345,6 +351,9 @@ export function PostForm({ initialData, taxonomies }: PostFormProps) {
       return;
     }
     setSelectedCategories([...selectedCategories, trimmed]);
+    if (!categorySuggestions.some((c) => c.name.toLowerCase() === trimmed.toLowerCase())) {
+      setCategorySuggestions((prev) => [...prev, { id: `temp-${Date.now()}`, name: trimmed }]);
+    }
     setNewCategoryInput("");
     markDirty();
   };
@@ -366,6 +375,9 @@ export function PostForm({ initialData, taxonomies }: PostFormProps) {
       return;
     }
     setSelectedTags([...selectedTags, trimmed]);
+    if (!tagSuggestions.some((t) => t.name.toLowerCase() === trimmed.toLowerCase())) {
+      setTagSuggestions((prev) => [...prev, { id: `temp-${Date.now()}`, name: trimmed }]);
+    }
     setNewTagInput("");
     markDirty();
   };
@@ -715,11 +727,11 @@ export function PostForm({ initialData, taxonomies }: PostFormProps) {
               </div>
 
               {/* Gợi ý danh mục có sẵn */}
-              {taxonomies.categories.length > 0 && (
+              {categorySuggestions.length > 0 && (
                 <div className="mt-2.5 flex flex-wrap gap-1">
-                  {taxonomies.categories
+                  {categorySuggestions
                     .filter((c) => !selectedCategories.includes(c.name))
-                    .slice(0, 6)
+                    .slice(0, 10)
                     .map((c) => (
                       <button
                         key={c.id}
@@ -790,11 +802,11 @@ export function PostForm({ initialData, taxonomies }: PostFormProps) {
               </div>
 
               {/* Gợi ý tag có sẵn */}
-              {taxonomies.tags.length > 0 && (
+              {tagSuggestions.length > 0 && (
                 <div className="mt-2.5 flex flex-wrap gap-1">
-                  {taxonomies.tags
+                  {tagSuggestions
                     .filter((t) => !selectedTags.includes(t.name))
-                    .slice(0, 8)
+                    .slice(0, 10)
                     .map((t) => (
                       <button
                         key={t.id}
@@ -802,7 +814,7 @@ export function PostForm({ initialData, taxonomies }: PostFormProps) {
                         onClick={() => handleAddTag(t.name)}
                         className="text-[11px] px-2 py-0.5 bg-gray-100 dark:bg-[#1c2a3a] hover:bg-emerald-50 dark:hover:bg-emerald-950/30 text-gray-600 dark:text-slate-300 hover:text-emerald-700 dark:hover:text-emerald-400 rounded transition-colors"
                       >
-                        #{t.name}
+                        + {t.name}
                       </button>
                     ))}
                 </div>

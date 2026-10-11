@@ -75,12 +75,16 @@ export const metadata: Metadata = {
 }
 
 import { getSiteContactSettings } from '@/lib/settings'
+import { getAllCategoriesWithCount } from '@/lib/posts'
 
 export const revalidate = 60
 
 export default async function RootLayout({ children }: { children: React.ReactNode }) {
   const basePath = process.env.BASE_PATH || ''
-  const settings = await getSiteContactSettings()
+  const [settings, categories] = await Promise.all([
+    getSiteContactSettings(),
+    getAllCategoriesWithCount(),
+  ])
 
   return (
     <html
@@ -97,7 +101,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
           <Analytics analyticsConfig={siteMetadata.analytics as AnalyticsConfig} />
           <SectionContainer>
             <SearchProvider searchConfig={siteMetadata.search as SearchConfig}>
-              <Header contactSettings={settings} />
+              <Header contactSettings={settings} categories={categories} />
               <main className="mb-auto pt-6 sm:pt-8 md:pt-10">{children}</main>
             </SearchProvider>
             <Footer contactSettings={settings} />

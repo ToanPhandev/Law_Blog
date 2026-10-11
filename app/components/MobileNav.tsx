@@ -17,30 +17,21 @@ import {
   Briefcase,
 } from 'lucide-react'
 
-const CATEGORIES = [
-  {
-    name: 'Phân tích bản án sơ bộ',
-    slug: 'phan-tich-ban-an-so-bo',
-    icon: Scale,
-  },
-  {
-    name: 'Phân tích bản án chi tiết',
-    slug: 'phan-tich-ban-an-chi-tiet',
-    icon: FileText,
-  },
-  {
-    name: 'Bình luận luật mới',
-    slug: 'binh-luan-luat-moi',
-    icon: BookOpen,
-  },
-  {
-    name: 'Bình luận tình huống pháp lý',
-    slug: 'binh-luan-tinh-huong-phap-ly',
-    icon: Briefcase,
-  },
-]
+import { FolderTree } from 'lucide-react'
 
-const MobileNav = () => {
+const KNOWN_ICONS: Record<string, any> = {
+  'phan-tich-ban-an-so-bo': Scale,
+  'phan-tich-ban-an-chi-tiet': FileText,
+  'binh-luan-luat-moi': BookOpen,
+  'binh-luan-tinh-huong-phap-ly': Briefcase,
+  'chuyen-muc-khac': FolderTree,
+}
+
+interface MobileNavProps {
+  categories?: { id?: string; name: string; slug: string; count?: number }[]
+}
+
+const MobileNav = ({ categories = [] }: MobileNavProps) => {
   const [navShow, setNavShow] = useState(false)
   const [isContactOpen, setIsContactOpen] = useState(false)
   const [isCategoriesOpen, setIsCategoriesOpen] = useState(false)
@@ -147,8 +138,8 @@ const MobileNav = () => {
 
                   {isCategoriesOpen && (
                     <div className="mt-2 space-y-2 rounded-2xl border border-gray-200/80 bg-white/80 p-3 pl-4 dark:border-gray-800 dark:bg-[#0f1a26]/70">
-                      {CATEGORIES.map((cat) => {
-                        const Icon = cat.icon
+                      {categories.map((cat) => {
+                        const Icon = KNOWN_ICONS[cat.slug] || FolderTree
                         return (
                           <Link
                             key={cat.slug}

@@ -3,13 +3,14 @@
 import { useState } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { LayoutDashboard, Users, FileText, Settings, LogOut, Scale, Bell, PanelLeftClose, PanelLeftOpen } from "lucide-react";
+import { LayoutDashboard, Users, FileText, FolderTree, Settings, LogOut, Scale, Bell, PanelLeftClose, PanelLeftOpen } from "lucide-react";
 import { signOut } from "next-auth/react";
 import { Theme } from "@/components/ui/theme";
 
 const navigation = [
   { name: "Tổng quan", href: "/dashboard", icon: LayoutDashboard },
   { name: "Bài viết", href: "/dashboard/posts", icon: FileText },
+  { name: "Chuyên mục", href: "/dashboard/categories", icon: FolderTree },
   { name: "Người dùng", href: "/dashboard/users", icon: Users },
   { name: "Cài đặt", href: "/dashboard/settings", icon: Settings },
 ];
