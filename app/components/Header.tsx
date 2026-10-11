@@ -18,9 +18,10 @@ import {
   BookOpen,
   Briefcase,
   FolderTree,
+  type LucideIcon,
 } from 'lucide-react'
 
-const KNOWN_CATEGORY_META: Record<string, { desc: string; icon: any }> = {
+const KNOWN_CATEGORY_META: Record<string, { desc: string; icon: LucideIcon }> = {
   'phan-tich-ban-an-so-bo': {
     desc: 'Đánh giá ban đầu các phán quyết, tranh chấp thực tiễn',
     icon: Scale,

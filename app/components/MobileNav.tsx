@@ -15,11 +15,11 @@ import {
   FileText,
   BookOpen,
   Briefcase,
+  FolderTree,
+  type LucideIcon,
 } from 'lucide-react'
 
-import { FolderTree } from 'lucide-react'
-
-const KNOWN_ICONS: Record<string, any> = {
+const KNOWN_ICONS: Record<string, LucideIcon> = {
   'phan-tich-ban-an-so-bo': Scale,
   'phan-tich-ban-an-chi-tiet': FileText,
   'binh-luan-luat-moi': BookOpen,
