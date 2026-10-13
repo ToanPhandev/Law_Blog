@@ -5,7 +5,8 @@
   "main": "src/index.ts",
   "types": "src/index.ts",
   "scripts": {
-    "build": "prisma generate"
+    "build": "prisma generate",
+    "enable-rls": "node scripts/enable-rls.js"
   },
   "dependencies": {
     "@prisma/client": "^5.0.0",
