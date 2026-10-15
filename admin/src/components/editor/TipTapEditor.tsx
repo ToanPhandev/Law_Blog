@@ -144,6 +144,28 @@ export function TipTapEditor({
         }
         return false;
       },
+      // Bắt phím Tab / Shift+Tab để thụt đầu dòng như Word
+      handleKeyDown: (_view, event) => {
+        if (event.key !== "Tab") return false;
+
+        event.preventDefault();
+
+        if (editor) {
+          if (event.shiftKey) {
+            // Shift+Tab: giảm cấp list item (nếu đang trong list), không làm gì với đoạn văn
+            editor.chain().focus().liftListItem("listItem").run();
+          } else {
+            // Tab: tăng cấp list item nếu đang trong list,
+            // ngược lại chèn ký tự tab thụt đầu dòng vào đoạn văn
+            const didSink = editor.chain().focus().sinkListItem("listItem").run();
+            if (!didSink) {
+              editor.chain().focus().insertContent("\t").run();
+            }
+          }
+        }
+
+        return true;
+      },
     },
     onUpdate: ({ editor }) => {
       onChange(editor.getHTML());
