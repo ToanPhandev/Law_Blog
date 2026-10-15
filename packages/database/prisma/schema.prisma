@@ -56,6 +56,7 @@ model Post {
   categories     Category[]
   tags           Tag[]
   legalDocs      LegalDocument[] // Các văn bản pháp luật được nhắc đến
+  viewStats      PostViewStat[]  // Thống kê lượt xem theo từng ngày
   
   createdAt      DateTime        @default(now())
   updatedAt      DateTime        @updatedAt
@@ -152,4 +153,16 @@ model SiteSetting {
   youtube     String?  // Link YouTube
   createdAt   DateTime @default(now())
   updatedAt   DateTime @updatedAt
+}
+
+// Bảng 11: Thống kê lượt xem theo ngày
+model PostViewStat {
+  id        String   @id @default(uuid())
+  postId    String
+  post      Post     @relation(fields: [postId], references: [id], onDelete: Cascade)
+  date      DateTime @db.Date // Chỉ lưu phần ngày YYYY-MM-DD
+  views     Int      @default(1)
+
+  @@unique([postId, date])
+  @@index([date])
 }

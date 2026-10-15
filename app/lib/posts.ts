@@ -157,13 +157,36 @@ export const getPostBySlug = cache(async (slug: string) => {
 })
 
 /**
- * Tự động tăng lượt xem bài viết
+ * Tự động tăng lượt xem bài viết & lưu vết thống kê theo ngày
  */
 export async function incrementPostView(slug: string) {
   try {
-    await prisma.post.update({
+    const updatedPost = await prisma.post.update({
       where: { slug },
       data: { viewCount: { increment: 1 } },
+      select: { id: true },
+    })
+
+    // Lấy ngày hiện tại ở dạng 00:00:00 UTC/Local date
+    const today = new Date()
+    today.setHours(0, 0, 0, 0)
+
+    // Ghi nhận hoặc cộng dồn vào bảng PostViewStat
+    await prisma.postViewStat.upsert({
+      where: {
+        postId_date: {
+          postId: updatedPost.id,
+          date: today,
+        },
+      },
+      update: {
+        views: { increment: 1 },
+      },
+      create: {
+        postId: updatedPost.id,
+        date: today,
+        views: 1,
+      },
     })
   } catch (error) {
     console.error('Lỗi tăng lượt xem bài viết:', error)

@@ -2,6 +2,8 @@ import { auth } from "@/auth";
 import { prisma } from "@law-blog/database";
 import { Users, FileText, Scale, TrendingUp, Eye, BarChart3, ArrowRight, FolderOpen, BookOpen } from "lucide-react";
 import Link from "next/link";
+import { AnalyticsChart } from "@/components/dashboard/AnalyticsChart";
+import { getViewStatsAction } from "@/app/actions/stats";
 
 export default async function DashboardPage() {
   const session = await auth();
@@ -16,7 +18,8 @@ export default async function DashboardPage() {
     totalPostsCount,
     myPostsCount,
     categoriesData,
-    topPosts
+    topPosts,
+    initialStats
   ] = await Promise.all([
     // Tổng lượt xem toàn trang
     prisma.post.aggregate({
@@ -52,6 +55,8 @@ export default async function DashboardPage() {
         categories: { select: { name: true } },
       },
     }),
+    // Dữ liệu ban đầu cho biểu đồ lượt đọc (7 ngày gần nhất)
+    getViewStatsAction({ period: "7d", scope: "all" }),
   ]);
 
   const totalViews = totalViewsAgg._sum.viewCount || 0;
@@ -183,6 +188,12 @@ export default async function DashboardPage() {
           </p>
         </div>
       </div>
+
+      {/* Biểu đồ Thống kê Lượt đọc Đa chế độ (Đường / Cột) */}
+      <AnalyticsChart
+        initialData={initialStats.data}
+        initialTotalViews={initialStats.totalViews}
+      />
 
       {/* Khối Thống kê Chi tiết: Lượt truy cập theo 4 Lĩnh vực bài viết */}
       <div className="bg-white dark:bg-[#0f1a26] rounded-xl shadow-sm shadow-black/5 dark:shadow-black/20 border border-gray-200 dark:border-[#1c2a3a] p-6 transition-colors">
