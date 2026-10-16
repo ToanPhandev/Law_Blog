@@ -1,3 +1,4 @@
+import { cookies } from 'next/headers'
 import { Metadata } from 'next'
 import { notFound } from 'next/navigation'
 import siteMetadata from '@/data/siteMetadata'
@@ -18,6 +19,10 @@ export async function generateMetadata(props: {
   }
 
   const post = result.post
+  const cookieStore = await cookies()
+  const locale = cookieStore.get('NEXT_LOCALE')?.value || 'vi'
+  const isEnglish = locale === 'en' && Boolean(post.titleEn)
+
   const publishedAt = new Date(post.createdAt).toISOString()
   const modifiedAt = new Date(post.updatedAt).toISOString()
 
@@ -27,23 +32,38 @@ export async function generateMetadata(props: {
       ? rawImage
       : `${siteMetadata.siteUrl.replace(/\/$/, '')}${rawImage.startsWith('/') ? '' : '/'}${rawImage}`
 
+  const metaTitle =
+    (isEnglish && post.seoTitleEn
+      ? post.seoTitleEn
+      : isEnglish && post.titleEn
+        ? post.titleEn
+        : post.seoTitle) || post.title
+  const metaDescription =
+    (isEnglish && post.seoDescriptionEn
+      ? post.seoDescriptionEn
+      : isEnglish && post.excerptEn
+        ? post.excerptEn
+        : post.seoDescription) ||
+    post.excerpt ||
+    siteMetadata.description
+
   const ogImages = [
     {
       url: imageUrl,
       width: 1200,
       height: 630,
-      alt: post.seoTitle || post.title,
+      alt: metaTitle,
     },
   ]
 
   return {
-    title: post.seoTitle || post.title,
-    description: post.seoDescription || post.excerpt || siteMetadata.description,
+    title: metaTitle,
+    description: metaDescription,
     openGraph: {
-      title: post.seoTitle || post.title,
-      description: post.seoDescription || post.excerpt || siteMetadata.description,
+      title: metaTitle,
+      description: metaDescription,
       siteName: siteMetadata.title,
-      locale: 'vi_VN',
+      locale: isEnglish ? 'en_US' : 'vi_VN',
       type: 'article',
       publishedTime: publishedAt,
       modifiedTime: modifiedAt,
@@ -53,8 +73,8 @@ export async function generateMetadata(props: {
     },
     twitter: {
       card: 'summary_large_image',
-      title: post.seoTitle || post.title,
-      description: post.seoDescription || post.excerpt || siteMetadata.description,
+      title: metaTitle,
+      description: metaDescription,
       images: [imageUrl],
     },
   }
@@ -70,13 +90,21 @@ export default async function Page(props: { params: Promise<{ slug: string[] }> 
   }
 
   const { post, prevPost, nextPost } = result
+  const cookieStore = await cookies()
+  const locale = cookieStore.get('NEXT_LOCALE')?.value || 'vi'
+
+  const hasEnglishVersion = Boolean(post.titleEn && post.contentEn)
+  const isEnglish = locale === 'en' && hasEnglishVersion
+
+  const activeTitle = isEnglish && post.titleEn ? post.titleEn : post.title
+  const activeContent = isEnglish && post.contentEn ? post.contentEn : post.content
 
   // Tăng lượt xem tự động ngầm
   incrementPostView(slug)
 
   const authorDetails = [
     {
-      name: post.author?.name || 'Luật sư phụ trách',
+      name: post.author?.name || (isEnglish ? 'Attorney in charge' : 'Luật sư phụ trách'),
       avatar: post.author?.avatar,
       bio: post.author?.bio,
       linkedIn: post.author?.linkedIn,
@@ -86,22 +114,34 @@ export default async function Page(props: { params: Promise<{ slug: string[] }> 
   const mainContent = {
     slug: post.slug,
     date: post.createdAt.toISOString(),
-    title: post.title,
+    title: activeTitle,
+    hasEnglishVersion,
+    isEnglishMode: locale === 'en',
     tags: post.tags.map((t) => t.name),
     coverImage: post.coverImage,
-    categories: post.categories.map((c) => c.name),
+    categories: post.categories.map((c) => (locale === 'en' && c.nameEn ? c.nameEn : c.name)),
     viewCount: post.viewCount,
     legalDocs: post.legalDocs,
   }
 
-  const prev = prevPost ? { path: `blog/${prevPost.slug}`, title: prevPost.title } : undefined
-  const next = nextPost ? { path: `blog/${nextPost.slug}`, title: nextPost.title } : undefined
+  const prev = prevPost
+    ? {
+        path: `blog/${prevPost.slug}`,
+        title: prevPost.title,
+      }
+    : undefined
+  const next = nextPost
+    ? {
+        path: `blog/${nextPost.slug}`,
+        title: nextPost.title,
+      }
+    : undefined
 
   return (
     <PostLayout content={mainContent} authorDetails={authorDetails} next={next} prev={prev}>
       <div
         className="prose dark:prose-invert max-w-none"
-        dangerouslySetInnerHTML={{ __html: post.content }}
+        dangerouslySetInnerHTML={{ __html: activeContent }}
       />
     </PostLayout>
   )

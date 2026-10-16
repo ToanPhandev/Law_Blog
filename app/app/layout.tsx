@@ -74,6 +74,8 @@ export const metadata: Metadata = {
   },
 }
 
+import { cookies } from 'next/headers'
+import { LanguageProvider, type Locale } from '@/lib/i18n/LanguageContext'
 import { getSiteContactSettings } from '@/lib/settings'
 import { getAllCategoriesWithCount } from '@/lib/posts'
 
@@ -81,6 +83,9 @@ export const revalidate = 60
 
 export default async function RootLayout({ children }: { children: React.ReactNode }) {
   const basePath = process.env.BASE_PATH || ''
+  const cookieStore = await cookies()
+  const initialLocale = (cookieStore.get('NEXT_LOCALE')?.value as Locale) || 'vi'
+
   const [settings, categories] = await Promise.all([
     getSiteContactSettings(),
     getAllCategoriesWithCount(),
@@ -88,7 +93,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
 
   return (
     <html
-      lang={siteMetadata.language}
+      lang={initialLocale === 'en' ? 'en-US' : siteMetadata.language}
       className={`${inter.variable} ${lora.variable} scroll-smooth`}
       suppressHydrationWarning
     >
@@ -98,14 +103,16 @@ export default async function RootLayout({ children }: { children: React.ReactNo
       <link rel="alternate" type="application/rss+xml" href={`${basePath}/feed.xml`} />
       <body className="bg-[#f8fafc] pl-[calc(100vw-100%)] text-[#0f172a] antialiased selection:bg-[#c29b38]/25 selection:text-[#85631e] dark:bg-[#080e15] dark:text-[#e2e8f0] dark:selection:bg-[#c29b38]/30 dark:selection:text-[#f4d48b]">
         <ThemeProviders>
-          <Analytics analyticsConfig={siteMetadata.analytics as AnalyticsConfig} />
-          <SectionContainer>
-            <SearchProvider searchConfig={siteMetadata.search as SearchConfig}>
-              <Header contactSettings={settings} categories={categories} />
-              <main className="mb-auto pt-6 sm:pt-8 md:pt-10">{children}</main>
-            </SearchProvider>
-            <Footer contactSettings={settings} />
-          </SectionContainer>
+          <LanguageProvider initialLocale={initialLocale}>
+            <Analytics analyticsConfig={siteMetadata.analytics as AnalyticsConfig} />
+            <SectionContainer>
+              <SearchProvider searchConfig={siteMetadata.search as SearchConfig}>
+                <Header contactSettings={settings} categories={categories} />
+                <main className="mb-auto pt-6 sm:pt-8 md:pt-10">{children}</main>
+              </SearchProvider>
+              <Footer contactSettings={settings} />
+            </SectionContainer>
+          </LanguageProvider>
         </ThemeProviders>
       </body>
     </html>

@@ -49,6 +49,14 @@ model Post {
   viewCount      Int             @default(0) // Đếm lượt xem
   seoTitle       String?
   seoDescription String?         @db.Text
+
+  // Nội dung song ngữ (Tiếng Anh)
+  titleEn        String?
+  excerptEn      String?         @db.Text
+  contentEn      String?         @db.Text
+  seoTitleEn     String?
+  seoDescriptionEn String?       @db.Text
+
   authorId       String
   author         User            @relation(fields: [authorId], references: [id])
   
@@ -66,6 +74,7 @@ model Post {
 model Category {
   id        String   @id @default(uuid())
   name      String   @unique
+  nameEn    String?
   slug      String   @unique
   posts     Post[]
   createdAt DateTime @default(now())

@@ -2,6 +2,7 @@
 
 import { useState, useTransition, useRef, useEffect, useCallback } from "react";
 import { useRouter } from "next/navigation";
+import { motion, AnimatePresence } from "framer-motion";
 import { TipTapEditor } from "@/components/editor/TipTapEditor";
 import { generateSlug } from "@/lib/slug";
 import { uploadImageToStorage, deleteImageFromStorage } from "@/lib/storage";
@@ -40,6 +41,11 @@ interface PostFormProps {
     published: boolean;
     seoTitle?: string | null;
     seoDescription?: string | null;
+    titleEn?: string | null;
+    excerptEn?: string | null;
+    contentEn?: string | null;
+    seoTitleEn?: string | null;
+    seoDescriptionEn?: string | null;
     categories?: { name: string }[];
     tags?: { name: string }[];
     legalDocs?: { id: string; title: string }[];
@@ -58,7 +64,10 @@ export function PostForm({ initialData, taxonomies }: PostFormProps) {
   // ID bài viết hiện tại (có thể là bài cũ, hoặc bài mới vừa được auto-save gán ID)
   const [currentPostId, setCurrentPostId] = useState<string | null>(initialData?.id || null);
 
-  // Form State
+  // Ngôn ngữ đang soạn thảo ("vi" hoặc "en")
+  const [activeLangTab, setActiveLangTab] = useState<"vi" | "en">("vi");
+
+  // Form State (Tiếng Việt)
   const [title, setTitle] = useState(initialData?.title || "");
   const [slug, setSlug] = useState(initialData?.slug || "");
   const [isManualSlug, setIsManualSlug] = useState(!!initialData?.slug);
@@ -67,9 +76,16 @@ export function PostForm({ initialData, taxonomies }: PostFormProps) {
   const [coverImage, setCoverImage] = useState(initialData?.coverImage || "");
   const [isCoverUploading, setIsCoverUploading] = useState(false);
 
+  // Form State (Tiếng Anh)
+  const [titleEn, setTitleEn] = useState(initialData?.titleEn || "");
+  const [excerptEn, setExcerptEn] = useState(initialData?.excerptEn || "");
+  const [contentEn, setContentEn] = useState(initialData?.contentEn || "");
+
   // SEO State
   const [seoTitle, setSeoTitle] = useState(initialData?.seoTitle || "");
   const [seoDescription, setSeoDescription] = useState(initialData?.seoDescription || "");
+  const [seoTitleEn, setSeoTitleEn] = useState(initialData?.seoTitleEn || "");
+  const [seoDescriptionEn, setSeoDescriptionEn] = useState(initialData?.seoDescriptionEn || "");
 
   // Taxonomies State
   const [categorySuggestions, setCategorySuggestions] = useState<{ id: string; name: string }[]>(
@@ -111,6 +127,11 @@ export function PostForm({ initialData, taxonomies }: PostFormProps) {
     coverImage,
     seoTitle,
     seoDescription,
+    titleEn,
+    excerptEn,
+    contentEn,
+    seoTitleEn,
+    seoDescriptionEn,
     selectedCategories,
     selectedTags,
     selectedLegalDocIds,
@@ -126,6 +147,11 @@ export function PostForm({ initialData, taxonomies }: PostFormProps) {
       coverImage,
       seoTitle,
       seoDescription,
+      titleEn,
+      excerptEn,
+      contentEn,
+      seoTitleEn,
+      seoDescriptionEn,
       selectedCategories,
       selectedTags,
       selectedLegalDocIds,
@@ -139,6 +165,11 @@ export function PostForm({ initialData, taxonomies }: PostFormProps) {
     coverImage,
     seoTitle,
     seoDescription,
+    titleEn,
+    excerptEn,
+    contentEn,
+    seoTitleEn,
+    seoDescriptionEn,
     selectedCategories,
     selectedTags,
     selectedLegalDocIds,
@@ -168,6 +199,11 @@ export function PostForm({ initialData, taxonomies }: PostFormProps) {
         coverImage: data.coverImage,
         seoTitle: data.seoTitle || trimmedTitle,
         seoDescription: data.seoDescription || data.excerpt,
+        titleEn: data.titleEn.trim() || undefined,
+        excerptEn: data.excerptEn.trim() || undefined,
+        contentEn: data.contentEn.trim() || undefined,
+        seoTitleEn: data.seoTitleEn.trim() || data.titleEn.trim() || undefined,
+        seoDescriptionEn: data.seoDescriptionEn.trim() || data.excerptEn.trim() || undefined,
         categoryNames: data.selectedCategories,
         tagNames: data.selectedTags,
         legalDocIds: data.selectedLegalDocIds,
@@ -419,6 +455,11 @@ export function PostForm({ initialData, taxonomies }: PostFormProps) {
         published: publish,
         seoTitle: seoTitle || title,
         seoDescription: seoDescription || excerpt,
+        titleEn: titleEn.trim() || undefined,
+        excerptEn: excerptEn.trim() || undefined,
+        contentEn: contentEn.trim() || undefined,
+        seoTitleEn: seoTitleEn.trim() || titleEn.trim() || undefined,
+        seoDescriptionEn: seoDescriptionEn.trim() || excerptEn.trim() || undefined,
         categoryNames: selectedCategories,
         tagNames: selectedTags,
         legalDocIds: selectedLegalDocIds,
@@ -537,54 +578,158 @@ export function PostForm({ initialData, taxonomies }: PostFormProps) {
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
         {/* CỘT NỘI DUNG CHÍNH (8 / 12 ~ 67%) */}
         <div className="lg:col-span-8 space-y-6">
-          {/* Card Tiêu đề & Slug */}
-          <div className="bg-white dark:bg-[#0f1a26] p-6 rounded-xl border border-gray-200 dark:border-[#1c2a3a] shadow-xs space-y-4 transition-colors">
-            <div>
-              <input
-                type="text"
-                placeholder="Nhập tiêu đề bài viết pháp lý tại đây..."
-                value={title}
-                onChange={(e) => handleTitleChange(e.target.value)}
-                className="w-full text-2xl sm:text-3xl font-bold font-serif text-[#0f2942] dark:text-slate-50 placeholder:text-gray-400 dark:placeholder:text-slate-500 border-none outline-none focus:ring-0 bg-transparent p-0"
-              />
-            </div>
+          {/* Language Tab Switcher with Smooth Sliding Indicator */}
+          <div className="relative flex items-center gap-1.5 p-1.5 bg-gray-100 dark:bg-[#080e15] rounded-xl border border-gray-200 dark:border-[#1c2a3a] w-fit shadow-2xs">
+            <button
+              type="button"
+              onClick={() => setActiveLangTab("vi")}
+              className={`relative z-10 flex items-center gap-2 px-4 py-2 rounded-lg text-xs font-semibold transition-colors ${
+                activeLangTab === "vi"
+                  ? "text-[#0f2942] dark:text-[#f4d48b]"
+                  : "text-gray-500 hover:text-gray-800 dark:text-slate-400 dark:hover:text-slate-200"
+              }`}
+            >
+              {activeLangTab === "vi" && (
+                <motion.div
+                  layoutId="active-post-lang-tab"
+                  className="absolute inset-0 bg-white dark:bg-[#0f1a26] rounded-lg shadow-xs -z-10 border border-gray-200/50 dark:border-[#1c2a3a]"
+                  transition={{ type: "spring", stiffness: 450, damping: 32 }}
+                />
+              )}
+              <span>🇻🇳</span>
+              <span>Bản Tiếng Việt (Chính)</span>
+            </button>
+            <button
+              type="button"
+              onClick={() => setActiveLangTab("en")}
+              className={`relative z-10 flex items-center gap-2 px-4 py-2 rounded-lg text-xs font-semibold transition-colors ${
+                activeLangTab === "en"
+                  ? "text-[#0f2942] dark:text-[#f4d48b]"
+                  : "text-gray-500 hover:text-gray-800 dark:text-slate-400 dark:hover:text-slate-200"
+              }`}
+            >
+              {activeLangTab === "en" && (
+                <motion.div
+                  layoutId="active-post-lang-tab"
+                  className="absolute inset-0 bg-white dark:bg-[#0f1a26] rounded-lg shadow-xs -z-10 border border-gray-200/50 dark:border-[#1c2a3a]"
+                  transition={{ type: "spring", stiffness: 450, damping: 32 }}
+                />
+              )}
+              <span>🇬🇧</span>
+              <span>Bản English</span>
+              {titleEn.trim() && (
+                <span className="w-2 h-2 rounded-full bg-emerald-500" title="Đã có nội dung tiếng Anh" />
+              )}
+            </button>
+          </div>
 
-            {/* Đường dẫn tĩnh (Slug) */}
-            <div className="flex items-center gap-2 pt-2 border-t border-gray-100 dark:border-[#1c2a3a] text-xs text-gray-500 dark:text-slate-400">
-              <span className="font-semibold text-gray-700 dark:text-slate-300">Đường dẫn:</span>
-              <span className="text-gray-400">/blog/</span>
-              <input
-                type="text"
-                value={slug}
-                onChange={(e) => {
-                  setSlug(e.target.value);
-                  setIsManualSlug(true);
-                  markDirty();
-                }}
-                placeholder="duong-dan-bai-viet"
-                className="flex-1 px-2.5 py-1.5 bg-gray-50 dark:bg-[#080e15]/60 border border-gray-200 dark:border-[#1c2a3a] rounded text-xs font-mono text-gray-800 dark:text-slate-200 focus:outline-none focus:border-[#c29b38]"
-              />
-              <button
-                type="button"
-                onClick={handleRegenerateSlug}
-                title="Tái tạo lại slug từ tiêu đề"
-                className="p-1.5 hover:bg-gray-100 dark:hover:bg-[#1c2a3a] rounded text-gray-500 hover:text-gray-800 dark:hover:text-[#f4d48b] transition-colors"
+          <AnimatePresence mode="wait">
+            {activeLangTab === "vi" ? (
+              <motion.div
+                key="vi-editor-tab"
+                initial={{ opacity: 0, y: 6 }}
+                animate={{ opacity: 1, y: 0 }}
+                exit={{ opacity: 0, y: -6 }}
+                transition={{ duration: 0.18, ease: "easeOut" }}
+                className="space-y-6"
               >
-                <RefreshCw className="w-3.5 h-3.5" />
-              </button>
-            </div>
-          </div>
+                {/* Card Tiêu đề & Slug (Tiếng Việt) */}
+                <div className="bg-white dark:bg-[#0f1a26] p-6 rounded-xl border border-gray-200 dark:border-[#1c2a3a] shadow-xs space-y-4 transition-colors">
+                  <div>
+                    <input
+                      type="text"
+                      placeholder="Nhập tiêu đề bài viết pháp lý tại đây..."
+                      value={title}
+                      onChange={(e) => handleTitleChange(e.target.value)}
+                      className="w-full text-2xl sm:text-3xl font-bold font-serif text-[#0f2942] dark:text-slate-50 placeholder:text-gray-400 dark:placeholder:text-slate-500 border-none outline-none focus:ring-0 bg-transparent p-0"
+                    />
+                  </div>
 
-          {/* Khung Soạn thảo TipTap */}
-          <div>
-            <TipTapEditor
-              content={content}
-              onChange={(html) => {
-                setContent(html);
-                markDirty();
-              }}
-            />
-          </div>
+                  {/* Đường dẫn tĩnh (Slug) */}
+                  <div className="flex items-center gap-2 pt-2 border-t border-gray-100 dark:border-[#1c2a3a] text-xs text-gray-500 dark:text-slate-400">
+                    <span className="font-semibold text-gray-700 dark:text-slate-300">Đường dẫn:</span>
+                    <span className="text-gray-400">/blog/</span>
+                    <input
+                      type="text"
+                      value={slug}
+                      onChange={(e) => {
+                        setSlug(e.target.value);
+                        setIsManualSlug(true);
+                        markDirty();
+                      }}
+                      placeholder="duong-dan-bai-viet"
+                      className="flex-1 px-2.5 py-1.5 bg-gray-50 dark:bg-[#080e15]/60 border border-gray-200 dark:border-[#1c2a3a] rounded text-xs font-mono text-gray-800 dark:text-slate-200 focus:outline-none focus:border-[#c29b38]"
+                    />
+                    <button
+                      type="button"
+                      onClick={handleRegenerateSlug}
+                      title="Tái tạo lại slug từ tiêu đề"
+                      className="p-1.5 hover:bg-gray-100 dark:hover:bg-[#1c2a3a] rounded text-gray-500 hover:text-gray-800 dark:hover:text-[#f4d48b] transition-colors"
+                    >
+                      <RefreshCw className="w-3.5 h-3.5" />
+                    </button>
+                  </div>
+                </div>
+
+                {/* Khung Soạn thảo TipTap (Tiếng Việt) */}
+                <div>
+                  <TipTapEditor
+                    content={content}
+                    onChange={(html) => {
+                      setContent(html);
+                      markDirty();
+                    }}
+                  />
+                </div>
+              </motion.div>
+            ) : (
+              <motion.div
+                key="en-editor-tab"
+                initial={{ opacity: 0, y: 6 }}
+                animate={{ opacity: 1, y: 0 }}
+                exit={{ opacity: 0, y: -6 }}
+                transition={{ duration: 0.18, ease: "easeOut" }}
+                className="space-y-6"
+              >
+                {/* Card Tiêu đề Tiếng Anh */}
+                <div className="bg-white dark:bg-[#0f1a26] p-6 rounded-xl border border-gray-200 dark:border-[#1c2a3a] shadow-xs space-y-3 transition-colors">
+                  <div className="flex items-center justify-between">
+                    <label className="text-xs font-semibold text-gray-700 dark:text-slate-300 uppercase tracking-wider">
+                      English Title (Tiêu đề Tiếng Anh)
+                    </label>
+                    <span className="text-[11px] text-gray-400 dark:text-slate-500 italic">
+                      (Để trống nếu bài viết chỉ xuất bản bằng Tiếng Việt)
+                    </span>
+                  </div>
+                  <input
+                    type="text"
+                    placeholder="Enter English title for foreign readers..."
+                    value={titleEn}
+                    onChange={(e) => {
+                      setTitleEn(e.target.value);
+                      markDirty();
+                    }}
+                    className="w-full text-2xl sm:text-3xl font-bold font-serif text-[#0f2942] dark:text-slate-50 placeholder:text-gray-400 dark:placeholder:text-slate-500 border-none outline-none focus:ring-0 bg-transparent p-0"
+                  />
+                </div>
+
+                {/* Khung Soạn thảo TipTap (Tiếng Anh) */}
+                <div>
+                  <div className="mb-2 text-xs text-gray-500 dark:text-slate-400 flex items-center justify-between">
+                    <span>Nội dung bài viết phiên bản Tiếng Anh (English Content):</span>
+                    <span>Dùng chung ảnh bìa, chuyên mục và thẻ với bản gốc</span>
+                  </div>
+                  <TipTapEditor
+                    content={contentEn}
+                    onChange={(html) => {
+                      setContentEn(html);
+                      markDirty();
+                    }}
+                  />
+                </div>
+              </motion.div>
+            )}
+          </AnimatePresence>
         </div>
 
         {/* CỘT SIDEBAR CÀI ĐẶT (4 / 12 ~ 33%) */}
@@ -651,22 +796,42 @@ export function PostForm({ initialData, taxonomies }: PostFormProps) {
 
           {/* Card 2: Đoạn tóm tắt (Excerpt) */}
           <div className="bg-white dark:bg-[#0f1a26] p-5 rounded-xl border border-gray-200 dark:border-[#1c2a3a] shadow-xs space-y-2 transition-colors">
-            <h3 className="text-sm font-semibold text-[#0f2942] dark:text-slate-100">
-              Đoạn tóm tắt ngắn (Excerpt)
-            </h3>
+            <div className="flex items-center justify-between">
+              <h3 className="text-sm font-semibold text-[#0f2942] dark:text-slate-100">
+                {activeLangTab === "vi" ? "Đoạn tóm tắt ngắn (Excerpt)" : "Short Excerpt (English)"}
+              </h3>
+              <span className="text-[11px] font-medium px-2 py-0.5 rounded bg-gray-100 dark:bg-[#1c2a3a] text-gray-600 dark:text-slate-300">
+                {activeLangTab === "vi" ? "🇻🇳 Tiếng Việt" : "🇬🇧 English"}
+              </span>
+            </div>
             <p className="text-xs text-gray-500 dark:text-slate-400">
-              Hiển thị trên thẻ bài viết ngoài trang chủ và làm mô tả bài viết.
+              {activeLangTab === "vi"
+                ? "Hiển thị trên thẻ bài viết ngoài trang chủ và làm mô tả bài viết."
+                : "Displayed on article preview cards when browsing in English."}
             </p>
-            <textarea
-              rows={3}
-              value={excerpt}
-              onChange={(e) => {
-                setExcerpt(e.target.value);
-                markDirty();
-              }}
-              placeholder="Tóm tắt nội dung chính trong 2-3 câu..."
-              className="w-full text-xs p-3 rounded-lg border border-gray-200 dark:border-[#1c2a3a] bg-gray-50/50 dark:bg-[#080e15]/60 focus:outline-none focus:border-[#c29b38] text-gray-900 dark:text-slate-100 placeholder:text-gray-400 dark:placeholder:text-slate-500 resize-none"
-            />
+            {activeLangTab === "vi" ? (
+              <textarea
+                rows={3}
+                value={excerpt}
+                onChange={(e) => {
+                  setExcerpt(e.target.value);
+                  markDirty();
+                }}
+                placeholder="Tóm tắt nội dung chính trong 2-3 câu..."
+                className="w-full text-xs p-3 rounded-lg border border-gray-200 dark:border-[#1c2a3a] bg-gray-50/50 dark:bg-[#080e15]/60 focus:outline-none focus:border-[#c29b38] text-gray-900 dark:text-slate-100 placeholder:text-gray-400 dark:placeholder:text-slate-500 resize-none"
+              />
+            ) : (
+              <textarea
+                rows={3}
+                value={excerptEn}
+                onChange={(e) => {
+                  setExcerptEn(e.target.value);
+                  markDirty();
+                }}
+                placeholder="Brief summary in English for cards & snippets..."
+                className="w-full text-xs p-3 rounded-lg border border-gray-200 dark:border-[#1c2a3a] bg-gray-50/50 dark:bg-[#080e15]/60 focus:outline-none focus:border-[#c29b38] text-gray-900 dark:text-slate-100 placeholder:text-gray-400 dark:placeholder:text-slate-500 resize-none"
+              />
+            )}
           </div>
 
           {/* Card 3: Chuyên mục & Thẻ Tag */}
@@ -868,10 +1033,15 @@ export function PostForm({ initialData, taxonomies }: PostFormProps) {
 
           {/* Card 5: Tối ưu SEO */}
           <div className="bg-white dark:bg-[#0f1a26] p-5 rounded-xl border border-gray-200 dark:border-[#1c2a3a] shadow-xs space-y-3 transition-colors">
-            <h3 className="text-sm font-semibold text-[#0f2942] dark:text-slate-100 flex items-center gap-2">
-              <Sparkles className="w-4 h-4 text-[#0f2942] dark:text-[#f4d48b]" />
-              Xem trước SEO trên Google
-            </h3>
+            <div className="flex items-center justify-between">
+              <h3 className="text-sm font-semibold text-[#0f2942] dark:text-slate-100 flex items-center gap-2">
+                <Sparkles className="w-4 h-4 text-[#0f2942] dark:text-[#f4d48b]" />
+                Xem trước SEO trên Google
+              </h3>
+              <span className="text-[11px] font-medium px-2 py-0.5 rounded bg-gray-100 dark:bg-[#1c2a3a] text-gray-600 dark:text-slate-300">
+                {activeLangTab === "vi" ? "🇻🇳 Tiếng Việt" : "🇬🇧 English"}
+              </span>
+            </div>
 
             {/* Khung mô phỏng Google Snippet */}
             <div className="p-3 bg-gray-50 dark:bg-[#080e15]/60 rounded-lg border border-gray-100 dark:border-[#1c2a3a] space-y-1">
@@ -879,45 +1049,87 @@ export function PostForm({ initialData, taxonomies }: PostFormProps) {
                 https://congnhanphaply.vn/blog/{slug || "duong-dan-bai-viet"}
               </div>
               <div className="text-sm font-medium text-blue-700 dark:text-blue-400 hover:underline cursor-pointer truncate">
-                {seoTitle || title || "Tiêu đề bài viết hiển thị trên Google Search"}
+                {activeLangTab === "vi"
+                  ? seoTitle || title || "Tiêu đề bài viết hiển thị trên Google Search"
+                  : seoTitleEn || titleEn || "English title displayed on Google Search"}
               </div>
               <div className="text-xs text-gray-600 dark:text-slate-400 line-clamp-2">
-                {seoDescription || excerpt || "Mô tả bài viết sẽ xuất hiện ở đây khi hiển thị kết quả tìm kiếm trên Google..."}
+                {activeLangTab === "vi"
+                  ? seoDescription || excerpt || "Mô tả bài viết sẽ xuất hiện ở đây khi hiển thị kết quả tìm kiếm trên Google..."
+                  : seoDescriptionEn || excerptEn || "English meta description will appear here on search results..."}
               </div>
             </div>
 
             <div className="space-y-3 pt-2">
-              <div>
-                <label className="text-xs font-medium text-gray-700 dark:text-slate-300 block mb-1">
-                  Tiêu đề SEO (Mặc định lấy theo tiêu đề bài viết)
-                </label>
-                <input
-                  type="text"
-                  value={seoTitle}
-                  onChange={(e) => {
-                    setSeoTitle(e.target.value);
-                    markDirty();
-                  }}
-                  placeholder={title || "Nhập tiêu đề SEO..."}
-                  className="w-full text-xs px-3 py-2 rounded-lg border border-gray-200 dark:border-[#1c2a3a] bg-gray-50/50 dark:bg-[#080e15]/60 focus:outline-none focus:border-[#c29b38] text-gray-900 dark:text-slate-100"
-                />
-              </div>
+              {activeLangTab === "vi" ? (
+                <>
+                  <div>
+                    <label className="text-xs font-medium text-gray-700 dark:text-slate-300 block mb-1">
+                      Tiêu đề SEO (Mặc định lấy theo tiêu đề bài viết)
+                    </label>
+                    <input
+                      type="text"
+                      value={seoTitle}
+                      onChange={(e) => {
+                        setSeoTitle(e.target.value);
+                        markDirty();
+                      }}
+                      placeholder={title || "Nhập tiêu đề SEO..."}
+                      className="w-full text-xs px-3 py-2 rounded-lg border border-gray-200 dark:border-[#1c2a3a] bg-gray-50/50 dark:bg-[#080e15]/60 focus:outline-none focus:border-[#c29b38] text-gray-900 dark:text-slate-100"
+                    />
+                  </div>
 
-              <div>
-                <label className="text-xs font-medium text-gray-700 dark:text-slate-300 block mb-1">
-                  Mô tả SEO Meta Description
-                </label>
-                <textarea
-                  rows={2}
-                  value={seoDescription}
-                  onChange={(e) => {
-                    setSeoDescription(e.target.value);
-                    markDirty();
-                  }}
-                  placeholder={excerpt || "Nhập mô tả SEO..."}
-                  className="w-full text-xs p-3 rounded-lg border border-gray-200 dark:border-[#1c2a3a] bg-gray-50/50 dark:bg-[#080e15]/60 focus:outline-none focus:border-[#c29b38] text-gray-900 dark:text-slate-100 resize-none"
-                />
-              </div>
+                  <div>
+                    <label className="text-xs font-medium text-gray-700 dark:text-slate-300 block mb-1">
+                      Mô tả SEO Meta Description
+                    </label>
+                    <textarea
+                      rows={2}
+                      value={seoDescription}
+                      onChange={(e) => {
+                        setSeoDescription(e.target.value);
+                        markDirty();
+                      }}
+                      placeholder={excerpt || "Nhập mô tả SEO..."}
+                      className="w-full text-xs p-3 rounded-lg border border-gray-200 dark:border-[#1c2a3a] bg-gray-50/50 dark:bg-[#080e15]/60 focus:outline-none focus:border-[#c29b38] text-gray-900 dark:text-slate-100 resize-none"
+                    />
+                  </div>
+                </>
+              ) : (
+                <>
+                  <div>
+                    <label className="text-xs font-medium text-gray-700 dark:text-slate-300 block mb-1">
+                      English SEO Title (Mặc định lấy theo English Title)
+                    </label>
+                    <input
+                      type="text"
+                      value={seoTitleEn}
+                      onChange={(e) => {
+                        setSeoTitleEn(e.target.value);
+                        markDirty();
+                      }}
+                      placeholder={titleEn || "Enter English SEO title..."}
+                      className="w-full text-xs px-3 py-2 rounded-lg border border-gray-200 dark:border-[#1c2a3a] bg-gray-50/50 dark:bg-[#080e15]/60 focus:outline-none focus:border-[#c29b38] text-gray-900 dark:text-slate-100"
+                    />
+                  </div>
+
+                  <div>
+                    <label className="text-xs font-medium text-gray-700 dark:text-slate-300 block mb-1">
+                      English SEO Meta Description
+                    </label>
+                    <textarea
+                      rows={2}
+                      value={seoDescriptionEn}
+                      onChange={(e) => {
+                        setSeoDescriptionEn(e.target.value);
+                        markDirty();
+                      }}
+                      placeholder={excerptEn || "Enter English SEO meta description..."}
+                      className="w-full text-xs p-3 rounded-lg border border-gray-200 dark:border-[#1c2a3a] bg-gray-50/50 dark:bg-[#080e15]/60 focus:outline-none focus:border-[#c29b38] text-gray-900 dark:text-slate-100 resize-none"
+                    />
+                  </div>
+                </>
+              )}
             </div>
           </div>
         </div>

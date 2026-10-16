@@ -4,6 +4,7 @@ import { useState, useRef, useEffect } from 'react'
 import Link from '@/components/Link'
 import { usePathname, useRouter } from 'next/navigation'
 import { ChevronLeft, ChevronRight, CornerDownLeft } from 'lucide-react'
+import { useLanguage } from '@/lib/i18n/LanguageContext'
 
 export interface PaginationProps {
   totalPages: number
@@ -33,6 +34,7 @@ function getPaginationRange(currentPage: number, totalPages: number): (number | 
 }
 
 export default function Pagination({ totalPages, currentPage, basePath }: PaginationProps) {
+  const { t, locale } = useLanguage()
   const pathname = usePathname() || '/'
   const router = useRouter()
 
@@ -95,9 +97,7 @@ export default function Pagination({ totalPages, currentPage, basePath }: Pagina
               className="inline-flex cursor-not-allowed items-center gap-1 rounded-lg border border-gray-200 bg-gray-100 px-2.5 py-2 text-xs font-semibold text-gray-400 opacity-60 sm:gap-1.5 sm:px-3.5 sm:text-sm dark:border-gray-800 dark:bg-gray-900 dark:text-gray-600"
             >
               <ChevronLeft className="h-4 w-4" />
-              <span>
-                <span className="hidden sm:inline">Trang </span>trước
-              </span>
+              <span>{t('pagination.previous')}</span>
             </button>
           ) : (
             <Link
@@ -106,9 +106,7 @@ export default function Pagination({ totalPages, currentPage, basePath }: Pagina
               className="btn-secondary inline-flex items-center gap-1 px-2.5 py-2 text-xs font-semibold sm:gap-1.5 sm:px-3.5 sm:text-sm"
             >
               <ChevronLeft className="h-4 w-4" />
-              <span>
-                <span className="hidden sm:inline">Trang </span>trước
-              </span>
+              <span>{t('pagination.previous')}</span>
             </Link>
           )}
         </div>
@@ -147,7 +145,7 @@ export default function Pagination({ totalPages, currentPage, basePath }: Pagina
                   />
                   <button
                     type="submit"
-                    title="Đi đến trang"
+                    title={locale === 'en' ? 'Go to page' : 'Đi đến trang'}
                     className="flex h-7 w-6 items-center justify-center rounded bg-[#0F2942] text-white transition-colors hover:bg-[#163a5c] dark:bg-[#c29b38] dark:text-[#080e15]"
                   >
                     <CornerDownLeft className="h-3.5 w-3.5" />
@@ -161,7 +159,7 @@ export default function Pagination({ totalPages, currentPage, basePath }: Pagina
                     setJumpingIndex(idx)
                     setJumpValue('')
                   }}
-                  title="Bấm để nhập số trang nhanh"
+                  title={locale === 'en' ? 'Click to jump to page' : 'Bấm để nhập số trang nhanh'}
                   className="flex h-9 w-7 items-center justify-center rounded-lg border border-transparent text-xs font-semibold text-gray-400 transition-colors hover:border-gray-300 hover:bg-gray-100 hover:text-[#0F2942] sm:w-9 sm:text-sm dark:text-gray-500 dark:hover:border-gray-700 dark:hover:bg-gray-800 dark:hover:text-[#f4d48b]"
                 >
                   &hellip;
@@ -200,9 +198,7 @@ export default function Pagination({ totalPages, currentPage, basePath }: Pagina
               aria-disabled="true"
               className="inline-flex cursor-not-allowed items-center gap-1 rounded-lg border border-gray-200 bg-gray-100 px-2.5 py-2 text-xs font-semibold text-gray-400 opacity-60 sm:gap-1.5 sm:px-3.5 sm:text-sm dark:border-gray-800 dark:bg-gray-900 dark:text-gray-600"
             >
-              <span>
-                <span className="hidden sm:inline">Trang </span>sau
-              </span>
+              <span>{t('pagination.next')}</span>
               <ChevronRight className="h-4 w-4" />
             </button>
           ) : (
@@ -211,9 +207,7 @@ export default function Pagination({ totalPages, currentPage, basePath }: Pagina
               rel="next"
               className="btn-secondary inline-flex items-center gap-1 px-2.5 py-2 text-xs font-semibold sm:gap-1.5 sm:px-3.5 sm:text-sm"
             >
-              <span>
-                <span className="hidden sm:inline">Trang </span>sau
-              </span>
+              <span>{t('pagination.next')}</span>
               <ChevronRight className="h-4 w-4" />
             </Link>
           )}

@@ -1,3 +1,5 @@
+'use client'
+
 import Link from '@/components/Link'
 import Tag from '@/components/Tag'
 import CategoryBadge from '@/components/CategoryBadge'
@@ -6,6 +8,7 @@ import siteMetadata from '@/data/siteMetadata'
 import { formatDate } from 'pliny/utils/formatDate'
 import NewsletterForm from 'pliny/ui/NewsletterForm'
 import Pagination from '@/components/Pagination'
+import { useLanguage } from '@/lib/i18n/LanguageContext'
 
 interface PostItem {
   slug: string
@@ -28,21 +31,25 @@ interface HomeProps {
 }
 
 export default function Home({ posts, pagination }: HomeProps) {
+  const { t, locale } = useLanguage()
+
   return (
     <>
       <div className="divide-y divide-gray-200 dark:divide-gray-700">
         <div className="space-y-2 pt-6 pb-8 md:space-y-5">
           <h1 className="font-serif text-3xl leading-9 font-bold tracking-tight text-[#0F2942] sm:text-4xl sm:leading-10 md:text-5xl md:leading-14 dark:text-gray-100">
-            Bài viết mới
+            {t('home.latestArticles')}
           </h1>
           <p className="text-lg leading-7 text-gray-600 dark:text-gray-300">
-            {siteMetadata.description}
+            {locale === 'en'
+              ? 'In-depth legal perspectives, judgment analyses, and corporate regulatory updates.'
+              : siteMetadata.description}
           </p>
         </div>
         <ul className="divide-y divide-gray-200 dark:divide-gray-700">
           {!posts.length && (
             <li className="py-8 text-center text-gray-500 dark:text-gray-400">
-              Chưa có bài viết nào được xuất bản.
+              {t('home.noArticlesFound')}
             </li>
           )}
           {posts.map((post) => {
@@ -70,7 +77,9 @@ export default function Home({ posts, pagination }: HomeProps) {
 
                     <div className="min-w-0 flex-1 space-y-3">
                       <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-sm font-medium text-gray-500 dark:text-gray-400">
-                        <time dateTime={date}>{formatDate(date, siteMetadata.locale)}</time>
+                        <time dateTime={date}>
+                          {formatDate(date, locale === 'en' ? 'en-US' : 'vi-VN')}
+                        </time>
                         {categories && categories.length > 0 && (
                           <div className="flex flex-wrap gap-1.5">
                             {categories.map((cat) => (
@@ -99,7 +108,7 @@ export default function Home({ posts, pagination }: HomeProps) {
                       {tags && tags.length > 0 && (
                         <div className="flex flex-wrap items-center gap-1.5 pt-1">
                           <span className="mr-1 text-xs font-medium text-gray-400 dark:text-gray-500">
-                            Từ khóa:
+                            {locale === 'en' ? 'Keywords:' : 'Từ khóa:'}
                           </span>
                           {tags.map((tag) => (
                             <Tag key={tag} text={tag} />
@@ -111,9 +120,9 @@ export default function Home({ posts, pagination }: HomeProps) {
                         <Link
                           href={`/blog/${slug}`}
                           className="btn-primary"
-                          aria-label={`Đọc tiếp: "${title}"`}
+                          aria-label={`${t('home.readMore')}: "${title}"`}
                         >
-                          Đọc tiếp &rarr;
+                          {t('home.readMore')} &rarr;
                         </Link>
                       </div>
                     </div>

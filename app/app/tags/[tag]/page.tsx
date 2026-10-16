@@ -1,3 +1,4 @@
+import { cookies } from 'next/headers'
 import { getPostsByTag, getAllTagsWithCount, getAllCategoriesWithCount } from '@/lib/posts'
 import ListLayoutWithTags from '@/layouts/ListLayoutWithTags'
 import { genPageMetadata } from 'app/seo'
@@ -24,12 +25,15 @@ export default async function TagPage(props: {
   const params = await props.params
   const searchParams = await props.searchParams
   const tag = decodeURI(params.tag)
+  const cookieStore = await cookies()
+  const locale = cookieStore.get('NEXT_LOCALE')?.value || 'vi'
+
   const page = searchParams?.page ? parseInt(searchParams.page, 10) : 1
   const pageNumber = isNaN(page) || page < 1 ? 1 : page
-  const title = `Chủ đề: #${tag}`
+  const title = locale === 'en' ? `Topic: #${tag}` : `Chủ đề: #${tag}`
 
   const [{ posts, totalPages, currentPage }, tagCounts, allCategories] = await Promise.all([
-    getPostsByTag(tag, pageNumber, POSTS_PER_PAGE),
+    getPostsByTag(tag, pageNumber, POSTS_PER_PAGE, locale),
     getAllTagsWithCount(),
     getAllCategoriesWithCount(),
   ])
@@ -38,11 +42,11 @@ export default async function TagPage(props: {
     slug: p.slug,
     path: `blog/${p.slug}`,
     date: p.createdAt.toISOString(),
-    title: p.title,
-    summary: p.excerpt || '',
+    title: locale === 'en' && p.titleEn ? p.titleEn : p.title,
+    summary: (locale === 'en' && p.excerptEn ? p.excerptEn : p.excerpt) || '',
     tags: p.tags.map((t) => t.name),
     coverImage: p.coverImage,
-    categories: p.categories.map((c) => c.name),
+    categories: p.categories.map((c) => (locale === 'en' && c.nameEn ? c.nameEn : c.name)),
   }))
 
   const pagination = {

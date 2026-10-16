@@ -12,6 +12,11 @@ export interface PostWithRelations {
   viewCount: number
   seoTitle: string | null
   seoDescription: string | null
+  titleEn?: string | null
+  excerptEn?: string | null
+  contentEn?: string | null
+  seoTitleEn?: string | null
+  seoDescriptionEn?: string | null
   createdAt: Date
   updatedAt: Date
   author: {
@@ -25,6 +30,7 @@ export interface PostWithRelations {
   categories: {
     id: string
     name: string
+    nameEn?: string | null
     slug: string
   }[]
   tags: {
@@ -47,10 +53,15 @@ export interface PostWithRelations {
 /**
  * Lấy danh sách bài viết mới nhất cho Trang chủ
  */
-export async function getRecentPosts(limit = 5): Promise<PostWithRelations[]> {
+export async function getRecentPosts(limit = 5, locale = 'vi'): Promise<PostWithRelations[]> {
   try {
+    const where =
+      locale === 'en'
+        ? { published: true, AND: [{ titleEn: { not: null } }, { titleEn: { not: '' } }] }
+        : { published: true }
+
     const posts = await prisma.post.findMany({
-      where: { published: true },
+      where,
       orderBy: { createdAt: 'desc' },
       take: limit,
       include: {
@@ -71,18 +82,21 @@ export async function getRecentPosts(limit = 5): Promise<PostWithRelations[]> {
 /**
  * Lấy danh sách bài viết phân trang cho Trang Blog (/blog)
  */
-export async function getPaginatedPosts(page = 1, perPage = 5) {
+export async function getPaginatedPosts(page = 1, perPage = 5, locale = 'vi') {
   try {
-    const totalPosts = await prisma.post.count({
-      where: { published: true },
-    })
+    const where =
+      locale === 'en'
+        ? { published: true, AND: [{ titleEn: { not: null } }, { titleEn: { not: '' } }] }
+        : { published: true }
+
+    const totalPosts = await prisma.post.count({ where })
 
     const totalPages = Math.ceil(totalPosts / perPage) || 1
     const currentPage = Math.max(1, Math.min(page, totalPages))
     const skip = (currentPage - 1) * perPage
 
     const posts = await prisma.post.findMany({
-      where: { published: true },
+      where,
       orderBy: { createdAt: 'desc' },
       skip,
       take: perPage,
@@ -222,24 +236,28 @@ export const getAllTagsWithCount = cache(async () => {
 /**
  * Lấy danh sách bài viết theo thẻ Tag
  */
-export async function getPostsByTag(tagSlug: string, page = 1, perPage = 5) {
+export async function getPostsByTag(tagSlug: string, page = 1, perPage = 5, locale = 'vi') {
   try {
-    const totalPosts = await prisma.post.count({
-      where: {
-        published: true,
-        tags: { some: { slug: tagSlug } },
-      },
-    })
+    const where =
+      locale === 'en'
+        ? {
+            published: true,
+            tags: { some: { slug: tagSlug } },
+            AND: [{ titleEn: { not: null } }, { titleEn: { not: '' } }],
+          }
+        : {
+            published: true,
+            tags: { some: { slug: tagSlug } },
+          }
+
+    const totalPosts = await prisma.post.count({ where })
 
     const totalPages = Math.ceil(totalPosts / perPage) || 1
     const currentPage = Math.max(1, Math.min(page, totalPages))
     const skip = (currentPage - 1) * perPage
 
     const posts = await prisma.post.findMany({
-      where: {
-        published: true,
-        tags: { some: { slug: tagSlug } },
-      },
+      where,
       orderBy: { createdAt: 'desc' },
       skip,
       take: perPage,
@@ -334,6 +352,7 @@ export const getAllCategoriesWithCount = cache(async () => {
     return categories.map((cat) => ({
       id: cat.id,
       name: cat.name,
+      nameEn: cat.nameEn,
       slug: cat.slug,
       count: cat._count.posts,
     }))
@@ -346,11 +365,16 @@ export const getAllCategoriesWithCount = cache(async () => {
 /**
  * Lấy danh sách bài viết theo Chuyên mục (hỗ trợ phân trang)
  */
-export async function getPostsByCategory(categorySlug: string, page = 1, perPage = 5) {
+export async function getPostsByCategory(
+  categorySlug: string,
+  page = 1,
+  perPage = 5,
+  locale = 'vi'
+) {
   try {
     const category = await prisma.category.findUnique({
       where: { slug: categorySlug },
-      select: { id: true, name: true, slug: true },
+      select: { id: true, name: true, nameEn: true, slug: true },
     })
 
     if (!category) {
@@ -363,22 +387,26 @@ export async function getPostsByCategory(categorySlug: string, page = 1, perPage
       }
     }
 
-    const totalPosts = await prisma.post.count({
-      where: {
-        published: true,
-        categories: { some: { slug: categorySlug } },
-      },
-    })
+    const where =
+      locale === 'en'
+        ? {
+            published: true,
+            categories: { some: { slug: categorySlug } },
+            AND: [{ titleEn: { not: null } }, { titleEn: { not: '' } }],
+          }
+        : {
+            published: true,
+            categories: { some: { slug: categorySlug } },
+          }
+
+    const totalPosts = await prisma.post.count({ where })
 
     const totalPages = Math.ceil(totalPosts / perPage) || 1
     const currentPage = Math.max(1, Math.min(page, totalPages))
     const skip = (currentPage - 1) * perPage
 
     const posts = await prisma.post.findMany({
-      where: {
-        published: true,
-        categories: { some: { slug: categorySlug } },
-      },
+      where,
       orderBy: { createdAt: 'desc' },
       skip,
       take: perPage,

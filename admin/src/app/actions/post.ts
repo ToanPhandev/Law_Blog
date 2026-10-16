@@ -14,6 +14,11 @@ export interface PostInputData {
   published?: boolean;
   seoTitle?: string;
   seoDescription?: string;
+  titleEn?: string;
+  excerptEn?: string;
+  contentEn?: string;
+  seoTitleEn?: string;
+  seoDescriptionEn?: string;
   categoryNames?: string[];
   tagNames?: string[];
   legalDocIds?: string[];
@@ -103,6 +108,11 @@ export async function createPostAction(data: PostInputData) {
         published: !!data.published,
         seoTitle: data.seoTitle?.trim() || data.title.trim(),
         seoDescription: data.seoDescription?.trim() || data.excerpt?.trim() || null,
+        titleEn: data.titleEn?.trim() || null,
+        excerptEn: data.excerptEn?.trim() || null,
+        contentEn: data.contentEn?.trim() || null,
+        seoTitleEn: data.seoTitleEn?.trim() || data.titleEn?.trim() || null,
+        seoDescriptionEn: data.seoDescriptionEn?.trim() || data.excerptEn?.trim() || null,
         authorId: userId,
         categories: {
           connectOrCreate: categoryConnect,
@@ -196,6 +206,12 @@ export async function updatePostAction(id: string, data: PostInputData) {
         published: !!data.published,
         seoTitle: data.seoTitle?.trim() || data.title?.trim(),
         seoDescription: data.seoDescription?.trim() || data.excerpt?.trim() || null,
+        titleEn: data.titleEn !== undefined ? data.titleEn?.trim() || null : undefined,
+        excerptEn: data.excerptEn !== undefined ? data.excerptEn?.trim() || null : undefined,
+        contentEn: data.contentEn !== undefined ? data.contentEn?.trim() || null : undefined,
+        seoTitleEn: data.seoTitleEn !== undefined ? data.seoTitleEn?.trim() || null : undefined,
+        seoDescriptionEn:
+          data.seoDescriptionEn !== undefined ? data.seoDescriptionEn?.trim() || null : undefined,
         categories: {
           set: [], // Xóa các liên kết cũ
           connectOrCreate: categoryConnect,
@@ -362,6 +378,12 @@ export async function autoSavePostAction(data: PostInputData & { id?: string | n
           published: existingPost.published, // Giữ nguyên trạng thái xuất bản
           seoTitle: data.seoTitle?.trim() || finalTitle,
           seoDescription: data.seoDescription?.trim() || data.excerpt?.trim() || null,
+          titleEn: data.titleEn !== undefined ? data.titleEn?.trim() || null : undefined,
+          excerptEn: data.excerptEn !== undefined ? data.excerptEn?.trim() || null : undefined,
+          contentEn: data.contentEn !== undefined ? data.contentEn?.trim() || null : undefined,
+          seoTitleEn: data.seoTitleEn !== undefined ? data.seoTitleEn?.trim() || null : undefined,
+          seoDescriptionEn:
+            data.seoDescriptionEn !== undefined ? data.seoDescriptionEn?.trim() || null : undefined,
           categories: {
             set: [],
             connectOrCreate: categoryConnect,
@@ -402,6 +424,11 @@ export async function autoSavePostAction(data: PostInputData & { id?: string | n
         published: false, // Luôn lưu dạng bản nháp khi tự động lưu
         seoTitle: data.seoTitle?.trim() || finalTitle,
         seoDescription: data.seoDescription?.trim() || data.excerpt?.trim() || null,
+        titleEn: data.titleEn?.trim() || null,
+        excerptEn: data.excerptEn?.trim() || null,
+        contentEn: data.contentEn?.trim() || null,
+        seoTitleEn: data.seoTitleEn?.trim() || data.titleEn?.trim() || null,
+        seoDescriptionEn: data.seoDescriptionEn?.trim() || data.excerptEn?.trim() || null,
         authorId: userId,
         categories: {
           connectOrCreate: categoryConnect,

@@ -8,6 +8,7 @@ import { generateSlug } from "@/lib/slug";
 export interface CategoryWithStats {
   id: string;
   name: string;
+  nameEn?: string | null;
   slug: string;
   postCount: number;
   publishedPostCount: number;
@@ -43,6 +44,7 @@ export async function getCategoriesList(): Promise<CategoryWithStats[]> {
       return {
         id: cat.id,
         name: cat.name,
+        nameEn: cat.nameEn,
         slug: cat.slug,
         postCount,
         publishedPostCount,
@@ -61,7 +63,7 @@ export async function getCategoriesList(): Promise<CategoryWithStats[]> {
 /**
  * Tạo chuyên mục mới
  */
-export async function createCategoryAction(name: string) {
+export async function createCategoryAction(name: string, nameEn?: string) {
   const session = await auth();
   if (!session?.user?.email) {
     return { error: "Bạn chưa đăng nhập hoặc phiên làm việc đã hết hạn." };
@@ -71,6 +73,8 @@ export async function createCategoryAction(name: string) {
   if (!trimmedName) {
     return { error: "Vui lòng nhập tên chuyên mục." };
   }
+
+  const trimmedNameEn = nameEn?.trim() || null;
 
   const generatedSlug = generateSlug(trimmedName);
   if (!generatedSlug) {
@@ -94,6 +98,7 @@ export async function createCategoryAction(name: string) {
     const newCat = await prisma.category.create({
       data: {
         name: trimmedName,
+        nameEn: trimmedNameEn,
         slug: generatedSlug,
       },
     });
@@ -112,7 +117,7 @@ export async function createCategoryAction(name: string) {
 /**
  * Cập nhật tên & slug chuyên mục
  */
-export async function updateCategoryAction(id: string, name: string) {
+export async function updateCategoryAction(id: string, name: string, nameEn?: string | null) {
   const session = await auth();
   if (!session?.user?.email) {
     return { error: "Bạn chưa đăng nhập hoặc phiên làm việc đã hết hạn." };
@@ -122,6 +127,8 @@ export async function updateCategoryAction(id: string, name: string) {
   if (!trimmedName) {
     return { error: "Vui lòng nhập tên chuyên mục." };
   }
+
+  const trimmedNameEn = nameEn !== undefined ? (nameEn ? nameEn.trim() : null) : undefined;
 
   try {
     const existing = await prisma.category.findUnique({ where: { id } });
@@ -152,6 +159,7 @@ export async function updateCategoryAction(id: string, name: string) {
       where: { id },
       data: {
         name: trimmedName,
+        nameEn: trimmedNameEn,
         slug: generatedSlug,
       },
     });

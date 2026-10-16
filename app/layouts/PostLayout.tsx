@@ -1,3 +1,5 @@
+'use client'
+
 import { ReactNode } from 'react'
 import Link from '@/components/Link'
 import PageTitle from '@/components/PageTitle'
@@ -7,7 +9,8 @@ import Tag from '@/components/Tag'
 import CategoryBadge from '@/components/CategoryBadge'
 import siteMetadata from '@/data/siteMetadata'
 import ScrollTopAndComment from '@/components/ScrollTopAndComment'
-import { Eye, BookOpen, ExternalLink, Calendar, User } from 'lucide-react'
+import { Eye, BookOpen, ExternalLink, Calendar, User, Globe } from 'lucide-react'
+import { useLanguage } from '@/lib/i18n/LanguageContext'
 
 const postDateTemplate: Intl.DateTimeFormatOptions = {
   weekday: 'long',
@@ -24,6 +27,8 @@ export interface PostDetailContent {
   coverImage?: string | null
   categories?: string[]
   viewCount?: number
+  hasEnglishVersion?: boolean
+  isEnglishMode?: boolean
   legalDocs?: {
     id: string
     title: string
@@ -48,7 +53,9 @@ interface LayoutProps {
 }
 
 export default function PostLayout({ content, authorDetails, next, prev, children }: LayoutProps) {
-  const { slug, date, title, tags, coverImage, viewCount, legalDocs, categories } = content
+  const { t, locale, setLocale } = useLanguage()
+  const { slug, date, title, tags, coverImage, viewCount, legalDocs, categories, hasEnglishVersion } =
+    content
 
   return (
     <SectionContainer>
@@ -72,13 +79,16 @@ export default function PostLayout({ content, authorDetails, next, prev, childre
                     <span className="flex items-center gap-1.5">
                       <Calendar className="h-4 w-4" />
                       <time dateTime={date}>
-                        {new Date(date).toLocaleDateString('vi-VN', postDateTemplate)}
+                        {new Date(date).toLocaleDateString(
+                          locale === 'en' ? 'en-US' : 'vi-VN',
+                          postDateTemplate
+                        )}
                       </time>
                     </span>
                     {typeof viewCount === 'number' && (
                       <span className="flex items-center gap-1.5 text-gray-500">
                         <Eye className="h-4 w-4" />
-                        {viewCount} lượt xem
+                        {viewCount} {t('post.views')}
                       </span>
                     )}
                   </dd>
@@ -87,13 +97,33 @@ export default function PostLayout({ content, authorDetails, next, prev, childre
               <div>
                 <PageTitle>{title}</PageTitle>
               </div>
+
+              {/* Nút chuyển đổi nhanh ngôn ngữ bài đọc hoặc thông báo bản dịch */}
+              {hasEnglishVersion && (
+                <div className="flex justify-center pt-2">
+                  <button
+                    type="button"
+                    onClick={() => setLocale(locale === 'en' ? 'vi' : 'en')}
+                    className="inline-flex items-center gap-1.5 rounded-full border border-[#c29b38]/40 bg-[#c29b38]/10 px-3.5 py-1 text-xs font-semibold text-[#85631e] transition-colors hover:bg-[#c29b38]/20 dark:text-[#f4d48b]"
+                  >
+                    <Globe className="h-3.5 w-3.5 text-[#c29b38]" />
+                    <span>{locale === 'en' ? t('post.readInVietnamese') : t('post.readInEnglish')}</span>
+                  </button>
+                </div>
+              )}
+
+              {locale === 'en' && !hasEnglishVersion && (
+                <div className="mx-auto my-3 max-w-xl rounded-xl border border-amber-200 bg-amber-50/80 px-4 py-2.5 text-center text-xs text-amber-800 dark:border-amber-900/60 dark:bg-amber-950/40 dark:text-amber-300">
+                  ℹ️ {t('post.notTranslatedNotice')}
+                </div>
+              )}
             </div>
           </header>
 
           <div className="grid-rows-[auto_1fr] divide-y divide-gray-200 pb-8 xl:grid xl:grid-cols-4 xl:gap-x-6 xl:divide-y-0 dark:divide-gray-700">
             {/* Sidebar tác giả */}
             <dl className="pt-6 pb-10 xl:border-b xl:border-gray-200 xl:pt-11 xl:dark:border-gray-700">
-              <dt className="sr-only">Tác giả</dt>
+              <dt className="sr-only">{t('post.publishedBy')}</dt>
               <dd>
                 <ul className="flex flex-wrap justify-center gap-4 sm:space-x-12 xl:block xl:space-y-8 xl:space-x-0">
                   {authorDetails.map((author) => (
@@ -188,7 +218,7 @@ export default function PostLayout({ content, authorDetails, next, prev, childre
                 {tags && tags.length > 0 && (
                   <div className="py-4 xl:py-8">
                     <h2 className="text-xs tracking-wide text-gray-500 uppercase dark:text-gray-400">
-                      Thẻ bài viết
+                      {t('home.tagCounts')}
                     </h2>
                     <div className="mt-2 flex flex-wrap gap-1">
                       {tags.map((tag) => (
@@ -202,7 +232,7 @@ export default function PostLayout({ content, authorDetails, next, prev, childre
                     {prev && prev.path && (
                       <div>
                         <h2 className="text-xs tracking-wide text-gray-500 uppercase dark:text-gray-400">
-                          Bài trước đó
+                          {t('post.previousArticle')}
                         </h2>
                         <div className="mt-1">
                           <Link
@@ -217,7 +247,7 @@ export default function PostLayout({ content, authorDetails, next, prev, childre
                     {next && next.path && (
                       <div>
                         <h2 className="text-xs tracking-wide text-gray-500 uppercase dark:text-gray-400">
-                          Bài tiếp theo
+                          {t('post.nextArticle')}
                         </h2>
                         <div className="mt-1">
                           <Link
@@ -236,9 +266,9 @@ export default function PostLayout({ content, authorDetails, next, prev, childre
                 <Link
                   href="/blog"
                   className="inline-flex items-center gap-1.5 font-semibold text-[#0F2942] transition-colors hover:text-[#B45309] hover:underline dark:text-[#F4D48B] dark:hover:text-[#FDE68A]"
-                  aria-label="Về danh sách bài viết"
+                  aria-label={t('post.backToBlog')}
                 >
-                  &larr; Quay lại danh sách bài viết
+                  {t('post.backToBlog')}
                 </Link>
               </div>
             </footer>

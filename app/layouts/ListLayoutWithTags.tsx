@@ -63,7 +63,10 @@ export default function ListLayoutWithTags({
         <ul className="divide-y divide-gray-200 dark:divide-gray-700">
           {displayPosts.length === 0 ? (
             <li className="py-12 text-center text-gray-500 dark:text-gray-400">
-              Chưa có bài viết nào trong mục này.
+              <div className="mx-auto max-w-md rounded-2xl border border-dashed border-gray-300 p-8 dark:border-gray-700">
+                <p className="text-sm font-medium">Chưa có bài viết nào trong mục này / No articles found in this category.</p>
+                <p className="mt-1 text-xs text-gray-400 dark:text-gray-500">Các bài viết mới sẽ sớm được cập nhật.</p>
+              </div>
             </li>
           ) : (
             displayPosts.map((post) => {

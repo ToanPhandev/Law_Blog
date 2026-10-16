@@ -5,12 +5,19 @@ import Logo from '@/data/logo.svg'
 import { Phone, Mail, MapPin, Clock, ShieldCheck } from 'lucide-react'
 import { getAllCategoriesWithCount } from '@/lib/posts'
 import { getSiteContactSettings, type ContactSettings } from '@/lib/settings'
+import { cookies } from 'next/headers'
+import { vi } from '@/lib/i18n/dictionaries/vi'
+import { en } from '@/lib/i18n/dictionaries/en'
 
 export default async function Footer({
   contactSettings,
 }: {
   contactSettings?: ContactSettings
 } = {}) {
+  const cookieStore = await cookies()
+  const locale = cookieStore.get('NEXT_LOCALE')?.value || 'vi'
+  const dict = locale === 'en' ? en : vi
+
   const [categories, fetchedSettings] = await Promise.all([
     getAllCategoriesWithCount(),
     contactSettings ? Promise.resolve(contactSettings) : getSiteContactSettings(),
@@ -68,55 +75,32 @@ export default async function Footer({
         {/* Cột 2: Chuyên mục Pháp luật */}
         <div className="space-y-3">
           <h3 className="font-serif text-base font-bold text-[#0f2942] dark:text-[#f4d48b]">
-            Chuyên mục Pháp luật
+            {dict.footer.categoriesTitle}
           </h3>
           <ul className="space-y-2 text-sm text-gray-600 dark:text-gray-300">
             {categories.length > 0 ? (
-              categories.map((cat) => (
-                <li key={cat.slug}>
-                  <Link
-                    href={`/categories/${cat.slug}`}
-                    className="transition-colors hover:text-[#0f2942] dark:hover:text-[#c29b38]"
-                  >
-                    {cat.name}
-                  </Link>
-                </li>
-              ))
+              categories.map((cat) => {
+                const displayName = cat.nameEn && locale === 'en' ? cat.nameEn : cat.name
+                return (
+                  <li key={cat.slug}>
+                    <Link
+                      href={`/categories/${cat.slug}`}
+                      className="transition-colors hover:text-[#0f2942] dark:hover:text-[#c29b38]"
+                    >
+                      {displayName}
+                    </Link>
+                  </li>
+                )
+              })
             ) : (
-              <>
-                <li>
-                  <Link
-                    href="/categories/phan-tich-ban-an-so-bo"
-                    className="transition-colors hover:text-[#0f2942] dark:hover:text-[#c29b38]"
-                  >
-                    Phân tích bản án sơ bộ
-                  </Link>
-                </li>
-                <li>
-                  <Link
-                    href="/categories/phan-tich-ban-an-chi-tiet"
-                    className="transition-colors hover:text-[#0f2942] dark:hover:text-[#c29b38]"
-                  >
-                    Phân tích bản án chi tiết
-                  </Link>
-                </li>
-                <li>
-                  <Link
-                    href="/categories/binh-luan-luat-moi"
-                    className="transition-colors hover:text-[#0f2942] dark:hover:text-[#c29b38]"
-                  >
-                    Bình luận luật mới
-                  </Link>
-                </li>
-                <li>
-                  <Link
-                    href="/categories/binh-luan-tinh-huong-phap-ly"
-                    className="transition-colors hover:text-[#0f2942] dark:hover:text-[#c29b38]"
-                  >
-                    Bình luận tình huống pháp lý
-                  </Link>
-                </li>
-              </>
+              <li>
+                <Link
+                  href="/categories"
+                  className="transition-colors hover:text-[#0f2942] dark:hover:text-[#c29b38]"
+                >
+                  {dict.categories.allCategories}
+                </Link>
+              </li>
             )}
           </ul>
         </div>
@@ -125,7 +109,7 @@ export default async function Footer({
         {hasAnyContactInfo && (
           <div className="space-y-3">
             <h3 className="font-serif text-base font-bold text-[#0f2942] dark:text-[#f4d48b]">
-              Văn phòng & Hỗ trợ
+              {dict.footer.contactTitle}
             </h3>
             <ul className="space-y-2.5 text-sm text-gray-600 dark:text-gray-300">
               {settings.address && (
@@ -138,7 +122,7 @@ export default async function Footer({
                 <li className="flex items-center gap-2">
                   <Phone className="h-4 w-4 shrink-0 text-[#c29b38]" />
                   <span>
-                    Hotline:{' '}
+                    {dict.contact.phone}:{' '}
                     <a
                       href={`tel:${settings.phone.replace(/[^0-9+]/g, '')}`}
                       className="font-semibold text-[#0f2942] hover:underline dark:text-[#f4d48b]"
@@ -173,12 +157,11 @@ export default async function Footer({
           <ShieldCheck className="mt-0.5 h-4 w-4 shrink-0 text-[#c29b38]" />
           <div>
             <strong className="font-semibold text-gray-700 dark:text-gray-300">
-              Tuyên bố miễn trừ trách nhiệm:
+              {locale === 'en' ? 'Legal Disclaimer:' : 'Tuyên bố miễn trừ trách nhiệm:'}
             </strong>{' '}
-            Toàn bộ thông tin, bài viết và tài liệu được chia sẻ trên {settings.siteName} chỉ nhằm
-            mục đích phổ biến kiến thức và tham khảo pháp lý chung, không cấu thành ý kiến tư vấn
-            pháp lý chính thức cho bất kỳ vụ việc cụ thể nào. Độc giả vui lòng liên hệ trực tiếp
-            luật sư để được hỗ trợ căn cứ theo hồ sơ thực tế.
+            {locale === 'en'
+              ? `All information, legal analysis, and reference documents published on ${settings.siteName} are provided for general educational and informational purposes only and do not constitute formal legal advice for any specific legal situation. Please consult directly with a qualified attorney regarding your particular case.`
+              : `Toàn bộ thông tin, bài viết và tài liệu được chia sẻ trên ${settings.siteName} chỉ nhằm mục đích phổ biến kiến thức và tham khảo pháp lý chung, không cấu thành ý kiến tư vấn pháp lý chính thức cho bất kỳ vụ việc cụ thể nào. Độc giả vui lòng liên hệ trực tiếp luật sư để được hỗ trợ căn cứ theo hồ sơ thực tế.`}
           </div>
         </div>
       </div>
@@ -186,11 +169,11 @@ export default async function Footer({
       {/* Dòng Bản quyền & Pháp nhân */}
       <div className="mt-8 flex flex-col items-center justify-between gap-4 border-t border-gray-200/60 pt-6 text-xs text-gray-500 sm:flex-row dark:border-gray-800/60 dark:text-gray-400">
         <div>
-          © {new Date().getFullYear()} {settings.siteName}. Toàn bộ bản quyền được bảo lưu.
+          © {new Date().getFullYear()} {settings.siteName}. {dict.footer.allRightsReserved}
         </div>
         <div className="flex gap-4">
           <Link href="/blog" className="hover:text-[#0f2942] dark:hover:text-[#c29b38]">
-            Bài viết
+            {dict.home.allArticles}
           </Link>
           {settings.email && (
             <>
@@ -199,14 +182,14 @@ export default async function Footer({
                 href={`mailto:${settings.email}`}
                 className="hover:text-[#0f2942] dark:hover:text-[#c29b38]"
               >
-                Chính sách bảo mật
+                {locale === 'en' ? 'Privacy Policy' : 'Chính sách bảo mật'}
               </Link>
               <span>•</span>
               <Link
                 href={`mailto:${settings.email}`}
                 className="hover:text-[#0f2942] dark:hover:text-[#c29b38]"
               >
-                Liên hệ
+                {dict.nav.contact}
               </Link>
             </>
           )}

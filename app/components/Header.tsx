@@ -7,6 +7,8 @@ import Link from './Link'
 import MobileNav from './MobileNav'
 import SearchButton from './SearchButton'
 import { Theme } from '@/components/ui/theme'
+import { LanguageSelector } from '@/components/ui/language-selector'
+import { useLanguage } from '@/lib/i18n/LanguageContext'
 import {
   Phone,
   Mail,
@@ -49,6 +51,7 @@ import type { ContactSettings } from '@/lib/settings'
 export interface HeaderCategoryItem {
   id?: string
   name: string
+  nameEn?: string | null
   slug: string
   count?: number
 }
@@ -59,6 +62,7 @@ interface HeaderProps {
 }
 
 const Header = ({ contactSettings, categories = [] }: HeaderProps) => {
+  const { t, locale } = useLanguage()
   const [isVisible, setIsVisible] = useState(true)
   const [isContactOpen, setIsContactOpen] = useState(false)
   const [isCategoryOpen, setIsCategoryOpen] = useState(false)
@@ -162,7 +166,7 @@ const Header = ({ contactSettings, categories = [] }: HeaderProps) => {
               href="/"
               className="rounded-xl px-3 py-2 text-sm font-semibold text-gray-700 transition-colors hover:bg-gray-100/80 hover:text-[#0f2942] dark:text-gray-200 dark:hover:bg-gray-800/80 dark:hover:text-[#c29b38]"
             >
-              Trang chủ
+              {t('nav.home')}
             </Link>
 
             {/* Menu sổ xuống: Chuyên mục */}
@@ -181,7 +185,7 @@ const Header = ({ contactSettings, categories = [] }: HeaderProps) => {
                 aria-expanded={isCategoryOpen}
                 aria-haspopup="true"
               >
-                <span>Chuyên mục</span>
+                <span>{t('nav.categories')}</span>
                 <ChevronDown
                   className={`h-3.5 w-3.5 transition-transform duration-200 ${
                     isCategoryOpen ? 'rotate-180 text-[#c29b38]' : 'text-gray-400'
@@ -194,17 +198,19 @@ const Header = ({ contactSettings, categories = [] }: HeaderProps) => {
                 <div className="absolute top-full left-0 z-50 mt-2 w-80 rounded-2xl border border-gray-200/90 bg-white/95 p-3 shadow-xl backdrop-blur-md transition-all dark:border-gray-800/90 dark:bg-[#0f1a26]/95 dark:shadow-black/60">
                   <div className="border-b border-gray-100 px-3 pb-2 dark:border-gray-800/80">
                     <span className="text-[11px] font-bold tracking-wider text-gray-400 uppercase dark:text-gray-500">
-                      Lĩnh vực & Chuyên mục
+                      {t('contact.legalTopics')}
                     </span>
                   </div>
                   <div className="mt-1.5 space-y-1">
                     {categories.map((cat) => {
                       const meta = KNOWN_CATEGORY_META[cat.slug]
                       const Icon = meta?.icon || FolderTree
+                      const categoryDisplayName =
+                        cat.nameEn && locale === 'en' ? cat.nameEn : cat.name
                       const desc =
                         meta?.desc ||
                         (cat.count !== undefined
-                          ? `${cat.count} bài viết phân tích`
+                          ? `${cat.count} ${locale === 'en' ? 'articles' : 'bài viết phân tích'}`
                           : 'Phân tích & bình luận pháp lý')
                       return (
                         <Link
@@ -218,7 +224,7 @@ const Header = ({ contactSettings, categories = [] }: HeaderProps) => {
                           </div>
                           <div className="min-w-0 flex-1">
                             <span className="block font-serif text-sm font-bold text-[#0f2942] transition-colors group-hover:text-[#B45309] dark:text-gray-200 dark:group-hover:text-[#F4D48B]">
-                              {cat.name}
+                              {categoryDisplayName}
                             </span>
                             <span className="line-clamp-1 text-[11px] text-gray-500 dark:text-gray-400">
                               {desc}
@@ -234,7 +240,7 @@ const Header = ({ contactSettings, categories = [] }: HeaderProps) => {
                       onClick={() => setIsCategoryOpen(false)}
                       className="flex items-center justify-between rounded-xl px-3 py-1.5 text-xs font-semibold text-[#c29b38] transition-colors hover:bg-[#fdf4df] dark:hover:bg-[#c29b38]/15"
                     >
-                      <span>Xem tất cả chuyên mục</span>
+                      <span>{t('contact.viewAllCategories')}</span>
                       <span>&rarr;</span>
                     </Link>
                   </div>
@@ -256,7 +262,7 @@ const Header = ({ contactSettings, categories = [] }: HeaderProps) => {
               aria-haspopup="true"
             >
               <Phone className="h-3.5 w-3.5" />
-              <span>Liên hệ</span>
+              <span>{t('nav.contact')}</span>
               <ChevronDown
                 className={`h-3 w-3 transition-transform duration-200 ${
                   isContactOpen ? 'rotate-180' : ''
@@ -271,10 +277,10 @@ const Header = ({ contactSettings, categories = [] }: HeaderProps) => {
                 <div className="border-b border-gray-100 pb-2.5 dark:border-gray-800/80">
                   <div className="flex items-center gap-1.5 text-xs font-bold text-[#0f2942] uppercase dark:text-[#f4d48b]">
                     <ShieldCheck className="h-4 w-4 text-[#c29b38]" />
-                    <span>Tư vấn & Phân tích Pháp lý</span>
+                    <span>{t('contact.title')}</span>
                   </div>
                   <p className="mt-0.5 text-[11px] text-gray-500 dark:text-gray-400">
-                    Sẵn sàng hỗ trợ và giải đáp thắc mắc pháp lý
+                    {t('contact.certifiedQuality')}
                   </p>
                 </div>
 
@@ -293,7 +299,7 @@ const Header = ({ contactSettings, categories = [] }: HeaderProps) => {
                           </div>
                           <div className="min-w-0 flex-1">
                             <div className="text-[11px] font-medium text-gray-400 dark:text-gray-500">
-                              Hotline tư vấn (bấm để gọi):
+                              {t('contact.phone')}:
                             </div>
                             <div className="font-bold text-[#0f2942] dark:text-[#f4d48b]">
                               {phone}
@@ -313,7 +319,7 @@ const Header = ({ contactSettings, categories = [] }: HeaderProps) => {
                           </div>
                           <div className="min-w-0 flex-1">
                             <div className="text-[11px] font-medium text-gray-400 dark:text-gray-500">
-                              Email trao đổi:
+                              {t('contact.email')}:
                             </div>
                             <div className="truncate font-semibold text-gray-700 dark:text-gray-200">
                               {email}
@@ -330,7 +336,7 @@ const Header = ({ contactSettings, categories = [] }: HeaderProps) => {
                           </div>
                           <div className="min-w-0 flex-1">
                             <div className="text-[11px] font-medium text-gray-400 dark:text-gray-500">
-                              Thời gian làm việc:
+                              {t('contact.officeHours')}:
                             </div>
                             <div className="font-medium text-gray-700 dark:text-gray-300">
                               {officeHours}
@@ -341,7 +347,9 @@ const Header = ({ contactSettings, categories = [] }: HeaderProps) => {
                     </>
                   ) : (
                     <div className="py-2 text-center text-[11px] text-gray-400 italic dark:text-gray-500">
-                      Thông tin liên hệ đang được cập nhật
+                      {locale === 'en'
+                        ? 'Contact details will be updated soon'
+                        : 'Thông tin liên hệ đang được cập nhật'}
                     </div>
                   )}
                 </div>
@@ -355,6 +363,7 @@ const Header = ({ contactSettings, categories = [] }: HeaderProps) => {
           </div>
 
           <SearchButton />
+          <LanguageSelector className="hidden sm:inline-block" />
           <Theme />
           <MobileNav categories={categories} contactSettings={contactSettings} />
         </div>

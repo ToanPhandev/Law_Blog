@@ -3,9 +3,10 @@
 import { Dialog, DialogPanel, Transition, TransitionChild } from '@headlessui/react'
 import { disableBodyScroll, enableBodyScroll, clearAllBodyScrollLocks } from 'body-scroll-lock'
 import { Fragment, useState, useEffect, useRef } from 'react'
+import { motion } from 'framer-motion'
 import Link from './Link'
 import siteMetadata from '@/data/siteMetadata'
-import { Theme } from './ui/theme'
+import { useLanguage } from '@/lib/i18n/LanguageContext'
 import {
   Phone,
   Mail,
@@ -31,11 +32,12 @@ const KNOWN_ICONS: Record<string, LucideIcon> = {
 import type { ContactSettings } from '@/lib/settings'
 
 interface MobileNavProps {
-  categories?: { id?: string; name: string; slug: string; count?: number }[]
+  categories?: { id?: string; name: string; nameEn?: string | null; slug: string; count?: number }[]
   contactSettings?: ContactSettings
 }
 
 const MobileNav = ({ categories = [], contactSettings }: MobileNavProps) => {
+  const { t, locale, setLocale } = useLanguage()
   const [navShow, setNavShow] = useState(false)
   const [isContactOpen, setIsContactOpen] = useState(false)
   const [isCategoriesOpen, setIsCategoriesOpen] = useState(false)
@@ -127,7 +129,7 @@ const MobileNav = ({ categories = [], contactSettings }: MobileNavProps) => {
                   className="mb-4 py-2 pr-4 font-serif text-2xl font-bold tracking-wide text-gray-900 transition-colors hover:text-[#0f2942] dark:text-gray-100 dark:hover:text-[#c29b38]"
                   onClick={onToggleNav}
                 >
-                  Trang chủ
+                  {t('nav.home')}
                 </Link>
 
                 {/* Chuyên mục Accordion */}
@@ -137,7 +139,7 @@ const MobileNav = ({ categories = [], contactSettings }: MobileNavProps) => {
                     onClick={() => setIsCategoriesOpen((prev) => !prev)}
                     className="flex w-full items-center justify-between py-2 pr-4 font-serif text-2xl font-bold tracking-wide text-gray-900 transition-colors hover:text-[#0f2942] dark:text-gray-100 dark:hover:text-[#c29b38]"
                   >
-                    <span>Chuyên mục</span>
+                    <span>{t('nav.categories')}</span>
                     <ChevronDown
                       className={`h-5 w-5 text-gray-500 transition-transform duration-200 ${
                         isCategoriesOpen ? 'rotate-180 text-[#c29b38]' : ''
@@ -149,6 +151,7 @@ const MobileNav = ({ categories = [], contactSettings }: MobileNavProps) => {
                     <div className="mt-2 space-y-2 rounded-2xl border border-gray-200/80 bg-white/80 p-3 pl-4 dark:border-gray-800 dark:bg-[#0f1a26]/70">
                       {categories.map((cat) => {
                         const Icon = KNOWN_ICONS[cat.slug] || FolderTree
+                        const catDisplayName = cat.nameEn && locale === 'en' ? cat.nameEn : cat.name
                         return (
                           <Link
                             key={cat.slug}
@@ -157,7 +160,7 @@ const MobileNav = ({ categories = [], contactSettings }: MobileNavProps) => {
                             onClick={onToggleNav}
                           >
                             <Icon className="h-4 w-4 text-[#c29b38]" />
-                            <span>{cat.name}</span>
+                            <span>{catDisplayName}</span>
                           </Link>
                         )
                       })}
@@ -167,7 +170,7 @@ const MobileNav = ({ categories = [], contactSettings }: MobileNavProps) => {
                           className="block text-sm font-semibold text-[#c29b38] hover:underline"
                           onClick={onToggleNav}
                         >
-                          Xem tất cả chuyên mục &rarr;
+                          {t('contact.viewAllCategories')} &rarr;
                         </Link>
                       </div>
                     </div>
@@ -184,7 +187,7 @@ const MobileNav = ({ categories = [], contactSettings }: MobileNavProps) => {
                   >
                     <div className="flex items-center gap-2">
                       <Phone className="h-4 w-4" />
-                      <span>Liên hệ</span>
+                      <span>{t('nav.contact')}</span>
                     </div>
                     <ChevronDown
                       className={`h-4 w-4 transition-transform duration-200 ${
@@ -200,10 +203,10 @@ const MobileNav = ({ categories = [], contactSettings }: MobileNavProps) => {
                       <div className="border-b border-gray-100 pb-2.5 dark:border-gray-800/80">
                         <div className="flex items-center gap-1.5 text-xs font-bold text-[#0f2942] uppercase dark:text-[#f4d48b]">
                           <ShieldCheck className="h-4 w-4 text-[#c29b38]" />
-                          <span>Tư vấn & Phân tích Pháp lý</span>
+                          <span>{t('contact.title')}</span>
                         </div>
                         <p className="mt-0.5 text-[11px] text-gray-500 dark:text-gray-400">
-                          Sẵn sàng hỗ trợ và giải đáp thắc mắc pháp lý
+                          {t('contact.certifiedQuality')}
                         </p>
                       </div>
 
@@ -222,7 +225,7 @@ const MobileNav = ({ categories = [], contactSettings }: MobileNavProps) => {
                                 </div>
                                 <div className="min-w-0 flex-1">
                                   <div className="text-[11px] font-medium text-gray-400 dark:text-gray-500">
-                                    Hotline tư vấn (bấm để gọi):
+                                    {t('contact.phone')}:
                                   </div>
                                   <div className="font-bold text-[#0f2942] dark:text-[#f4d48b]">
                                     {phone}
@@ -242,7 +245,7 @@ const MobileNav = ({ categories = [], contactSettings }: MobileNavProps) => {
                                 </div>
                                 <div className="min-w-0 flex-1">
                                   <div className="text-[11px] font-medium text-gray-400 dark:text-gray-500">
-                                    Email trao đổi:
+                                    {t('contact.email')}:
                                   </div>
                                   <div className="truncate font-semibold text-gray-700 dark:text-gray-200">
                                     {email}
@@ -259,7 +262,7 @@ const MobileNav = ({ categories = [], contactSettings }: MobileNavProps) => {
                                 </div>
                                 <div className="min-w-0 flex-1">
                                   <div className="text-[11px] font-medium text-gray-400 dark:text-gray-500">
-                                    Thời gian làm việc:
+                                    {t('contact.officeHours')}:
                                   </div>
                                   <div className="font-medium text-gray-700 dark:text-gray-300">
                                     {officeHours}
@@ -270,7 +273,9 @@ const MobileNav = ({ categories = [], contactSettings }: MobileNavProps) => {
                           </>
                         ) : (
                           <div className="py-2 text-center text-[11px] text-gray-400 italic dark:text-gray-500">
-                            Thông tin liên hệ đang được cập nhật
+                            {locale === 'en'
+                              ? 'Contact details will be updated soon'
+                              : 'Thông tin liên hệ đang được cập nhật'}
                           </div>
                         )}
                       </div>
@@ -283,12 +288,52 @@ const MobileNav = ({ categories = [], contactSettings }: MobileNavProps) => {
                   )}
                 </div>
 
-                {/* Chế độ giao diện (Sáng / Tối) */}
-                <div className="mt-6 flex w-full items-center justify-between border-t border-gray-200/80 pt-6 pb-8 dark:border-gray-800">
-                  <span className="text-sm font-semibold text-gray-700 dark:text-gray-300">
-                    Chế độ giao diện
+                {/* Chọn Ngôn ngữ trong Drawer (Segmented Control 100% full width, không tràn màn hình) */}
+                <div className="mt-6 flex w-full flex-col gap-2.5 border-t border-gray-200/80 pt-6 pb-8 dark:border-gray-800">
+                  <span className="text-xs font-bold tracking-wider text-gray-500 uppercase dark:text-gray-400">
+                    {t('nav.selectLanguage')}
                   </span>
-                  <Theme showLabel size="sm" />
+                  <div className="relative flex w-full items-center rounded-2xl border border-gray-200/80 bg-white p-1 shadow-xs dark:border-[#1c2a3a] dark:bg-[#0f1a26]">
+                    <button
+                      type="button"
+                      onClick={() => setLocale('vi')}
+                      className={`relative z-10 flex flex-1 items-center justify-center gap-2 py-2 text-xs font-semibold transition-colors ${
+                        locale === 'vi'
+                          ? 'text-[#0f2942] dark:text-[#f4d48b]'
+                          : 'text-gray-500 hover:text-gray-800 dark:text-gray-400 dark:hover:text-gray-200'
+                      }`}
+                    >
+                      {locale === 'vi' && (
+                        <motion.div
+                          layoutId="mobile-drawer-lang-active"
+                          className="absolute inset-0 -z-10 rounded-xl border border-gray-200/60 bg-gray-100 shadow-xs dark:border-[#c29b38]/30 dark:bg-[#c29b38]/20"
+                          transition={{ type: 'spring', stiffness: 450, damping: 32 }}
+                        />
+                      )}
+                      <span className="text-sm">🇻🇳</span>
+                      <span>Tiếng Việt</span>
+                    </button>
+
+                    <button
+                      type="button"
+                      onClick={() => setLocale('en')}
+                      className={`relative z-10 flex flex-1 items-center justify-center gap-2 py-2 text-xs font-semibold transition-colors ${
+                        locale === 'en'
+                          ? 'text-[#0f2942] dark:text-[#f4d48b]'
+                          : 'text-gray-500 hover:text-gray-800 dark:text-gray-400 dark:hover:text-gray-200'
+                      }`}
+                    >
+                      {locale === 'en' && (
+                        <motion.div
+                          layoutId="mobile-drawer-lang-active"
+                          className="absolute inset-0 -z-10 rounded-xl border border-gray-200/60 bg-gray-100 shadow-xs dark:border-[#c29b38]/30 dark:bg-[#c29b38]/20"
+                          transition={{ type: 'spring', stiffness: 450, damping: 32 }}
+                        />
+                      )}
+                      <span className="text-sm">🇬🇧</span>
+                      <span>English</span>
+                    </button>
+                  </div>
                 </div>
               </nav>
 

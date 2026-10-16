@@ -14,11 +14,13 @@ export function CategoryManagement({ initialCategories, userRole }: CategoryMana
   const [categories, setCategories] = useState<CategoryWithStats[]>(initialCategories);
   const [searchQuery, setSearchQuery] = useState("");
   const [newCatName, setNewCatName] = useState("");
+  const [newCatNameEn, setNewCatNameEn] = useState("");
   const [isPending, startTransition] = useTransition();
 
   // State cho việc sửa tên inline
   const [editingId, setEditingId] = useState<string | null>(null);
   const [editingName, setEditingName] = useState("");
+  const [editingNameEn, setEditingNameEn] = useState("");
 
   // State cho modal xóa an toàn
   const [deletingCategory, setDeletingCategory] = useState<CategoryWithStats | null>(null);
@@ -26,6 +28,7 @@ export function CategoryManagement({ initialCategories, userRole }: CategoryMana
   // Lọc theo tìm kiếm
   const filteredCategories = categories.filter((c) =>
     c.name.toLowerCase().includes(searchQuery.toLowerCase()) ||
+    (c.nameEn && c.nameEn.toLowerCase().includes(searchQuery.toLowerCase())) ||
     c.slug.toLowerCase().includes(searchQuery.toLowerCase())
   );
 
@@ -39,18 +42,20 @@ export function CategoryManagement({ initialCategories, userRole }: CategoryMana
     }
 
     startTransition(async () => {
-      const res = await createCategoryAction(trimmed);
+      const res = await createCategoryAction(trimmed, newCatNameEn.trim() || undefined);
       if (res.error) {
         toast.error(res.error);
       } else if (res.category) {
         toast.success(`Đã tạo chuyên mục "${trimmed}" thành công!`);
         setNewCatName("");
+        setNewCatNameEn("");
         // Cập nhật state danh sách ngay lập tức
         setCategories((prev) => [
           ...prev,
           {
             id: res.category.id,
             name: res.category.name,
+            nameEn: res.category.nameEn,
             slug: res.category.slug,
             postCount: 0,
             publishedPostCount: 0,
@@ -72,12 +77,14 @@ export function CategoryManagement({ initialCategories, userRole }: CategoryMana
     }
     setEditingId(cat.id);
     setEditingName(cat.name);
+    setEditingNameEn(cat.nameEn || "");
   };
 
   // Hủy sửa tên
   const handleCancelEdit = () => {
     setEditingId(null);
     setEditingName("");
+    setEditingNameEn("");
   };
 
   // Lưu sửa tên
@@ -89,18 +96,26 @@ export function CategoryManagement({ initialCategories, userRole }: CategoryMana
     }
 
     startTransition(async () => {
-      const res = await updateCategoryAction(id, trimmed);
+      const res = await updateCategoryAction(id, trimmed, editingNameEn.trim() || null);
       if (res.error) {
         toast.error(res.error);
       } else if (res.category) {
-        toast.success("Cập nhật tên chuyên mục thành công!");
+        toast.success("Cập nhật chuyên mục thành công!");
         setCategories((prev) =>
           prev.map((c) =>
-            c.id === id ? { ...c, name: res.category.name, slug: res.category.slug } : c
+            c.id === id
+              ? {
+                  ...c,
+                  name: res.category.name,
+                  nameEn: res.category.nameEn,
+                  slug: res.category.slug,
+                }
+              : c
           )
         );
         setEditingId(null);
         setEditingName("");
+        setEditingNameEn("");
       }
     });
   };
@@ -148,18 +163,31 @@ export function CategoryManagement({ initialCategories, userRole }: CategoryMana
         {/* Form Thêm nhanh */}
         <form
           onSubmit={handleCreate}
-          className="md:col-span-7 bg-white dark:bg-[#0f1a26] p-4 rounded-xl border border-gray-200 dark:border-[#1c2a3a] shadow-xs flex flex-col sm:flex-row items-stretch sm:items-center gap-2.5 transition-colors"
+          className="md:col-span-8 bg-white dark:bg-[#0f1a26] p-4 rounded-xl border border-gray-200 dark:border-[#1c2a3a] shadow-xs flex flex-col sm:flex-row items-stretch sm:items-center gap-2.5 transition-colors"
         >
-          <div className="flex-1 flex items-center gap-2 min-w-0">
-            <FolderTree className="w-4 h-4 text-[#c29b38] shrink-0 ml-1" />
-            <input
-              type="text"
-              placeholder="Nhập tên chuyên mục mới (VD: Luật Đất Đai)..."
-              value={newCatName}
-              onChange={(e) => setNewCatName(e.target.value)}
-              disabled={isPending}
-              className="w-full text-sm bg-transparent border-none outline-none focus:ring-0 text-[#0f2942] dark:text-slate-100 placeholder:text-gray-400 dark:placeholder:text-slate-500"
-            />
+          <div className="flex-1 flex flex-col sm:flex-row items-center gap-2 min-w-0">
+            <div className="w-full flex-1 flex items-center gap-1.5 min-w-0">
+              <FolderTree className="w-4 h-4 text-[#c29b38] shrink-0 ml-1" />
+              <input
+                type="text"
+                placeholder="Tên Tiếng Việt (VD: Luật Đất Đai)..."
+                value={newCatName}
+                onChange={(e) => setNewCatName(e.target.value)}
+                disabled={isPending}
+                className="w-full text-xs sm:text-sm bg-transparent border-none outline-none focus:ring-0 text-[#0f2942] dark:text-slate-100 placeholder:text-gray-400 dark:placeholder:text-slate-500"
+              />
+            </div>
+            <div className="w-full sm:w-48 flex items-center gap-1.5 border-t sm:border-t-0 sm:border-l border-gray-100 dark:border-gray-800 pt-2 sm:pt-0 sm:pl-2">
+              <span className="text-xs">🇬🇧</span>
+              <input
+                type="text"
+                placeholder="Tên English (tùy chọn)..."
+                value={newCatNameEn}
+                onChange={(e) => setNewCatNameEn(e.target.value)}
+                disabled={isPending}
+                className="w-full text-xs sm:text-sm bg-transparent border-none outline-none focus:ring-0 text-[#0f2942] dark:text-slate-100 placeholder:text-gray-400 dark:placeholder:text-slate-500"
+              />
+            </div>
           </div>
           <button
             type="submit"
@@ -167,12 +195,12 @@ export function CategoryManagement({ initialCategories, userRole }: CategoryMana
             className="inline-flex items-center justify-center gap-1.5 px-4 py-2 bg-[#0f2942] hover:bg-[#163a5c] text-white dark:bg-[#c29b38] dark:hover:bg-[#d6ad44] dark:text-[#080e15] text-xs font-semibold rounded-lg transition-all shadow-xs disabled:opacity-50 shrink-0 cursor-pointer"
           >
             {isPending ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <Plus className="w-3.5 h-3.5" />}
-            Thêm chuyên mục
+            Thêm
           </button>
         </form>
 
         {/* Thanh Tìm kiếm */}
-        <div className="md:col-span-5 bg-white dark:bg-[#0f1a26] p-4 rounded-xl border border-gray-200 dark:border-[#1c2a3a] shadow-xs flex items-center gap-2.5 transition-colors">
+        <div className="md:col-span-4 bg-white dark:bg-[#0f1a26] p-4 rounded-xl border border-gray-200 dark:border-[#1c2a3a] shadow-xs flex items-center gap-2.5 transition-colors">
           <Search className="w-4 h-4 text-gray-400 dark:text-slate-500 shrink-0" />
           <input
             type="text"
@@ -200,6 +228,7 @@ export function CategoryManagement({ initialCategories, userRole }: CategoryMana
             <thead className="bg-[#f8fafc] dark:bg-[#080e15]/60 border-b border-gray-200 dark:border-[#1c2a3a] text-xs uppercase font-semibold text-gray-500 dark:text-slate-400">
               <tr>
                 <th className="px-6 py-3.5">Tên chuyên mục</th>
+                <th className="px-6 py-3.5">Tên Tiếng Anh (English)</th>
                 <th className="px-6 py-3.5">Đường dẫn tĩnh (Slug)</th>
                 <th className="px-6 py-3.5 text-center">Số bài viết</th>
                 <th className="px-6 py-3.5 text-right">Lượt xem</th>
@@ -209,7 +238,7 @@ export function CategoryManagement({ initialCategories, userRole }: CategoryMana
             <tbody className="divide-y divide-gray-100 dark:divide-gray-800/80">
               {filteredCategories.length === 0 ? (
                 <tr>
-                  <td colSpan={5} className="px-6 py-12 text-center text-gray-400 dark:text-slate-500">
+                  <td colSpan={6} className="px-6 py-12 text-center text-gray-400 dark:text-slate-500">
                     {searchQuery ? "Không tìm thấy chuyên mục nào phù hợp." : "Chưa có chuyên mục nào trong hệ thống."}
                   </td>
                 </tr>
@@ -222,7 +251,7 @@ export function CategoryManagement({ initialCategories, userRole }: CategoryMana
                       key={cat.id}
                       className="hover:bg-gray-50/50 dark:hover:bg-slate-800/30 transition-colors"
                     >
-                      {/* Tên */}
+                      {/* Tên Tiếng Việt */}
                       <td className="px-6 py-4">
                         {isEditing ? (
                           <div className="flex items-center gap-1.5">
@@ -235,7 +264,38 @@ export function CategoryManagement({ initialCategories, userRole }: CategoryMana
                                 if (e.key === "Escape") handleCancelEdit();
                               }}
                               autoFocus
-                              className="px-2.5 py-1 text-sm bg-white dark:bg-[#080e15] border border-[#c29b38] rounded focus:outline-none text-[#0f2942] dark:text-slate-100 min-w-[180px]"
+                              placeholder="Tên tiếng Việt..."
+                              className="px-2.5 py-1 text-sm bg-white dark:bg-[#080e15] border border-[#c29b38] rounded focus:outline-none text-[#0f2942] dark:text-slate-100 min-w-[160px]"
+                            />
+                          </div>
+                        ) : (
+                          <div className="flex items-center gap-2">
+                            <span className="font-medium text-[#0f2942] dark:text-slate-100">
+                              {cat.name}
+                            </span>
+                            {cat.isSystem && (
+                              <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-semibold bg-[#fdf4df] dark:bg-[#c29b38]/15 text-[#85631e] dark:text-[#f4d48b] border border-[#c29b38]/30">
+                                <Shield className="w-3 h-3" /> Mặc định
+                              </span>
+                            )}
+                          </div>
+                        )}
+                      </td>
+
+                      {/* Tên Tiếng Anh */}
+                      <td className="px-6 py-4">
+                        {isEditing ? (
+                          <div className="flex items-center gap-1.5">
+                            <input
+                              type="text"
+                              value={editingNameEn}
+                              onChange={(e) => setEditingNameEn(e.target.value)}
+                              onKeyDown={(e) => {
+                                if (e.key === "Enter") handleSaveEdit(cat.id);
+                                if (e.key === "Escape") handleCancelEdit();
+                              }}
+                              placeholder="English name..."
+                              className="px-2.5 py-1 text-sm bg-white dark:bg-[#080e15] border border-[#c29b38] rounded focus:outline-none text-[#0f2942] dark:text-slate-100 min-w-[160px]"
                             />
                             <button
                               type="button"
@@ -256,16 +316,17 @@ export function CategoryManagement({ initialCategories, userRole }: CategoryMana
                             </button>
                           </div>
                         ) : (
-                          <div className="flex items-center gap-2">
-                            <span className="font-medium text-[#0f2942] dark:text-slate-100">
-                              {cat.name}
-                            </span>
-                            {cat.isSystem && (
-                              <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-semibold bg-[#fdf4df] dark:bg-[#c29b38]/15 text-[#85631e] dark:text-[#f4d48b] border border-[#c29b38]/30">
-                                <Shield className="w-3 h-3" /> Mặc định
+                          <span className="text-xs text-gray-600 dark:text-slate-300">
+                            {cat.nameEn ? (
+                              <span className="font-medium text-emerald-700 dark:text-emerald-400">
+                                {cat.nameEn}
+                              </span>
+                            ) : (
+                              <span className="text-gray-400 dark:text-slate-500 italic">
+                                Chưa thiết lập
                               </span>
                             )}
-                          </div>
+                          </span>
                         )}
                       </td>
 
