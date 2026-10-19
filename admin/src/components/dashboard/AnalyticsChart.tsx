@@ -151,7 +151,7 @@ export function AnalyticsChart({
   }, [data.length]);
 
   return (
-    <div className="relative bg-white dark:bg-[#0f1a26] rounded-xl shadow-sm shadow-black/5 dark:shadow-black/20 border border-gray-200 dark:border-[#1c2a3a] p-5 sm:p-6 transition-colors">
+    <div className="relative bg-white dark:bg-[#0f1a26] rounded-xl shadow-sm shadow-black/5 dark:shadow-black/20 border border-gray-200 dark:border-[#1c2a3a] p-4 sm:p-6 transition-colors">
       {/* Huy hiệu trạng thái "Đang nạp..." cố định ở góc trên bên phải */}
       <div className="absolute top-4 right-4 sm:top-5 sm:right-6 pointer-events-none z-20">
         <AnimatePresence>
@@ -170,9 +170,9 @@ export function AnalyticsChart({
         </AnimatePresence>
       </div>
 
-      {/* 1. Header: Tiêu đề bên trái, 2 Hàng nằm CẠNH BÊN, Đang nạp ở góc trên phải ngoài cùng */}
-      <div className="flex flex-col xl:flex-row xl:items-center justify-between gap-5 pb-5 border-b border-gray-100 dark:border-[#1c2a3a]">
-        <div className="flex flex-col md:flex-row md:items-center gap-5 md:gap-7">
+      {/* 1. Header: Tiêu đề bên trái, Cụm công cụ điều khiển bên phải */}
+      <div className="flex flex-col xl:flex-row xl:items-center justify-between gap-4 sm:gap-5 pb-5 border-b border-gray-100 dark:border-[#1c2a3a]">
+        <div className="flex flex-col md:flex-row md:items-center gap-4 sm:gap-5 md:gap-7">
           {/* Khối tiêu đề */}
           <div className="shrink-0">
             <h3 className="font-serif text-lg font-bold text-[#0f2942] dark:text-slate-100 flex items-center gap-2">
@@ -188,34 +188,108 @@ export function AnalyticsChart({
             </p>
           </div>
 
-          {/* Cụm công cụ điều khiển: Nằm CẠNH BÊN tiêu đề, 2 Hàng thẳng mép phải */}
+          {/* Cụm công cụ điều khiển: Tối ưu chống tràn trên Mobile, giữ nguyên thẳng mép trên Desktop */}
           <div className="flex flex-col gap-2.5 w-full sm:w-[420px]">
-            {/* HÀNG 1 (Ở TRÊN): [Toàn trang | Bài của tôi] + [Đường | Cột] kéo dài mép phải */}
-            <div className="flex items-center gap-2.5 w-full">
-            {/* Ô 1: Phạm vi */}
-            <div className="relative inline-flex p-1 rounded-lg bg-gray-100 dark:bg-[#080e15] border border-gray-200/60 dark:border-[#1c2a3a] shrink-0">
+            {/* HÀNG 1: [Toàn trang | Bài của tôi] + [Đường | Cột]
+                Trên mobile: Chia thành 2 cột cân xứng hoặc xếp gọn gàng 100% width, không bị tràn ra ngoài */}
+            <div className="grid grid-cols-1 sm:flex sm:items-center gap-2 sm:gap-2.5 w-full">
+              {/* Ô 1: Phạm vi */}
+              <div className="relative flex items-center p-1 rounded-lg bg-gray-100 dark:bg-[#080e15] border border-gray-200/60 dark:border-[#1c2a3a] w-full sm:w-auto sm:shrink-0">
+                {[
+                  { id: "all", label: "Toàn trang", icon: Globe },
+                  { id: "mine", label: "Bài của tôi", icon: User },
+                ].map((item) => {
+                  const isActive = scope === item.id;
+                  const IconComp = item.icon;
+                  return (
+                    <button
+                      key={item.id}
+                      type="button"
+                      onClick={() => setScope(item.id as "all" | "mine")}
+                      className={`relative z-10 flex-1 sm:flex-initial inline-flex items-center justify-center gap-1.5 px-3 py-1.5 text-xs font-semibold rounded-md transition-colors ${
+                        isActive
+                          ? "text-[#0f2942] dark:text-[#f4d48b]"
+                          : "text-gray-500 dark:text-slate-400 hover:text-gray-800 dark:hover:text-slate-200"
+                      }`}
+                    >
+                      <IconComp className="w-3.5 h-3.5 shrink-0" />
+                      <span>{item.label}</span>
+                      {isActive && (
+                        <motion.div
+                          layoutId="scopePill"
+                          transition={{ type: "spring", stiffness: 450, damping: 35 }}
+                          className="absolute inset-0 z-[-1] bg-white dark:bg-[#0f2942] rounded-md shadow-xs"
+                        />
+                      )}
+                    </button>
+                  );
+                })}
+              </div>
+
+              {/* Ô 2: Loại biểu đồ (Đường ↔ Cột) */}
+              <div className="relative flex items-center p-1 rounded-lg bg-gray-100 dark:bg-[#080e15] border border-gray-200/60 dark:border-[#1c2a3a] w-full sm:flex-1">
+                {[
+                  { id: "line", label: "Đường", title: "Biểu đồ Đường", icon: TrendingUp },
+                  { id: "bar", label: "Cột", title: "Biểu đồ Cột", icon: BarChart3 },
+                ].map((item) => {
+                  const isActive = chartType === item.id;
+                  const IconComp = item.icon;
+                  return (
+                    <button
+                      key={item.id}
+                      type="button"
+                      onClick={() => setChartType(item.id as "line" | "bar")}
+                      title={item.title}
+                      className={`relative z-10 flex-1 inline-flex items-center justify-center gap-1.5 py-1.5 text-xs font-semibold rounded-md transition-colors ${
+                        isActive
+                          ? "text-[#c29b38]"
+                          : "text-gray-400 hover:text-gray-700 dark:hover:text-slate-300"
+                      }`}
+                    >
+                      <IconComp className="w-3.5 h-3.5 shrink-0" />
+                      <span>{item.label}</span>
+                      {isActive && (
+                        <motion.div
+                          layoutId="chartTypePill"
+                          transition={{ type: "spring", stiffness: 450, damping: 35 }}
+                          className="absolute inset-0 z-[-1] bg-white dark:bg-[#0f2942] rounded-md shadow-xs"
+                        />
+                      )}
+                    </button>
+                  );
+                })}
+              </div>
+            </div>
+
+            {/* HÀNG 2: Mốc thời gian - chữ và lề tự co giãn linh hoạt theo màn hình */}
+            <div className="relative inline-flex p-1 rounded-lg bg-gray-100 dark:bg-[#080e15] border border-gray-200/60 dark:border-[#1c2a3a] w-full">
               {[
-                { id: "all", label: "Toàn trang", icon: Globe },
-                { id: "mine", label: "Bài của tôi", icon: User },
-              ].map((item) => {
-                const isActive = scope === item.id;
-                const IconComp = item.icon;
+                { id: "7d", label: "7 ngày" },
+                { id: "30d", label: "30 ngày" },
+                { id: "12m", label: "12 tháng" },
+                { id: "custom", label: "Tùy chỉnh" },
+              ].map((t) => {
+                const isActive = period === t.id;
                 return (
                   <button
-                    key={item.id}
+                    key={t.id}
                     type="button"
-                    onClick={() => setScope(item.id as "all" | "mine")}
-                    className={`relative z-10 inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold rounded-md transition-colors ${
+                    onClick={() => {
+                      setPeriod(t.id as any);
+                      if (t.id === "custom") {
+                        fetchData("custom", scope, customRange.startDate, customRange.endDate);
+                      }
+                    }}
+                    className={`relative z-10 flex-1 text-center px-1 sm:px-3 py-1.5 text-[11px] sm:text-xs font-semibold rounded-md transition-colors whitespace-nowrap ${
                       isActive
                         ? "text-[#0f2942] dark:text-[#f4d48b]"
                         : "text-gray-500 dark:text-slate-400 hover:text-gray-800 dark:hover:text-slate-200"
                     }`}
                   >
-                    <IconComp className="w-3.5 h-3.5" />
-                    {item.label}
+                    {t.label}
                     {isActive && (
                       <motion.div
-                        layoutId="scopePill"
+                        layoutId="periodPill"
                         transition={{ type: "spring", stiffness: 450, damping: 35 }}
                         className="absolute inset-0 z-[-1] bg-white dark:bg-[#0f2942] rounded-md shadow-xs"
                       />
@@ -224,82 +298,9 @@ export function AnalyticsChart({
                 );
               })}
             </div>
-
-            {/* Ô 2: Loại biểu đồ (Đường ↔ Cột) được flex-1 kéo dài sang phải bằng mép thời gian */}
-            <div className="relative flex-1 inline-flex p-1 rounded-lg bg-gray-100 dark:bg-[#080e15] border border-gray-200/60 dark:border-[#1c2a3a]">
-              {[
-                { id: "line", label: "Đường", title: "Biểu đồ Đường", icon: TrendingUp },
-                { id: "bar", label: "Cột", title: "Biểu đồ Cột", icon: BarChart3 },
-              ].map((item) => {
-                const isActive = chartType === item.id;
-                const IconComp = item.icon;
-                return (
-                  <button
-                    key={item.id}
-                    type="button"
-                    onClick={() => setChartType(item.id as "line" | "bar")}
-                    title={item.title}
-                    className={`relative z-10 flex-1 inline-flex items-center justify-center gap-1.5 py-1.5 text-xs font-semibold rounded-md transition-colors ${
-                      isActive
-                        ? "text-[#c29b38]"
-                        : "text-gray-400 hover:text-gray-700 dark:hover:text-slate-300"
-                    }`}
-                  >
-                    <IconComp className="w-3.5 h-3.5" />
-                    <span>{item.label}</span>
-                    {isActive && (
-                      <motion.div
-                        layoutId="chartTypePill"
-                        transition={{ type: "spring", stiffness: 450, damping: 35 }}
-                        className="absolute inset-0 z-[-1] bg-white dark:bg-[#0f2942] rounded-md shadow-xs"
-                      />
-                    )}
-                  </button>
-                );
-              })}
-            </div>
-          </div>
-
-          {/* HÀNG 2 (Ở DƯỚI): Thanh mốc thời gian có mép phải thẳng tắp với Hàng 1 */}
-          <div className="relative inline-flex p-1 rounded-lg bg-gray-100 dark:bg-[#080e15] border border-gray-200/60 dark:border-[#1c2a3a] w-full">
-            {[
-              { id: "7d", label: "7 ngày" },
-              { id: "30d", label: "30 ngày" },
-              { id: "12m", label: "12 tháng" },
-              { id: "custom", label: "Tùy chỉnh" },
-            ].map((t) => {
-              const isActive = period === t.id;
-              return (
-                <button
-                  key={t.id}
-                  type="button"
-                  onClick={() => {
-                    setPeriod(t.id as any);
-                    if (t.id === "custom") {
-                      fetchData("custom", scope, customRange.startDate, customRange.endDate);
-                    }
-                  }}
-                  className={`relative z-10 flex-1 text-center px-2 sm:px-3 py-1.5 text-xs font-semibold rounded-md transition-colors ${
-                    isActive
-                      ? "text-[#0f2942] dark:text-[#f4d48b]"
-                      : "text-gray-500 dark:text-slate-400 hover:text-gray-800 dark:hover:text-slate-200"
-                  }`}
-                >
-                  {t.label}
-                  {isActive && (
-                    <motion.div
-                      layoutId="periodPill"
-                      transition={{ type: "spring", stiffness: 450, damping: 35 }}
-                      className="absolute inset-0 z-[-1] bg-white dark:bg-[#0f2942] rounded-md shadow-xs"
-                    />
-                  )}
-                </button>
-              );
-            })}
           </div>
         </div>
       </div>
-    </div>
 
       {/* 2. Dải chọn khoảng ngày tùy chỉnh: CHỈ 1 Ô DUY NHẤT */}
       <AnimatePresence>

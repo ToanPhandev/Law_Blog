@@ -337,7 +337,7 @@ export function DateRangePicker({
 
       {/* 2. POPUP LỊCH THẢ XUỐNG */}
       {isOpen && (
-        <div className="absolute z-50 mt-1.5 left-0 sm:left-auto sm:right-0 w-[290px] sm:w-[310px] p-4 rounded-xl border border-gray-200 dark:border-[#1c2a3a] bg-white dark:bg-[#0f1a26] shadow-xl shadow-black/10 dark:shadow-black/40 animate-in fade-in zoom-in-95 duration-150">
+        <div className="absolute z-50 mt-1.5 left-0 sm:left-auto sm:right-0 max-w-[calc(100vw-2rem)] w-[290px] sm:w-[310px] p-4 rounded-xl border border-gray-200 dark:border-[#1c2a3a] bg-white dark:bg-[#0f1a26] shadow-xl shadow-black/10 dark:shadow-black/40 animate-in fade-in zoom-in-95 duration-150">
           {/* Header điều hướng */}
           <div className="flex items-center justify-between pb-3 mb-2 border-b border-gray-100 dark:border-[#1c2a3a]">
             {/* Tiêu đề bấm vào để đổi cấp độ zoom */}
