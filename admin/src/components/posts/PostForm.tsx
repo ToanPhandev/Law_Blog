@@ -6,7 +6,7 @@ import { motion, AnimatePresence } from "framer-motion";
 import { TipTapEditor } from "@/components/editor/TipTapEditor";
 import { generateSlug } from "@/lib/slug";
 import { uploadImageToStorage, deleteImageFromStorage } from "@/lib/storage";
-import { createPostAction, updatePostAction, autoSavePostAction } from "@/app/actions/post";
+import { createPostAction, updatePostAction, autoSavePostAction, parsePdfAction } from "@/app/actions/post";
 import { toast } from "sonner";
 import {
   RefreshCw,
@@ -26,6 +26,7 @@ import {
   Cloud,
   CloudCheck,
   CloudOff,
+  FileText,
 } from "lucide-react";
 import Link from "next/link";
 import Image from "next/image";
@@ -109,6 +110,8 @@ export function PostForm({ initialData, taxonomies }: PostFormProps) {
   );
 
   const fileInputRef = useRef<HTMLInputElement | null>(null);
+  const pdfInputRef = useRef<HTMLInputElement | null>(null);
+  const [isPdfParsing, setIsPdfParsing] = useState(false);
 
   // Auto-save State & Refs
   const isDirtyRef = useRef(false);
@@ -385,6 +388,71 @@ export function PostForm({ initialData, taxonomies }: PostFormProps) {
     }
   };
 
+  // Xử lý đọc & trích xuất nội dung từ tập tin PDF
+  const handlePdfUpload = async (file: File) => {
+    if (file.type !== "application/pdf" && !file.name.toLowerCase().endsWith(".pdf")) {
+      toast.error("Vui lòng chọn tập tin có định dạng .pdf");
+      return;
+    }
+
+    if (file.size > 20 * 1024 * 1024) {
+      toast.error("Kích thước file PDF không được vượt quá 20MB");
+      return;
+    }
+
+    const formData = new FormData();
+    formData.append("file", file);
+
+    setIsPdfParsing(true);
+    const toastId = toast.loading("Đang đọc và phân tích cấu trúc văn bản PDF...");
+
+    try {
+      const res = await parsePdfAction(formData);
+      if (!res.success || !res.data) {
+        toast.error(res.error || "Không thể phân tích file PDF", { id: toastId });
+        return;
+      }
+
+      const { title: parsedTitle, excerpt: parsedExcerpt, content: parsedContent } = res.data;
+
+      if (activeLangTab === "vi") {
+        if (parsedTitle) {
+          setTitle(parsedTitle);
+          if (!isManualSlug) {
+            setSlug(generateSlug(parsedTitle));
+          }
+        }
+        if (parsedExcerpt) {
+          setExcerpt(parsedExcerpt);
+        }
+        if (parsedContent) {
+          setContent(parsedContent);
+        }
+      } else {
+        if (parsedTitle) {
+          setTitleEn(parsedTitle);
+        }
+        if (parsedExcerpt) {
+          setExcerptEn(parsedExcerpt);
+        }
+        if (parsedContent) {
+          setContentEn(parsedContent);
+        }
+      }
+
+      markDirty();
+      toast.success(
+        `Đã trích xuất nội dung từ PDF thành công vào bản ${activeLangTab === "vi" ? "Tiếng Việt" : "English"}!`,
+        { id: toastId }
+      );
+    } catch (err: any) {
+      console.error("Lỗi khi upload PDF:", err);
+      toast.error("Đã xảy ra lỗi khi đọc tập tin PDF: " + (err?.message || "Lỗi không xác định"), { id: toastId });
+    } finally {
+      setIsPdfParsing(false);
+    }
+  };
+
   // Thêm Chuyên mục
   const handleAddCategory = (catName: string) => {
     const trimmed = catName.trim();
@@ -588,46 +656,84 @@ export function PostForm({ initialData, taxonomies }: PostFormProps) {
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
         {/* CỘT NỘI DUNG CHÍNH (8 / 12 ~ 67%) */}
         <div className="lg:col-span-8 space-y-6">
-          {/* Language Tab Switcher with Smooth Sliding Indicator */}
-          <div className="relative flex items-center gap-1.5 p-1.5 bg-gray-100 dark:bg-[#080e15] rounded-xl border border-gray-200 dark:border-[#1c2a3a] w-fit shadow-2xs">
-            <button
-              type="button"
-              onClick={() => setActiveLangTab("vi")}
-              className={`relative z-10 flex items-center gap-2 px-4 py-2 rounded-lg text-xs font-semibold transition-colors ${
-                activeLangTab === "vi"
-                  ? "text-[#0f2942] dark:text-[#f4d48b]"
-                  : "text-gray-500 hover:text-gray-800 dark:text-slate-400 dark:hover:text-slate-200"
-              }`}
-            >
-              {activeLangTab === "vi" && (
-                <motion.div
-                  layoutId="active-post-lang-tab"
-                  className="absolute inset-0 bg-white dark:bg-[#0f1a26] rounded-lg shadow-xs -z-10 border border-gray-200/50 dark:border-[#1c2a3a]"
-                  transition={{ type: "spring", stiffness: 450, damping: 32 }}
-                />
-              )}
-              <span>🇻🇳</span>
-              <span>Bản Tiếng Việt (Chính)</span>
-            </button>
-            <button
-              type="button"
-              onClick={() => setActiveLangTab("en")}
-              className={`relative z-10 flex items-center gap-2 px-4 py-2 rounded-lg text-xs font-semibold transition-colors ${
-                activeLangTab === "en"
-                  ? "text-[#0f2942] dark:text-[#f4d48b]"
-                  : "text-gray-500 hover:text-gray-800 dark:text-slate-400 dark:hover:text-slate-200"
-              }`}
-            >
-              {activeLangTab === "en" && (
-                <motion.div
-                  layoutId="active-post-lang-tab"
-                  className="absolute inset-0 bg-white dark:bg-[#0f1a26] rounded-lg shadow-xs -z-10 border border-gray-200/50 dark:border-[#1c2a3a]"
-                  transition={{ type: "spring", stiffness: 450, damping: 32 }}
-                />
-              )}
-              <span>🇬🇧</span>
-              <span>Bản English</span>
-            </button>
+          {/* Thanh chuyển đổi ngôn ngữ & Nút Nhập từ PDF */}
+          <div className="flex flex-wrap items-center justify-between gap-3">
+            <div className="relative flex items-center gap-1.5 p-1.5 bg-gray-100 dark:bg-[#080e15] rounded-xl border border-gray-200 dark:border-[#1c2a3a] w-fit shadow-2xs">
+              <button
+                type="button"
+                onClick={() => setActiveLangTab("vi")}
+                className={`relative z-10 flex items-center gap-2 px-4 py-2 rounded-lg text-xs font-semibold transition-colors ${
+                  activeLangTab === "vi"
+                    ? "text-[#0f2942] dark:text-[#f4d48b]"
+                    : "text-gray-500 hover:text-gray-800 dark:text-slate-400 dark:hover:text-slate-200"
+                }`}
+              >
+                {activeLangTab === "vi" && (
+                  <motion.div
+                    layoutId="active-post-lang-tab"
+                    className="absolute inset-0 bg-white dark:bg-[#0f1a26] rounded-lg shadow-xs -z-10 border border-gray-200/50 dark:border-[#1c2a3a]"
+                    transition={{ type: "spring", stiffness: 450, damping: 32 }}
+                  />
+                )}
+                <span>🇻🇳</span>
+                <span>Bản Tiếng Việt (Chính)</span>
+              </button>
+              <button
+                type="button"
+                onClick={() => setActiveLangTab("en")}
+                className={`relative z-10 flex items-center gap-2 px-4 py-2 rounded-lg text-xs font-semibold transition-colors ${
+                  activeLangTab === "en"
+                    ? "text-[#0f2942] dark:text-[#f4d48b]"
+                    : "text-gray-500 hover:text-gray-800 dark:text-slate-400 dark:hover:text-slate-200"
+                }`}
+              >
+                {activeLangTab === "en" && (
+                  <motion.div
+                    layoutId="active-post-lang-tab"
+                    className="absolute inset-0 bg-white dark:bg-[#0f1a26] rounded-lg shadow-xs -z-10 border border-gray-200/50 dark:border-[#1c2a3a]"
+                    transition={{ type: "spring", stiffness: 450, damping: 32 }}
+                  />
+                )}
+                <span>🇬🇧</span>
+                <span>Bản English</span>
+              </button>
+            </div>
+
+            {/* Nút nhập dữ liệu tự động từ file PDF */}
+            <div className="flex items-center gap-2">
+              <input
+                ref={pdfInputRef}
+                type="file"
+                accept=".pdf,application/pdf"
+                className="hidden"
+                onChange={(e) => {
+                  const file = e.target.files?.[0];
+                  if (file) {
+                    handlePdfUpload(file);
+                  }
+                  e.target.value = "";
+                }}
+              />
+              <button
+                type="button"
+                disabled={isPdfParsing || isPending}
+                onClick={() => pdfInputRef.current?.click()}
+                className="inline-flex items-center gap-2 px-3.5 py-2 text-xs font-semibold rounded-xl bg-white dark:bg-[#0f1a26] text-gray-700 dark:text-slate-200 border border-gray-200 dark:border-[#1c2a3a] hover:bg-gray-50 dark:hover:bg-[#162536] hover:border-gray-300 dark:hover:border-slate-700 transition shadow-2xs disabled:opacity-50 cursor-pointer"
+                title={`Tự động đọc nội dung PDF và điền vào bản ${activeLangTab === "vi" ? "Tiếng Việt" : "English"}`}
+              >
+                {isPdfParsing ? (
+                  <>
+                    <Loader2 className="w-3.5 h-3.5 animate-spin text-amber-500" />
+                    <span>Đang đọc file PDF...</span>
+                  </>
+                ) : (
+                  <>
+                    <FileText className="w-3.5 h-3.5 text-red-500" />
+                    <span>Nhập từ PDF ({activeLangTab === "vi" ? "Tiếng Việt" : "English"})</span>
+                  </>
+                )}
+              </button>
+            </div>
           </div>
 
           <AnimatePresence mode="wait">

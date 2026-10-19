@@ -456,3 +456,43 @@ export async function autoSavePostAction(data: PostInputData & { id?: string | n
   }
 }
 
+/**
+ * Bóc tách nội dung file PDF tải lên và trả về cấu trúc bài viết
+ */
+export async function parsePdfAction(formData: FormData) {
+  const session = await auth();
+  if (!session?.user?.email) {
+    return { error: "Bạn chưa đăng nhập hoặc phiên làm việc đã hết hạn." };
+  }
+
+  const file = formData.get("file") as File;
+  if (!file) {
+    return { error: "Không tìm thấy file PDF tải lên." };
+  }
+
+  if (file.type !== "application/pdf" && !file.name.toLowerCase().endsWith(".pdf")) {
+    return { error: "Vui lòng chỉ tải lên file có định dạng PDF (.pdf)." };
+  }
+
+  // Giới hạn kích thước file 25MB
+  if (file.size > 25 * 1024 * 1024) {
+    return { error: "Dung lượng file PDF vượt quá giới hạn cho phép (tối đa 25MB)." };
+  }
+
+  try {
+    const arrayBuffer = await file.arrayBuffer();
+    const buffer = Buffer.from(arrayBuffer);
+    const { parsePdfBufferToArticle } = await import("@/lib/pdfParser");
+    const result = await parsePdfBufferToArticle(buffer, file.name);
+
+    return {
+      success: true,
+      data: result,
+    };
+  } catch (error: any) {
+    console.error("Lỗi khi bóc tách file PDF:", error);
+    return { error: `Không thể đọc nội dung file PDF: ${error.message || "Lỗi định dạng tài liệu"}` };
+  }
+}
+
+

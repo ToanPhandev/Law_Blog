@@ -19,7 +19,7 @@ import { EditorToolbar } from "./EditorToolbar";
 import { EditorBubbleMenu } from "./EditorBubbleMenu";
 import { uploadImageToStorage } from "@/lib/storage";
 import { toast } from "sonner";
-import { useState, useCallback } from "react";
+import { useState, useCallback, useEffect } from "react";
 import { Loader2 } from "lucide-react";
 
 interface TipTapEditorProps {
@@ -171,6 +171,13 @@ export function TipTapEditor({
       onChange(editor.getHTML());
     },
   });
+
+  // Đồng bộ nội dung vào Editor khi content thay đổi từ bên ngoài (ví dụ: bóc tách PDF, khôi phục bản nháp)
+  useEffect(() => {
+    if (editor && content !== editor.getHTML()) {
+      editor.commands.setContent(content, { emitUpdate: false });
+    }
+  }, [content, editor]);
 
   return (
     <div className="tiptap-editor-container relative border border-gray-200 dark:border-[#1c2a3a] rounded-xl bg-white dark:bg-[#0f1a26] shadow-xs transition-colors">
