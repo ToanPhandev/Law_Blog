@@ -42,34 +42,34 @@ body {
 
 .tiptap h2 {
   font-size: 1.5rem;
-  line-height: 2rem;
+  line-height: 2.125rem;
   font-weight: 700;
-  margin-top: 1.25rem;
-  margin-bottom: 0.5rem;
+  margin-top: 1.75rem;
+  margin-bottom: 0.75rem;
   color: inherit;
 }
 
 .tiptap h3 {
   font-size: 1.25rem;
-  line-height: 1.75rem;
+  line-height: 1.875rem;
   font-weight: 600;
-  margin-top: 1rem;
-  margin-bottom: 0.5rem;
+  margin-top: 1.5rem;
+  margin-bottom: 0.625rem;
   color: inherit;
 }
 
 .tiptap h4 {
   font-size: 1.125rem;
-  line-height: 1.5rem;
+  line-height: 1.625rem;
   font-weight: 600;
-  margin-top: 0.75rem;
-  margin-bottom: 0.25rem;
+  margin-top: 1.25rem;
+  margin-bottom: 0.5rem;
   color: inherit;
 }
 
 .tiptap p {
-  margin-bottom: 0.75rem;
-  line-height: 1.625;
+  margin-bottom: 1.25rem;
+  line-height: 1.8;
 }
 
 .tiptap ul {

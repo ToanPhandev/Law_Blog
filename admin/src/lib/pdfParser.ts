@@ -1,4 +1,4 @@
-import { PDFParse } from 'pdf-parse'
+import { getDocumentProxy, extractText } from 'unpdf'
 import { generateSlug } from './slug'
 
 export interface ParsedArticleResult {
@@ -171,12 +171,44 @@ export function convertRawTextToArticle(rawText: string, originalFileName?: stri
       continue
     }
 
-    // D. Dòng văn bản bình thường (Gom lại theo đoạn)
+    // D. Dòng văn bản bình thường (Gom lại theo đoạn và tự động nhận diện ngắt đoạn)
     if (inList) {
       flushList()
     }
 
     currentParagraphLines.push(line)
+
+    // Kiểm tra xem dòng hiện tại có phải là điểm kết thúc một đoạn văn tự nhiên không:
+    const endsWithPunctuation = /[.?!:…][)"'”’]?$/.test(line)
+    const nextLine = cleanedLines[i + 1] ? cleanedLines[i + 1].trim() : ''
+
+    let shouldFlush = false
+    if (endsWithPunctuation) {
+      // 1. Kết thúc bằng dấu hai chấm (báo hiệu giải thích, danh mục hoặc đoạn tiếp theo)
+      if (/[:]$/.test(line)) {
+        shouldFlush = true
+      }
+      // 2. Dòng ngắn hơn lề trung bình (< 68 ký tự) - Dấu hiệu rõ ràng người soạn thảo ngắt đoạn trong PDF
+      else if (line.length < 68) {
+        shouldFlush = true
+      }
+      // 3. Dòng tiếp theo là từ mở đầu đoạn văn pháp lý điển hình
+      else if (
+        /^(theo đó|tuy nhiên|do đó|căn cứ|mặt khác|đồng thời|như vậy|thứ nhất|thứ hai|thứ ba|thứ tư|cụ thể|tóm lại|ngoài ra|bên cạnh đó|đáng chú ý|về vấn đề này|xét thấy|nhận định|kết luận)[\s,:]/i.test(
+          nextLine
+        )
+      ) {
+        shouldFlush = true
+      }
+      // 4. Dòng tiếp theo bắt đầu bằng chữ hoa hoặc dấu mở ngoặc kép
+      else if (/^[“"«A-ZÀ-Ỹ0-9]/.test(nextLine) && line.length < 80) {
+        shouldFlush = true
+      }
+    }
+
+    if (shouldFlush) {
+      flushParagraph()
+    }
   }
 
   flushParagraph()
@@ -200,13 +232,10 @@ export async function parsePdfBufferToArticle(
   buffer: Buffer | Uint8Array,
   fileName?: string
 ): Promise<ParsedArticleResult> {
-  const parser = new PDFParse({ data: buffer })
-  try {
-    const result = await parser.getText()
-    return convertRawTextToArticle(result.text, fileName)
-  } finally {
-    await parser.destroy()
-  }
+  const uint8 = buffer instanceof Uint8Array ? buffer : new Uint8Array(buffer)
+  const pdf = await getDocumentProxy(uint8)
+  const { text } = await extractText(pdf, { mergePages: true })
+  return convertRawTextToArticle(text, fileName)
 }
 
 function escapeHtml(text: string): string {

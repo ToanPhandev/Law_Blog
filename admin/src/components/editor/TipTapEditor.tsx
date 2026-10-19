@@ -107,7 +107,7 @@ export function TipTapEditor({
     editorProps: {
       attributes: {
         class:
-          "prose prose-sm sm:prose-base dark:prose-invert max-w-none focus:outline-none min-h-[420px] p-6 text-gray-800 dark:text-slate-100",
+          "prose prose-sm sm:prose-base dark:prose-invert max-w-none focus:outline-none min-h-[420px] p-6 text-gray-800 dark:text-slate-100 leading-[1.8]",
       },
       // Bắt sự kiện Dán ảnh (Ctrl + V)
       handlePaste: (view, event) => {

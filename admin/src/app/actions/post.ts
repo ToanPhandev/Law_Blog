@@ -4,6 +4,7 @@ import { prisma } from "@law-blog/database";
 import { auth } from "@/auth";
 import { revalidatePath } from "next/cache";
 import { generateSlug } from "@/lib/slug";
+import { parsePdfBufferToArticle } from "@/lib/pdfParser";
 
 export interface PostInputData {
   title: string;
@@ -481,9 +482,9 @@ export async function parsePdfAction(formData: FormData) {
 
   try {
     const arrayBuffer = await file.arrayBuffer();
-    const buffer = Buffer.from(arrayBuffer);
+    const uint8 = new Uint8Array(arrayBuffer);
     const { parsePdfBufferToArticle } = await import("@/lib/pdfParser");
-    const result = await parsePdfBufferToArticle(buffer, file.name);
+    const result = await parsePdfBufferToArticle(uint8, file.name);
 
     return {
       success: true,

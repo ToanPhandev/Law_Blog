@@ -112,6 +112,8 @@ export function PostForm({ initialData, taxonomies }: PostFormProps) {
   const fileInputRef = useRef<HTMLInputElement | null>(null);
   const pdfInputRef = useRef<HTMLInputElement | null>(null);
   const [isPdfParsing, setIsPdfParsing] = useState(false);
+  const titleTextareaRef = useRef<HTMLTextAreaElement | null>(null);
+  const titleEnTextareaRef = useRef<HTMLTextAreaElement | null>(null);
 
   // Auto-save State & Refs
   const isDirtyRef = useRef(false);
@@ -358,6 +360,21 @@ export function PostForm({ initialData, taxonomies }: PostFormProps) {
     markDirty();
     toast.info("Đã tái tạo đường dẫn chuẩn SEO từ tiêu đề.");
   };
+
+  // Tự động điều chỉnh chiều cao của ô Tiêu đề khi nội dung thay đổi
+  useEffect(() => {
+    if (titleTextareaRef.current) {
+      titleTextareaRef.current.style.height = "auto";
+      titleTextareaRef.current.style.height = `${Math.max(56, titleTextareaRef.current.scrollHeight)}px`;
+    }
+  }, [title, activeLangTab]);
+
+  useEffect(() => {
+    if (titleEnTextareaRef.current) {
+      titleEnTextareaRef.current.style.height = "auto";
+      titleEnTextareaRef.current.style.height = `${Math.max(56, titleEnTextareaRef.current.scrollHeight)}px`;
+    }
+  }, [titleEn, activeLangTab]);
 
   // Upload Ảnh bìa
   const handleCoverUpload = async (file: File) => {
@@ -748,13 +765,18 @@ export function PostForm({ initialData, taxonomies }: PostFormProps) {
               >
                 {/* Card Tiêu đề & Slug (Tiếng Việt) */}
                 <div className="bg-white dark:bg-[#0f1a26] p-6 rounded-xl border border-gray-200 dark:border-[#1c2a3a] shadow-xs space-y-4 transition-colors">
-                  <div>
-                    <input
-                      type="text"
+                  <div className="relative">
+                    <textarea
+                      ref={titleTextareaRef}
+                      rows={1}
                       placeholder="Nhập tiêu đề bài viết pháp lý tại đây..."
                       value={title}
-                      onChange={(e) => handleTitleChange(e.target.value)}
-                      className="w-full text-2xl sm:text-3xl font-bold font-serif text-[#0f2942] dark:text-slate-50 placeholder:text-gray-400 dark:placeholder:text-slate-500 border-none outline-none focus:ring-0 bg-transparent p-0"
+                      onChange={(e) => {
+                        handleTitleChange(e.target.value);
+                        e.target.style.height = "auto";
+                        e.target.style.height = `${Math.max(56, e.target.scrollHeight)}px`;
+                      }}
+                      className="w-full text-2xl sm:text-3xl font-bold font-serif text-[#0f2942] dark:text-slate-50 placeholder:text-gray-400 dark:placeholder:text-slate-500 border-none outline-none focus:ring-0 bg-transparent p-0 resize-y min-h-[3.5rem] leading-snug overflow-hidden transition-none"
                     />
                   </div>
 
@@ -814,16 +836,21 @@ export function PostForm({ initialData, taxonomies }: PostFormProps) {
                       (Để trống nếu bài viết chỉ xuất bản bằng Tiếng Việt)
                     </span>
                   </div>
-                  <input
-                    type="text"
-                    placeholder="Enter English title for foreign readers..."
-                    value={titleEn}
-                    onChange={(e) => {
-                      setTitleEn(e.target.value);
-                      markDirty();
-                    }}
-                    className="w-full text-2xl sm:text-3xl font-bold font-serif text-[#0f2942] dark:text-slate-50 placeholder:text-gray-400 dark:placeholder:text-slate-500 border-none outline-none focus:ring-0 bg-transparent p-0"
-                  />
+                  <div className="relative">
+                    <textarea
+                      ref={titleEnTextareaRef}
+                      rows={1}
+                      placeholder="Enter English title for foreign readers..."
+                      value={titleEn}
+                      onChange={(e) => {
+                        setTitleEn(e.target.value);
+                        markDirty();
+                        e.target.style.height = "auto";
+                        e.target.style.height = `${Math.max(56, e.target.scrollHeight)}px`;
+                      }}
+                      className="w-full text-2xl sm:text-3xl font-bold font-serif text-[#0f2942] dark:text-slate-50 placeholder:text-gray-400 dark:placeholder:text-slate-500 border-none outline-none focus:ring-0 bg-transparent p-0 resize-y min-h-[3.5rem] leading-snug overflow-hidden transition-none"
+                    />
+                  </div>
                 </div>
 
                 {/* Khung Soạn thảo TipTap (Tiếng Anh) */}
