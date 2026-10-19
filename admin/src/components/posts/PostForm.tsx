@@ -51,7 +51,7 @@ interface PostFormProps {
     legalDocs?: { id: string; title: string }[];
   };
   taxonomies: {
-    categories: { id: string; name: string }[];
+    categories: { id: string; name: string; nameEn?: string | null; slug?: string }[];
     tags: { id: string; name: string }[];
     legalDocs: { id: string; title: string; documentNo: string | null }[];
   };
@@ -88,7 +88,7 @@ export function PostForm({ initialData, taxonomies }: PostFormProps) {
   const [seoDescriptionEn, setSeoDescriptionEn] = useState(initialData?.seoDescriptionEn || "");
 
   // Taxonomies State
-  const [categorySuggestions, setCategorySuggestions] = useState<{ id: string; name: string }[]>(
+  const [categorySuggestions, setCategorySuggestions] = useState<{ id: string; name: string; nameEn?: string | null; slug?: string }[]>(
     taxonomies.categories || []
   );
   const [selectedCategories, setSelectedCategories] = useState<string[]>(
@@ -182,9 +182,14 @@ export function PostForm({ initialData, taxonomies }: PostFormProps) {
     const data = formDataRef.current;
     const trimmedTitle = data.title.trim();
     const trimmedContent = data.content.trim();
+    const trimmedTitleEn = data.titleEn.trim();
+    const trimmedContentEn = data.contentEn.trim();
 
-    // Bỏ qua nếu cả tiêu đề và nội dung đều hoàn toàn rỗng
-    if (!trimmedTitle && (!trimmedContent || trimmedContent === "<p></p>")) return;
+    const hasVi = Boolean(trimmedTitle || (trimmedContent && trimmedContent !== "<p></p>"));
+    const hasEn = Boolean(trimmedTitleEn || (trimmedContentEn && trimmedContentEn !== "<p></p>"));
+
+    // Bỏ qua nếu cả tiếng Việt và tiếng Anh đều hoàn toàn rỗng
+    if (!hasVi && !hasEn) return;
 
     isSavingRef.current = true;
     setAutoSaveStatus("saving");
@@ -192,7 +197,7 @@ export function PostForm({ initialData, taxonomies }: PostFormProps) {
     try {
       const payload = {
         id: data.currentPostId,
-        title: trimmedTitle || "Bản nháp tự động",
+        title: trimmedTitle || trimmedTitleEn || "Bản nháp tự động",
         slug: data.slug,
         excerpt: data.excerpt,
         content: data.content,
@@ -301,7 +306,7 @@ export function PostForm({ initialData, taxonomies }: PostFormProps) {
         const localSaved = localStorage.getItem("law_blog_draft_new");
         if (localSaved) {
           const parsed = JSON.parse(localSaved);
-          if (parsed?.title || parsed?.content) {
+          if (parsed?.title || parsed?.content || parsed?.titleEn || parsed?.contentEn) {
             toast("Phát hiện bản nháp chưa lưu trước đó", {
               description: "Hệ thống tìm thấy nội dung soạn thảo dở dang. Bạn có muốn khôi phục lại không?",
               action: {
@@ -314,6 +319,11 @@ export function PostForm({ initialData, taxonomies }: PostFormProps) {
                   if (parsed.coverImage) setCoverImage(parsed.coverImage);
                   if (parsed.seoTitle) setSeoTitle(parsed.seoTitle);
                   if (parsed.seoDescription) setSeoDescription(parsed.seoDescription);
+                  if (parsed.titleEn) setTitleEn(parsed.titleEn);
+                  if (parsed.excerptEn) setExcerptEn(parsed.excerptEn);
+                  if (parsed.contentEn) setContentEn(parsed.contentEn);
+                  if (parsed.seoTitleEn) setSeoTitleEn(parsed.seoTitleEn);
+                  if (parsed.seoDescriptionEn) setSeoDescriptionEn(parsed.seoDescriptionEn);
                   if (parsed.categoryNames) setSelectedCategories(parsed.categoryNames);
                   if (parsed.tagNames) setSelectedTags(parsed.tagNames);
                   markDirty();
@@ -617,9 +627,6 @@ export function PostForm({ initialData, taxonomies }: PostFormProps) {
               )}
               <span>🇬🇧</span>
               <span>Bản English</span>
-              {titleEn.trim() && (
-                <span className="w-2 h-2 rounded-full bg-emerald-500" title="Đã có nội dung tiếng Anh" />
-              )}
             </button>
           </div>
 
@@ -848,22 +855,25 @@ export function PostForm({ initialData, taxonomies }: PostFormProps) {
                 {selectedCategories.length === 0 ? (
                   <span className="text-xs text-gray-400 dark:text-slate-500 italic">Chưa chọn chuyên mục nào</span>
                 ) : (
-                  selectedCategories.map((cat) => (
-                    <span
-                      key={cat}
-                      className="inline-flex items-center gap-1 px-2.5 py-1 rounded-md text-xs font-medium bg-[#fdf4df] dark:bg-[#c29b38]/15 text-[#85631e] dark:text-[#f4d48b] border border-[#c29b38]/30 dark:border-[#c29b38]/40 max-w-full"
-                    >
-                      <span className="truncate">{cat}</span>
-                      <button
-                        type="button"
-                        onClick={() => handleRemoveCategory(cat)}
-                        className="hover:text-red-600 dark:hover:text-red-400 shrink-0 ml-0.5 transition-colors"
-                        title="Xoá chuyên mục"
+                  selectedCategories.map((cat) => {
+                    const matched = categorySuggestions.find((c) => c.name === cat);
+                    return (
+                      <span
+                        key={cat}
+                        className="inline-flex items-center gap-1 px-2.5 py-1 rounded-md text-xs font-medium bg-[#fdf4df] dark:bg-[#c29b38]/15 text-[#85631e] dark:text-[#f4d48b] border border-[#c29b38]/30 dark:border-[#c29b38]/40 max-w-full"
                       >
-                        <X className="w-3 h-3" />
-                      </button>
-                    </span>
-                  ))
+                        <span className="truncate">{cat}{matched?.nameEn ? ` (${matched.nameEn})` : ""}</span>
+                        <button
+                          type="button"
+                          onClick={() => handleRemoveCategory(cat)}
+                          className="hover:text-red-600 dark:hover:text-red-400 shrink-0 ml-0.5 transition-colors"
+                          title="Xoá chuyên mục"
+                        >
+                          <X className="w-3 h-3" />
+                        </button>
+                      </span>
+                    );
+                  })
                 )}
               </div>
 
@@ -903,12 +913,16 @@ export function PostForm({ initialData, taxonomies }: PostFormProps) {
                         type="button"
                         onClick={() => handleAddCategory(c.name)}
                         className="text-[11px] px-2 py-0.5 bg-gray-100 dark:bg-[#1c2a3a] hover:bg-[#fdf4df] dark:hover:bg-[#c29b38]/20 text-gray-600 dark:text-slate-300 hover:text-[#85631e] dark:hover:text-[#f4d48b] rounded transition-colors"
+                        title={c.nameEn ? `Tên tiếng Anh: ${c.nameEn}` : undefined}
                       >
-                        + {c.name}
+                        + {c.name}{c.nameEn ? ` (${c.nameEn})` : ""}
                       </button>
                     ))}
                 </div>
               )}
+              <p className="text-[11px] text-gray-400 dark:text-slate-500 mt-2">
+                💡 Hệ thống tự hiển thị Tiếng Việt hoặc Tiếng Anh tương ứng theo ngôn ngữ độc giả đang xem.
+              </p>
             </div>
 
             {/* Thẻ Tag */}

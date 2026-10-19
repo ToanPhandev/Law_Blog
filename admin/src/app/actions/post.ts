@@ -313,14 +313,19 @@ export async function autoSavePostAction(data: PostInputData & { id?: string | n
 
   const trimmedTitle = data.title?.trim();
   const trimmedContent = data.content?.trim();
+  const trimmedTitleEn = data.titleEn?.trim();
+  const trimmedContentEn = data.contentEn?.trim();
 
-  // Bỏ qua nếu hoàn toàn chưa gõ tiêu đề và nội dung
-  if (!trimmedTitle && (!trimmedContent || trimmedContent === "<p></p>")) {
+  const hasVi = Boolean(trimmedTitle || (trimmedContent && trimmedContent !== "<p></p>"));
+  const hasEn = Boolean(trimmedTitleEn || (trimmedContentEn && trimmedContentEn !== "<p></p>"));
+
+  // Bỏ qua nếu cả tiếng Việt và tiếng Anh đều chưa có nội dung
+  if (!hasVi && !hasEn) {
     return { error: "Bài viết chưa có nội dung để lưu." };
   }
 
   try {
-    const finalTitle = trimmedTitle || `Bản nháp tự động - ${new Date().toLocaleTimeString("vi-VN")}`;
+    const finalTitle = trimmedTitle || trimmedTitleEn || `Bản nháp tự động - ${new Date().toLocaleTimeString("vi-VN")}`;
 
     // Xử lý Chuyên mục (connectOrCreate)
     const categoryConnect = (data.categoryNames || [])

@@ -25,7 +25,7 @@ export interface PostDetailContent {
   title: string
   tags?: string[]
   coverImage?: string | null
-  categories?: string[]
+  categories?: (string | { id?: string; name: string; nameEn?: string | null; slug?: string })[]
   viewCount?: number
   hasEnglishVersion?: boolean
   isEnglishMode?: boolean
@@ -54,8 +54,17 @@ interface LayoutProps {
 
 export default function PostLayout({ content, authorDetails, next, prev, children }: LayoutProps) {
   const { t, locale, setLocale } = useLanguage()
-  const { slug, date, title, tags, coverImage, viewCount, legalDocs, categories, hasEnglishVersion } =
-    content
+  const {
+    slug,
+    date,
+    title,
+    tags,
+    coverImage,
+    viewCount,
+    legalDocs,
+    categories,
+    hasEnglishVersion,
+  } = content
 
   return (
     <SectionContainer>
@@ -67,8 +76,11 @@ export default function PostLayout({ content, authorDetails, next, prev, childre
               {/* Chuyên mục bài viết */}
               {categories && categories.length > 0 && (
                 <div className="flex flex-wrap justify-center gap-2">
-                  {categories.map((cat) => (
-                    <CategoryBadge key={cat} name={cat} />
+                  {categories.map((cat, idx) => (
+                    <CategoryBadge
+                      key={typeof cat === 'object' ? cat.id || cat.slug || idx : cat}
+                      category={cat}
+                    />
                   ))}
                 </div>
               )}
@@ -107,7 +119,9 @@ export default function PostLayout({ content, authorDetails, next, prev, childre
                     className="inline-flex items-center gap-1.5 rounded-full border border-[#c29b38]/40 bg-[#c29b38]/10 px-3.5 py-1 text-xs font-semibold text-[#85631e] transition-colors hover:bg-[#c29b38]/20 dark:text-[#f4d48b]"
                   >
                     <Globe className="h-3.5 w-3.5 text-[#c29b38]" />
-                    <span>{locale === 'en' ? t('post.readInVietnamese') : t('post.readInEnglish')}</span>
+                    <span>
+                      {locale === 'en' ? t('post.readInVietnamese') : t('post.readInEnglish')}
+                    </span>
                   </button>
                 </div>
               )}

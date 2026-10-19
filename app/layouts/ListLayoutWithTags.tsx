@@ -16,7 +16,7 @@ export interface PostListItem {
   summary?: string
   tags?: string[]
   coverImage?: string | null
-  categories?: string[]
+  categories?: (string | { id?: string; name: string; nameEn?: string | null; slug?: string })[]
 }
 
 interface PaginationProps {
@@ -64,8 +64,12 @@ export default function ListLayoutWithTags({
           {displayPosts.length === 0 ? (
             <li className="py-12 text-center text-gray-500 dark:text-gray-400">
               <div className="mx-auto max-w-md rounded-2xl border border-dashed border-gray-300 p-8 dark:border-gray-700">
-                <p className="text-sm font-medium">Chưa có bài viết nào trong mục này / No articles found in this category.</p>
-                <p className="mt-1 text-xs text-gray-400 dark:text-gray-500">Các bài viết mới sẽ sớm được cập nhật.</p>
+                <p className="text-sm font-medium">
+                  Chưa có bài viết nào trong mục này / No articles found in this category.
+                </p>
+                <p className="mt-1 text-xs text-gray-400 dark:text-gray-500">
+                  Các bài viết mới sẽ sớm được cập nhật.
+                </p>
               </div>
             </li>
           ) : (
@@ -97,8 +101,11 @@ export default function ListLayoutWithTags({
                           <time dateTime={date}>{formatDate(date, siteMetadata.locale)}</time>
                           {categories && categories.length > 0 && (
                             <div className="flex flex-wrap gap-1.5">
-                              {categories.map((cat) => (
-                                <CategoryBadge key={cat} name={cat} />
+                              {categories.map((cat, idx) => (
+                                <CategoryBadge
+                                  key={typeof cat === 'object' ? cat.id || cat.slug || idx : cat}
+                                  category={cat}
+                                />
                               ))}
                             </div>
                           )}

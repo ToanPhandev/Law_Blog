@@ -22,7 +22,7 @@ export default async function Page(props: { searchParams?: Promise<{ page?: stri
     summary: (locale === 'en' && post.excerptEn ? post.excerptEn : post.excerpt) || '',
     tags: post.tags.map((t) => t.name),
     coverImage: post.coverImage,
-    categories: post.categories.map((c) => (locale === 'en' && c.nameEn ? c.nameEn : c.name)),
+    categories: post.categories,
   }))
 
   const pagination = {

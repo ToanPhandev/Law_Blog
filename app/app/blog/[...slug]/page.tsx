@@ -119,7 +119,7 @@ export default async function Page(props: { params: Promise<{ slug: string[] }> 
     isEnglishMode: locale === 'en',
     tags: post.tags.map((t) => t.name),
     coverImage: post.coverImage,
-    categories: post.categories.map((c) => (locale === 'en' && c.nameEn ? c.nameEn : c.name)),
+    categories: post.categories,
     viewCount: post.viewCount,
     legalDocs: post.legalDocs,
   }

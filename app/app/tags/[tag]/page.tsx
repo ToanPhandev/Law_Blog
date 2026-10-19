@@ -46,7 +46,7 @@ export default async function TagPage(props: {
     summary: (locale === 'en' && p.excerptEn ? p.excerptEn : p.excerpt) || '',
     tags: p.tags.map((t) => t.name),
     coverImage: p.coverImage,
-    categories: p.categories.map((c) => (locale === 'en' && c.nameEn ? c.nameEn : c.name)),
+    categories: p.categories,
   }))
 
   const pagination = {

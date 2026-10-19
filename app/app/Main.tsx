@@ -17,7 +17,7 @@ interface PostItem {
   summary?: string
   tags?: string[]
   coverImage?: string | null
-  categories?: string[]
+  categories?: (string | { id?: string; name: string; nameEn?: string | null; slug?: string })[]
 }
 
 interface PaginationProps {
@@ -82,8 +82,11 @@ export default function Home({ posts, pagination }: HomeProps) {
                         </time>
                         {categories && categories.length > 0 && (
                           <div className="flex flex-wrap gap-1.5">
-                            {categories.map((cat) => (
-                              <CategoryBadge key={cat} name={cat} />
+                            {categories.map((cat, idx) => (
+                              <CategoryBadge
+                                key={typeof cat === 'object' ? cat.id || cat.slug || idx : cat}
+                                category={cat}
+                              />
                             ))}
                           </div>
                         )}
