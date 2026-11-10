@@ -7,11 +7,25 @@ import { getPostBySlug, incrementPostView } from '@/lib/posts'
 
 export const revalidate = 30
 
+function extractSlug(slugParams?: string[]): string {
+  if (!slugParams || !Array.isArray(slugParams)) return ''
+  const cleanParts = slugParams
+    .map((part) => {
+      try {
+        return decodeURIComponent(part).trim()
+      } catch {
+        return decodeURI(part).trim()
+      }
+    })
+    .filter(Boolean)
+  return cleanParts.join('/')
+}
+
 export async function generateMetadata(props: {
   params: Promise<{ slug: string[] }>
 }): Promise<Metadata | undefined> {
   const params = await props.params
-  const slug = decodeURI(params.slug.join('/'))
+  const slug = extractSlug(params.slug)
   const result = await getPostBySlug(slug)
 
   if (!result?.post) {
@@ -26,26 +40,42 @@ export async function generateMetadata(props: {
   const publishedAt = new Date(post.createdAt).toISOString()
   const modifiedAt = new Date(post.updatedAt).toISOString()
 
+  const siteUrl = siteMetadata.siteUrl.replace(/\/$/, '')
   const rawImage = post.coverImage || siteMetadata.socialBanner
   const imageUrl =
     rawImage.startsWith('http://') || rawImage.startsWith('https://')
       ? rawImage
-      : `${siteMetadata.siteUrl.replace(/\/$/, '')}${rawImage.startsWith('/') ? '' : '/'}${rawImage}`
+      : `${siteUrl}${rawImage.startsWith('/') ? '' : '/'}${rawImage}`
+
+  const cleanTitle = post.title?.trim() || ''
+  const cleanSeoTitle = post.seoTitle?.trim() || ''
+  const cleanTitleEn = post.titleEn?.trim() || ''
+  const cleanSeoTitleEn = post.seoTitleEn?.trim() || ''
 
   const metaTitle =
-    (isEnglish && post.seoTitleEn
-      ? post.seoTitleEn
-      : isEnglish && post.titleEn
-        ? post.titleEn
-        : post.seoTitle) || post.title
+    (isEnglish && cleanSeoTitleEn
+      ? cleanSeoTitleEn
+      : isEnglish && cleanTitleEn
+        ? cleanTitleEn
+        : cleanSeoTitle) ||
+    cleanTitle ||
+    siteMetadata.title
+
+  const cleanExcerpt = post.excerpt?.trim() || ''
+  const cleanSeoDescription = post.seoDescription?.trim() || ''
+  const cleanExcerptEn = post.excerptEn?.trim() || ''
+  const cleanSeoDescriptionEn = post.seoDescriptionEn?.trim() || ''
+
   const metaDescription =
-    (isEnglish && post.seoDescriptionEn
-      ? post.seoDescriptionEn
-      : isEnglish && post.excerptEn
-        ? post.excerptEn
-        : post.seoDescription) ||
-    post.excerpt ||
+    (isEnglish && cleanSeoDescriptionEn
+      ? cleanSeoDescriptionEn
+      : isEnglish && cleanExcerptEn
+        ? cleanExcerptEn
+        : cleanSeoDescription) ||
+    cleanExcerpt ||
     siteMetadata.description
+
+  const postUrl = `${siteUrl}/blog/${post.slug}`
 
   const ogImages = [
     {
@@ -67,9 +97,12 @@ export async function generateMetadata(props: {
       type: 'article',
       publishedTime: publishedAt,
       modifiedTime: modifiedAt,
-      url: `/blog/${post.slug}`,
+      url: postUrl,
       images: ogImages,
       authors: [post.author?.name || siteMetadata.author],
+    },
+    alternates: {
+      canonical: postUrl,
     },
     twitter: {
       card: 'summary_large_image',
@@ -82,7 +115,7 @@ export async function generateMetadata(props: {
 
 export default async function Page(props: { params: Promise<{ slug: string[] }> }) {
   const params = await props.params
-  const slug = decodeURI(params.slug.join('/'))
+  const slug = extractSlug(params.slug)
 
   const result = await getPostBySlug(slug)
   if (!result?.post) {
