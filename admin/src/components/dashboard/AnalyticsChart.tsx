@@ -94,24 +94,25 @@ export function AnalyticsChart({
   // Kích thước SVG
   const width = 800;
   const height = 260;
-  const paddingX = 40;
+  const paddingLeft = 52;
+  const paddingRight = 28;
   const paddingTop = 25;
   const paddingBottom = 35;
-  const chartWidth = width - paddingX * 2;
+  const chartWidth = width - paddingLeft - paddingRight;
   const chartHeight = height - paddingTop - paddingBottom;
 
-  // Tính tọa độ các điểm SVG
+  // Tính tọa độ các điểm SVG theo dạng phân bổ đều (Band/Slot Scale)
   const points = useMemo(() => {
     if (data.length === 0) return [];
+    const totalItems = data.length;
+    const slotWidth = chartWidth / totalItems;
     return data.map((d, index) => {
-      const x =
-        data.length === 1
-          ? paddingX + chartWidth / 2
-          : paddingX + (index / (data.length - 1)) * chartWidth;
+      // Mỗi điểm/cột nằm chính giữa khoảng (slot) của nó
+      const x = paddingLeft + (index + 0.5) * slotWidth;
       const y = paddingTop + chartHeight - (d.views / maxViews) * chartHeight;
       return { x, y, ...d };
     });
-  }, [data, maxViews, chartWidth, chartHeight]);
+  }, [data, maxViews, chartWidth, chartHeight, paddingLeft, paddingTop]);
 
   // Tạo đường dẫn cong SVG mềm mại
   const linePath = useMemo(() => {
@@ -161,9 +162,9 @@ export function AnalyticsChart({
               animate={{ opacity: 1, y: 0, scale: 1 }}
               exit={{ opacity: 0, y: -4, scale: 0.95 }}
               transition={{ duration: 0.15 }}
-              className="inline-flex items-center gap-1.5 text-[11px] font-semibold text-amber-700 dark:text-amber-300 bg-amber-50 dark:bg-amber-950/60 border border-amber-200 dark:border-amber-800/60 px-2.5 py-1 rounded-full shadow-xs"
+              className="inline-flex items-center gap-1.5 text-[11px] font-semibold text-[#0f2942] dark:text-[#f4d48b] bg-[#f0f5fa] dark:bg-[#c29b38]/15 border border-[#0f2942]/20 dark:border-[#c29b38]/40 px-2.5 py-1 rounded-full shadow-xs transition-colors"
             >
-              <Loader2 className="w-3 h-3 animate-spin text-amber-600 dark:text-amber-400" />
+              <Loader2 className="w-3 h-3 animate-spin text-[#0f2942] dark:text-[#f4d48b]" />
               Đang nạp...
             </motion.div>
           )}
@@ -176,7 +177,7 @@ export function AnalyticsChart({
           {/* Khối tiêu đề */}
           <div className="shrink-0">
             <h3 className="font-serif text-lg font-bold text-[#0f2942] dark:text-slate-100 flex items-center gap-2">
-              <BarChart3 className="w-5 h-5 text-[#c29b38] shrink-0" />
+              <BarChart3 className="w-5 h-5 text-[#0f2942] dark:text-[#c29b38] shrink-0 transition-colors" />
               Thống kê lượt đọc theo thời gian
             </h3>
             <p className="text-xs text-gray-500 dark:text-slate-400 mt-1">
@@ -242,8 +243,8 @@ export function AnalyticsChart({
                       title={item.title}
                       className={`relative z-10 flex-1 inline-flex items-center justify-center gap-1.5 py-1.5 text-xs font-semibold rounded-md transition-colors ${
                         isActive
-                          ? "text-[#c29b38]"
-                          : "text-gray-400 hover:text-gray-700 dark:hover:text-slate-300"
+                          ? "text-[#0f2942] dark:text-[#f4d48b]"
+                          : "text-gray-500 dark:text-slate-400 hover:text-gray-800 dark:hover:text-slate-200"
                       }`}
                     >
                       <IconComp className="w-3.5 h-3.5 shrink-0" />
@@ -314,7 +315,7 @@ export function AnalyticsChart({
           >
             <div className="mt-4 p-3.5 sm:p-4 rounded-xl bg-gray-50/70 dark:bg-[#080e15]/60 border border-gray-200/80 dark:border-[#1c2a3a] flex flex-wrap items-center justify-between gap-3">
               <div className="flex items-center gap-2 text-xs font-medium text-gray-600 dark:text-slate-300">
-                <Calendar className="w-4 h-4 text-[#c29b38]" />
+                <Calendar className="w-4 h-4 text-[#0f2942] dark:text-[#c29b38] transition-colors" />
                 <span>Khoảng thời gian thống kê:</span>
               </div>
 
@@ -342,24 +343,53 @@ export function AnalyticsChart({
             <svg
               viewBox={`0 0 ${width} ${height}`}
               className="w-full h-auto overflow-visible"
+              onMouseLeave={() => setHoveredIndex(null)}
             >
               <defs>
-                {/* Gradient vùng phủ cho Line Chart */}
-                <linearGradient id="areaGradient" x1="0" y1="0" x2="0" y2="1">
-                  <stop offset="0%" stopColor="#c29b38" stopOpacity="0.32" />
+                {/* Style điều khiển màu sắc tự động theo Light / Dark mode */}
+                <style>{`
+                  .bar-column-fill { fill: url(#barGradientLight); }
+                  .bar-column-fill-hover { fill: url(#barHoverGradientLight); }
+                  .chart-area-fill { fill: url(#areaGradientLight); }
+                  :where(.dark, .dark *) .bar-column-fill { fill: url(#barGradientDark); }
+                  :where(.dark, .dark *) .bar-column-fill-hover { fill: url(#barHoverGradientDark); }
+                  :where(.dark, .dark *) .chart-area-fill { fill: url(#areaGradientDark); }
+                `}</style>
+
+                {/* Gradient vùng phủ cho Line Chart - SÁNG (Light Mode: Xanh Navy dịu) */}
+                <linearGradient id="areaGradientLight" x1="0" y1="0" x2="0" y2="1">
+                  <stop offset="0%" stopColor="#0f2942" stopOpacity="0.25" />
+                  <stop offset="90%" stopColor="#0f2942" stopOpacity="0.0" />
+                </linearGradient>
+
+                {/* Gradient vùng phủ cho Line Chart - TỐI (Dark Mode: Vàng Kim) */}
+                <linearGradient id="areaGradientDark" x1="0" y1="0" x2="0" y2="1">
+                  <stop offset="0%" stopColor="#f4d48b" stopOpacity="0.3" />
                   <stop offset="90%" stopColor="#c29b38" stopOpacity="0.0" />
                 </linearGradient>
 
-                {/* Gradient cho cột Bar Chart */}
-                <linearGradient id="barGradient" x1="0" y1="0" x2="0" y2="1">
-                  <stop offset="0%" stopColor="#c29b38" stopOpacity="0.95" />
-                  <stop offset="100%" stopColor="#0f2942" stopOpacity="0.85" />
+                {/* Gradient cột Bar Chart - SÁNG (Light Mode: Xanh Navy sang trọng) */}
+                <linearGradient id="barGradientLight" x1="0" y1="0" x2="0" y2="1">
+                  <stop offset="0%" stopColor="#0f2942" stopOpacity="0.95" />
+                  <stop offset="100%" stopColor="#1c456b" stopOpacity="0.85" />
                 </linearGradient>
 
-                {/* Gradient cho cột được hover */}
-                <linearGradient id="barHoverGradient" x1="0" y1="0" x2="0" y2="1">
-                  <stop offset="0%" stopColor="#f59e0b" stopOpacity="1" />
-                  <stop offset="100%" stopColor="#c29b38" stopOpacity="1" />
+                {/* Gradient cột Bar Chart - TỐI (Dark Mode: Vàng Kim Hoàng Gia) */}
+                <linearGradient id="barGradientDark" x1="0" y1="0" x2="0" y2="1">
+                  <stop offset="0%" stopColor="#f4d48b" stopOpacity="0.95" />
+                  <stop offset="100%" stopColor="#c29b38" stopOpacity="0.85" />
+                </linearGradient>
+
+                {/* Gradient cột khi hover - SÁNG (Light Mode: Xanh Royal rực sáng) */}
+                <linearGradient id="barHoverGradientLight" x1="0" y1="0" x2="0" y2="1">
+                  <stop offset="0%" stopColor="#2563eb" stopOpacity="1" />
+                  <stop offset="100%" stopColor="#1d4ed8" stopOpacity="1" />
+                </linearGradient>
+
+                {/* Gradient cột khi hover - TỐI (Dark Mode: Hổ phách ánh kim) */}
+                <linearGradient id="barHoverGradientDark" x1="0" y1="0" x2="0" y2="1">
+                  <stop offset="0%" stopColor="#fbbf24" stopOpacity="1" />
+                  <stop offset="100%" stopColor="#f59e0b" stopOpacity="1" />
                 </linearGradient>
               </defs>
 
@@ -370,9 +400,9 @@ export function AnalyticsChart({
                 return (
                   <g key={i}>
                     <line
-                      x1={paddingX}
+                      x1={paddingLeft}
                       y1={y}
-                      x2={width - paddingX}
+                      x2={width - paddingRight}
                       y2={y}
                       stroke="currentColor"
                       className="text-gray-200 dark:text-[#1c2a3a]/80"
@@ -380,34 +410,32 @@ export function AnalyticsChart({
                       strokeWidth={1}
                     />
                     <text
-                      x={paddingX - 8}
+                      x={paddingLeft - 10}
                       y={y + 3}
                       textAnchor="end"
                       className="text-[10px] fill-gray-400 dark:fill-slate-500 font-mono"
                     >
-                      {valueLabel}
+                      {valueLabel.toLocaleString("vi-VN")}
                     </text>
                   </g>
                 );
               })}
 
-              {/* 3.1 Dạng BIỂU ĐỒ ĐƯỜNG (LINE CHART) */}
+              {/* 3.1 Dạng BIỂU ĐỒ ĐƯỜNG (LINE CHART) - Đồng bộ màu sắc theo Light (Navy) / Dark (Vàng Kim) */}
               {chartType === "line" && (
                 <>
                   <path
                     d={areaPath}
-                    fill="url(#areaGradient)"
-                    className="transition-all duration-300"
+                    className="chart-area-fill fill-[url(#areaGradientLight)] dark:fill-[url(#areaGradientDark)] transition-all duration-300 pointer-events-none"
                   />
 
                   <path
                     d={linePath}
                     fill="none"
-                    stroke="#c29b38"
                     strokeWidth={2.75}
                     strokeLinecap="round"
                     strokeLinejoin="round"
-                    className="transition-all duration-300"
+                    className="stroke-[#0f2942] dark:stroke-[#f4d48b] transition-all duration-300 pointer-events-none"
                   />
 
                   {/* Cột chỉ báo mờ khi hover */}
@@ -417,10 +445,9 @@ export function AnalyticsChart({
                       y1={paddingTop}
                       x2={points[hoveredIndex].x}
                       y2={paddingTop + chartHeight}
-                      stroke="#c29b38"
                       strokeWidth={1.5}
                       strokeDasharray="3 3"
-                      className="opacity-70"
+                      className="stroke-[#0f2942] dark:stroke-[#f4d48b] opacity-60 transition-colors pointer-events-none"
                     />
                   )}
 
@@ -428,25 +455,39 @@ export function AnalyticsChart({
                   {points.map((p, idx) => {
                     const isHovered = hoveredIndex === idx;
                     return (
-                      <g
+                      <circle
                         key={idx}
+                        cx={p.x}
+                        cy={p.y}
+                        r={isHovered ? 6 : 3.5}
+                        className={`transition-all duration-200 drop-shadow-xs pointer-events-none ${
+                          isHovered
+                            ? "fill-[#2563eb] dark:fill-[#fbbf24]"
+                            : "fill-[#0f2942] dark:fill-[#f4d48b]"
+                        }`}
+                        stroke="white"
+                        strokeWidth={2}
+                      />
+                    );
+                  })}
+
+                  {/* Dải cảm ứng dọc (Vertical Slice Hitboxes) bao phủ toàn bộ chiều cao biểu đồ */}
+                  {points.map((p, idx) => {
+                    const totalPoints = points.length;
+                    const slotWidth = chartWidth / totalPoints;
+                    return (
+                      <rect
+                        key={`line-slice-${idx}`}
+                        x={p.x - slotWidth / 2}
+                        y={paddingTop}
+                        width={slotWidth}
+                        height={chartHeight}
+                        fill="transparent"
                         className="cursor-pointer"
                         onMouseEnter={() => setHoveredIndex(idx)}
                         onMouseLeave={() => setHoveredIndex(null)}
                         onTouchStart={() => setHoveredIndex(idx)}
-                      >
-                        <circle cx={p.x} cy={p.y} r={14} fill="transparent" />
-
-                        <circle
-                          cx={p.x}
-                          cy={p.y}
-                          r={isHovered ? 6 : 3.5}
-                          fill={isHovered ? "#f59e0b" : "#c29b38"}
-                          stroke="white"
-                          strokeWidth={2}
-                          className="transition-all duration-200 drop-shadow-xs"
-                        />
-                      </g>
+                      />
                     );
                   })}
                 </>
@@ -457,10 +498,10 @@ export function AnalyticsChart({
                 <g>
                   {points.map((p, idx) => {
                     const totalBars = points.length;
-                    const availableWidth = chartWidth / totalBars;
+                    const slotWidth = chartWidth / totalBars;
                     const barWidth = Math.max(
-                      6,
-                      Math.min(availableWidth * 0.65, 36)
+                      4,
+                      Math.min(slotWidth * 0.58, 36)
                     );
                     const barX = p.x - barWidth / 2;
                     const barHeight = Math.max(
@@ -478,26 +519,27 @@ export function AnalyticsChart({
                         onMouseLeave={() => setHoveredIndex(null)}
                         onTouchStart={() => setHoveredIndex(idx)}
                       >
+                        {/* Hitbox bắt sự kiện toàn bộ chiều rộng slot của cột */}
                         <rect
-                          x={barX - 4}
+                          x={p.x - slotWidth / 2}
                           y={paddingTop}
-                          width={barWidth + 8}
+                          width={slotWidth}
                           height={chartHeight}
                           fill="transparent"
                         />
 
+                        {/* Cột hiển thị dữ liệu - Tự động đổi màu Light (Navy) / Dark (Vàng Kim) */}
                         <rect
                           x={barX}
                           y={barY}
                           width={barWidth}
                           height={barHeight}
-                          rx={3}
-                          fill={
+                          rx={Math.min(3, barWidth / 2)}
+                          className={`transition-all duration-300 ${
                             isHovered
-                              ? "url(#barHoverGradient)"
-                              : "url(#barGradient)"
-                          }
-                          className="transition-all duration-200"
+                              ? "bar-column-fill-hover fill-[url(#barHoverGradientLight)] dark:fill-[url(#barHoverGradientDark)]"
+                              : "bar-column-fill fill-[url(#barGradientLight)] dark:fill-[url(#barGradientDark)]"
+                          }`}
                         />
                       </g>
                     );
@@ -527,16 +569,16 @@ export function AnalyticsChart({
             {/* Tooltip khi hover/chạm */}
             {hoveredIndex !== null && points[hoveredIndex] && (
               <div
-                className="absolute z-20 pointer-events-none -translate-x-1/2 -translate-y-full mb-2 bg-[#0f2942] dark:bg-[#080e15] text-white px-3 py-1.5 rounded-lg shadow-lg border border-[#c29b38]/40 text-center transition-all duration-100"
+                className="absolute z-20 pointer-events-none -translate-x-1/2 -translate-y-full mb-2 bg-[#0f2942] dark:bg-[#080e15] text-white px-3 py-1.5 rounded-lg shadow-lg border border-[#1c456b] dark:border-[#c29b38]/40 text-center transition-all duration-100"
                 style={{
                   left: `${(points[hoveredIndex].x / width) * 100}%`,
                   top: `${(points[hoveredIndex].y / height) * 100}%`,
                 }}
               >
-                <div className="text-[11px] text-gray-300 font-medium whitespace-nowrap">
+                <div className="text-[11px] text-slate-200 dark:text-gray-300 font-medium whitespace-nowrap">
                   {points[hoveredIndex].fullDate}
                 </div>
-                <div className="text-xs font-bold text-[#f4d48b] whitespace-nowrap">
+                <div className="text-xs font-bold text-white dark:text-[#f4d48b] whitespace-nowrap">
                   {points[hoveredIndex].views.toLocaleString("vi-VN")} lượt đọc
                 </div>
               </div>
