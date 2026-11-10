@@ -219,19 +219,24 @@ export default async function DashboardPage() {
           {categoryStats.map((item, index) => {
             const percentage = totalCategoryViews > 0 ? Math.round((item.viewCount / totalCategoryViews) * 100) : 0;
             return (
-              <div
+              <Link
                 key={item.slug}
-                className="p-4 rounded-xl border border-gray-100 dark:border-[#1c2a3a]/80 bg-[#f8fafc]/60 dark:bg-[#080e15]/40 hover:border-[#0f2942]/30 dark:hover:border-[#c29b38]/40 transition-colors"
+                href={`/dashboard/posts?category=${item.slug}`}
+                title={`Xem danh sách bài viết thuộc chuyên mục "${item.name}"`}
+                className="group p-4 rounded-xl border border-gray-100 dark:border-[#1c2a3a]/80 bg-[#f8fafc]/60 dark:bg-[#080e15]/40 hover:border-[#0f2942]/50 dark:hover:border-[#c29b38]/60 hover:bg-white dark:hover:bg-[#0f1a26] hover:shadow-md hover:shadow-[#0f2942]/5 dark:hover:shadow-black/30 transition-all duration-200 block"
               >
                 <div className="flex items-start justify-between gap-3">
                   <div className="flex items-center gap-2.5 min-w-0">
-                    <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-lg border border-[#0f2942]/20 bg-[#f0f5fa] dark:border-[#c29b38]/40 dark:bg-[#c29b38]/15 text-xs font-bold text-[#0f2942] dark:text-[#f4d48b] transition-colors">
+                    <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-lg border border-[#0f2942]/20 bg-[#f0f5fa] dark:border-[#c29b38]/40 dark:bg-[#c29b38]/15 text-xs font-bold text-[#0f2942] dark:text-[#f4d48b] group-hover:scale-105 transition-transform">
                       {index + 1}
                     </span>
                     <div className="min-w-0">
-                      <h4 className="text-sm font-bold text-[#0f2942] dark:text-slate-100 truncate">
-                        {item.name}
-                      </h4>
+                      <div className="flex items-center gap-1.5">
+                        <h4 className="text-sm font-bold text-[#0f2942] dark:text-slate-100 group-hover:text-[#1d4ed8] dark:group-hover:text-[#f4d48b] transition-colors truncate">
+                          {item.name}
+                        </h4>
+                        <ArrowRight className="w-3.5 h-3.5 text-gray-400 group-hover:text-[#0f2942] dark:group-hover:text-[#f4d48b] opacity-0 -translate-x-1 group-hover:opacity-100 group-hover:translate-x-0 transition-all shrink-0" />
+                      </div>
                       <span className="text-xs text-gray-500 dark:text-slate-400">
                         {item.postCount} bài viết đã xuất bản
                       </span>
@@ -254,7 +259,7 @@ export default async function DashboardPage() {
                     style={{ width: `${Math.max(percentage, item.postCount > 0 ? 5 : 0)}%` }}
                   />
                 </div>
-              </div>
+              </Link>
             );
           })}
         </div>
