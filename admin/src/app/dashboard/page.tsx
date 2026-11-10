@@ -1,6 +1,6 @@
 import { auth } from "@/auth";
 import { prisma } from "@law-blog/database";
-import { Users, FileText, Scale, TrendingUp, Eye, BarChart3, ArrowRight, FolderOpen, BookOpen } from "lucide-react";
+import { Users, FileText, Scale, TrendingUp, Eye, BarChart3, ArrowRight, FolderOpen, BookOpen, Plus } from "lucide-react";
 import Link from "next/link";
 import { AnalyticsChart } from "@/components/dashboard/AnalyticsChart";
 import { getViewStatsAction } from "@/app/actions/stats";
@@ -176,7 +176,7 @@ export default async function DashboardPage() {
             </div>
           </div>
           <div className="flex flex-col min-w-0">
-            <span className="font-serif text-lg font-bold text-[#0f2942] dark:text-[#f4d48b] truncate" title={topCategory.name}>
+            <span className="font-serif text-base sm:text-lg font-bold text-[#0f2942] dark:text-[#f4d48b] break-words leading-snug" title={topCategory.name}>
               {topCategory.viewCount > 0 ? topCategory.name : "Đang cập nhật"}
             </span>
             <span className="text-xs font-semibold text-emerald-600 dark:text-emerald-400 mt-1">
@@ -226,29 +226,31 @@ export default async function DashboardPage() {
                 className="group p-4 rounded-xl border border-gray-100 dark:border-[#1c2a3a]/80 bg-[#f8fafc]/60 dark:bg-[#080e15]/40 hover:border-[#0f2942]/50 dark:hover:border-[#c29b38]/60 hover:bg-white dark:hover:bg-[#0f1a26] hover:shadow-md hover:shadow-[#0f2942]/5 dark:hover:shadow-black/30 transition-all duration-200 block"
               >
                 <div className="flex items-start justify-between gap-3">
-                  <div className="flex items-center gap-2.5 min-w-0">
-                    <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-lg border border-[#0f2942]/20 bg-[#f0f5fa] dark:border-[#c29b38]/40 dark:bg-[#c29b38]/15 text-xs font-bold text-[#0f2942] dark:text-[#f4d48b] group-hover:scale-105 transition-transform">
+                  <div className="flex items-start gap-2.5 min-w-0 flex-1">
+                    <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-lg border border-[#0f2942]/20 bg-[#f0f5fa] dark:border-[#c29b38]/40 dark:bg-[#c29b38]/15 text-xs font-bold text-[#0f2942] dark:text-[#f4d48b] group-hover:scale-105 transition-transform mt-0.5">
                       {index + 1}
                     </span>
-                    <div className="min-w-0">
-                      <div className="flex items-center gap-1.5">
-                        <h4 className="text-sm font-bold text-[#0f2942] dark:text-slate-100 group-hover:text-[#1d4ed8] dark:group-hover:text-[#f4d48b] transition-colors truncate">
-                          {item.name}
-                        </h4>
-                        <ArrowRight className="w-3.5 h-3.5 text-gray-400 group-hover:text-[#0f2942] dark:group-hover:text-[#f4d48b] opacity-0 -translate-x-1 group-hover:opacity-100 group-hover:translate-x-0 transition-all shrink-0" />
-                      </div>
-                      <span className="text-xs text-gray-500 dark:text-slate-400">
+                    <div className="min-w-0 flex-1">
+                      <h4 className="text-sm font-bold text-[#0f2942] dark:text-slate-100 group-hover:text-[#1d4ed8] dark:group-hover:text-[#f4d48b] transition-colors break-words leading-snug">
+                        {item.name}
+                      </h4>
+                      <span className="text-xs text-gray-500 dark:text-slate-400 mt-1 block">
                         {item.postCount} bài viết đã xuất bản
                       </span>
                     </div>
                   </div>
-                  <div className="text-right shrink-0">
-                    <span className="font-serif text-base font-bold text-[#0f2942] dark:text-[#f4d48b]">
-                      {item.viewCount.toLocaleString("vi-VN")}
-                    </span>
-                    <span className="block text-[11px] text-gray-400 dark:text-slate-500">
-                      lượt xem ({percentage}%)
-                    </span>
+                  <div className="flex items-center gap-2 shrink-0">
+                    <div className="text-right">
+                      <span className="font-serif text-base font-bold text-[#0f2942] dark:text-[#f4d48b] block">
+                        {item.viewCount.toLocaleString("vi-VN")}
+                      </span>
+                      <span className="block text-[11px] text-gray-400 dark:text-slate-500">
+                        lượt xem ({percentage}%)
+                      </span>
+                    </div>
+                    <div className="p-1 rounded-lg bg-gray-100 dark:bg-[#1c2a3a] text-gray-400 dark:text-slate-400 group-hover:text-[#0f2942] dark:group-hover:text-[#f4d48b] group-hover:bg-[#f0f5fa] dark:group-hover:bg-[#c29b38]/20 transition-all">
+                      <ArrowRight className="w-3.5 h-3.5 group-hover:translate-x-0.5 transition-transform" />
+                    </div>
                   </div>
                 </div>
 
@@ -279,9 +281,10 @@ export default async function DashboardPage() {
           </div>
           <Link
             href="/dashboard/posts/new"
-            className="hidden sm:inline-flex items-center gap-1.5 bg-[#0f2942] hover:bg-[#163a5c] text-white dark:bg-[#c29b38] dark:hover:bg-[#e5c058] dark:text-[#080e15] px-3 py-1.5 rounded-lg text-xs font-semibold transition-all shadow-xs shrink-0"
+            className="inline-flex items-center gap-1.5 bg-[#0f2942] hover:bg-[#163a5c] text-white dark:bg-[#c29b38] dark:hover:bg-[#e5c058] dark:text-[#080e15] px-2.5 sm:px-3 py-1.5 rounded-lg text-xs font-semibold transition-all shadow-xs shrink-0 cursor-pointer"
           >
-            Soạn bài mới
+            <Plus className="w-3.5 h-3.5" />
+            <span>Soạn bài mới</span>
           </Link>
         </div>
 

@@ -96,8 +96,178 @@ export function UserTable({
   };
 
   return (
-    <div className="overflow-x-auto">
-      <table className="w-full text-left text-sm">
+    <div>
+      {/* 1. GIAO DIỆN THẺ THÀNH VIÊN DI ĐỘNG (MOBILE USER CARDS - < md) */}
+      <div className="block md:hidden divide-y divide-gray-100 dark:divide-[#1c2a3a]">
+        {userList.map((user) => {
+          const isMe = user.id === currentUserId;
+          const isRootSuperAdmin = user.email.toLowerCase() === ROOT_SUPERADMIN_EMAIL.toLowerCase();
+
+          return (
+            <div key={user.id} className="p-4 space-y-3 bg-white dark:bg-[#0f1a26] hover:bg-gray-50/50 dark:hover:bg-[#1c2a3a]/40 transition-colors">
+              <div className="flex items-start gap-3">
+                <div className="w-10 h-10 rounded-full bg-[#f0f5fa] dark:bg-[#1c2a3a] border border-[#0f2942]/15 dark:border-[#c29b38]/30 flex items-center justify-center shrink-0">
+                  {user.role === "SUPERADMIN" ? (
+                    <ShieldAlert className="w-5 h-5 text-[#0f2942] dark:text-[#f4d48b]" />
+                  ) : (
+                    <UserIcon className="w-5 h-5 text-gray-500 dark:text-slate-400" />
+                  )}
+                </div>
+                <div className="flex-1 min-w-0">
+                  <div className="font-semibold text-gray-900 dark:text-slate-50 flex items-center gap-1.5 flex-wrap">
+                    <span className="truncate">{user.name || "Chưa cập nhật"}</span>
+                    {isMe && (
+                      <span className="px-1.5 py-0.5 rounded text-[10px] font-bold bg-[#0f2942] dark:bg-[#c29b38] text-white dark:text-[#080e15] tracking-widest uppercase">
+                        Bạn
+                      </span>
+                    )}
+                  </div>
+                  <div className="text-gray-500 dark:text-slate-400 text-xs truncate mt-0.5">{user.email}</div>
+                  <div className="text-gray-400 dark:text-slate-500 text-[11px] mt-1">
+                    Đăng ký: {new Date(user.createdAt).toLocaleDateString("vi-VN")}
+                  </div>
+                </div>
+              </div>
+
+              {/* Vai trò & Trạng thái */}
+              <div className="flex items-center justify-between gap-2 pt-2 border-t border-gray-100 dark:border-[#1c2a3a]">
+                {/* Chọn vai trò */}
+                <div>
+                  {isSuperAdmin && !isMe && !isRootSuperAdmin ? (
+                    <DropdownMenu>
+                      <DropdownMenuTrigger asChild>
+                        <button
+                          type="button"
+                          disabled={loadingId === user.id}
+                          className="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-xs font-medium border border-gray-200 dark:border-[#1c2a3a] bg-white dark:bg-[#0f1a26] text-gray-800 dark:text-slate-200 hover:bg-gray-50 dark:hover:bg-[#152333] transition-all shadow-2xs cursor-pointer"
+                        >
+                          {loadingId === user.id ? (
+                            <Loader2 className="w-3.5 h-3.5 animate-spin text-[#c29b38]" />
+                          ) : user.role === "SUPERADMIN" ? (
+                            <ShieldAlert className="w-3.5 h-3.5 text-[#0f2942] dark:text-[#f4d48b]" />
+                          ) : (
+                            <UserIcon className="w-3.5 h-3.5 text-gray-500 dark:text-slate-400" />
+                          )}
+                          <span>{user.role === "SUPERADMIN" ? "Quản trị viên" : "Tác giả"}</span>
+                          <ChevronDown className="w-3 h-3 text-gray-400 ml-0.5" />
+                        </button>
+                      </DropdownMenuTrigger>
+                      <DropdownMenuContent align="start" className="w-44 bg-white dark:bg-[#0f1a26] border border-gray-200 dark:border-[#1c2a3a] p-1.5 rounded-xl shadow-lg">
+                        <DropdownMenuItem
+                          onClick={() => {
+                            if (user.role !== "AUTHOR") handleRoleChange(user.id, "AUTHOR");
+                          }}
+                          className={`flex items-center justify-between px-3 py-2 text-xs rounded-lg cursor-pointer ${
+                            user.role === "AUTHOR"
+                              ? "bg-[#0f2942]/10 dark:bg-[#f4d48b]/10 text-[#0f2942] dark:text-[#f4d48b] font-semibold"
+                              : "text-gray-700 dark:text-slate-300"
+                          }`}
+                        >
+                          <div className="flex items-center gap-2">
+                            <UserIcon className="w-4 h-4 text-gray-500 dark:text-slate-400" />
+                            <span>Tác giả</span>
+                          </div>
+                          {user.role === "AUTHOR" && <Check className="w-3.5 h-3.5 text-[#0f2942] dark:text-[#f4d48b]" />}
+                        </DropdownMenuItem>
+                        <DropdownMenuItem
+                          onClick={() => {
+                            if (user.role !== "SUPERADMIN") handleRoleChange(user.id, "SUPERADMIN");
+                          }}
+                          className={`flex items-center justify-between px-3 py-2 text-xs rounded-lg cursor-pointer ${
+                            user.role === "SUPERADMIN"
+                              ? "bg-[#0f2942]/10 dark:bg-[#f4d48b]/10 text-[#0f2942] dark:text-[#f4d48b] font-semibold"
+                              : "text-gray-700 dark:text-slate-300"
+                          }`}
+                        >
+                          <div className="flex items-center gap-2">
+                            <ShieldAlert className="w-4 h-4 text-[#0f2942] dark:text-[#f4d48b]" />
+                            <span>Quản trị viên</span>
+                          </div>
+                          {user.role === "SUPERADMIN" && <Check className="w-3.5 h-3.5 text-[#0f2942] dark:text-[#f4d48b]" />}
+                        </DropdownMenuItem>
+                      </DropdownMenuContent>
+                    </DropdownMenu>
+                  ) : (
+                    <span className="inline-flex items-center gap-1.5 text-xs font-semibold text-gray-800 dark:text-slate-200 bg-[#f0f5fa] dark:bg-[#1c2a3a] px-2.5 py-1 rounded-lg border border-gray-200/80 dark:border-[#1c2a3a]">
+                      {isRootSuperAdmin ? "Quản trị viên tối cao" : user.role === "SUPERADMIN" ? "Quản trị viên" : "Tác giả"}
+                    </span>
+                  )}
+                </div>
+
+                {/* Badge trạng thái */}
+                <div>
+                  {user.status === "APPROVED" && (
+                    <div className="flex items-center gap-1 text-[11px] font-semibold text-emerald-700 dark:text-emerald-400 bg-emerald-50 dark:bg-emerald-500/10 border border-emerald-200 dark:border-emerald-500/20 px-2.5 py-1 rounded-md">
+                      <Check className="w-3 h-3" /> Đã duyệt
+                    </div>
+                  )}
+                  {user.status === "PENDING" && (
+                    <div className="flex items-center gap-1 text-[11px] font-semibold text-amber-700 dark:text-amber-400 bg-amber-50 dark:bg-amber-500/10 border border-amber-200 dark:border-amber-500/20 px-2.5 py-1 rounded-md">
+                      Chờ duyệt
+                    </div>
+                  )}
+                  {user.status === "LOCKED" && (
+                    <div className="flex items-center gap-1 text-[11px] font-semibold text-red-700 dark:text-red-400 bg-red-50 dark:bg-red-500/10 border border-red-200 dark:border-red-500/20 px-2.5 py-1 rounded-md">
+                      Đã khóa
+                    </div>
+                  )}
+                  {user.status === "BANNED" && (
+                    <div className="flex items-center gap-1 text-[11px] font-semibold text-rose-800 dark:text-rose-400 bg-rose-50 dark:bg-rose-950/40 border border-rose-300 dark:border-rose-800 px-2.5 py-1 rounded-md">
+                      Bị cấm
+                    </div>
+                  )}
+                </div>
+              </div>
+
+              {/* Nút hành động cho SuperAdmin trên Mobile */}
+              {isSuperAdmin && !isRootSuperAdmin && !isMe && (
+                <div className="pt-2">
+                  {user.status === "PENDING" ? (
+                    <Button
+                      size="sm"
+                      disabled={loadingId === user.id}
+                      onClick={() => handleStatusChange(user.id, "APPROVED")}
+                      className="w-full bg-[#0f2942] hover:bg-[#163a5c] text-white dark:bg-[#c29b38] dark:hover:bg-[#d6ad44] dark:text-[#080e15] font-semibold text-xs cursor-pointer shadow-xs"
+                    >
+                      {loadingId === user.id ? "Đang xử lý..." : "Phê duyệt tài khoản"}
+                    </Button>
+                  ) : user.status === "LOCKED" || user.status === "BANNED" ? (
+                    <Button
+                      size="sm"
+                      disabled={loadingId === user.id}
+                      onClick={() => handleStatusChange(user.id, "APPROVED")}
+                      className="w-full bg-emerald-600 hover:bg-emerald-700 text-white font-semibold text-xs"
+                    >
+                      <Check className="w-4 h-4 mr-1" /> Mở khóa hoạt động
+                    </Button>
+                  ) : (
+                    <Button
+                      variant="outline"
+                      size="sm"
+                      disabled={loadingId === user.id}
+                      onClick={() => handleStatusChange(user.id, "LOCKED")}
+                      className="w-full text-red-600 dark:text-red-400 hover:text-red-700 dark:hover:text-red-300 hover:bg-red-50 dark:hover:bg-red-500/10 border-gray-200 dark:border-slate-700 text-xs"
+                    >
+                      <X className="w-4 h-4 mr-1" /> Tạm khóa tài khoản
+                    </Button>
+                  )}
+                </div>
+              )}
+            </div>
+          );
+        })}
+
+        {userList.length === 0 && (
+          <div className="px-6 py-12 text-center text-gray-500 dark:text-slate-500">
+            <UserIcon className="w-10 h-10 text-gray-200 dark:text-slate-700 mb-3 mx-auto" />
+            <p>Chưa có người dùng nào trong hệ thống.</p>
+          </div>
+        )}
+      </div>
+
+      {/* 2. GIAO DIỆN BẢNG DESKTOP (Từ md trở lên) */}
+      <div className="hidden md:block overflow-x-auto">
+        <table className="w-full text-left text-sm">
         <thead className="bg-gray-50/80 dark:bg-[#080e15]/60 border-b border-gray-200 dark:border-[#1c2a3a] text-xs text-gray-500 dark:text-slate-400 uppercase tracking-wider font-semibold">
           <tr>
             <th className="px-6 py-4">Thành viên</th>
@@ -302,6 +472,7 @@ export function UserTable({
           )}
         </tbody>
       </table>
+      </div>
     </div>
   );
 }

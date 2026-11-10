@@ -94,8 +94,8 @@ export function AnalyticsChart({
   // Kích thước SVG
   const width = 800;
   const height = 260;
-  const paddingLeft = 52;
-  const paddingRight = 28;
+  const paddingLeft = 24;
+  const paddingRight = 24;
   const paddingTop = 25;
   const paddingBottom = 35;
   const chartWidth = width - paddingLeft - paddingRight;
@@ -153,144 +153,72 @@ export function AnalyticsChart({
 
   return (
     <div className="relative bg-white dark:bg-[#0f1a26] rounded-xl shadow-sm shadow-black/5 dark:shadow-black/20 border border-gray-200 dark:border-[#1c2a3a] p-4 sm:p-6 transition-colors">
-      {/* Huy hiệu trạng thái "Đang nạp..." cố định ở góc trên bên phải */}
-      <div className="absolute top-4 right-4 sm:top-5 sm:right-6 pointer-events-none z-20">
-        <AnimatePresence>
-          {isPending && (
-            <motion.div
-              initial={{ opacity: 0, y: -4, scale: 0.95 }}
-              animate={{ opacity: 1, y: 0, scale: 1 }}
-              exit={{ opacity: 0, y: -4, scale: 0.95 }}
-              transition={{ duration: 0.15 }}
-              className="inline-flex items-center gap-1.5 text-[11px] font-semibold text-[#0f2942] dark:text-[#f4d48b] bg-[#f0f5fa] dark:bg-[#c29b38]/15 border border-[#0f2942]/20 dark:border-[#c29b38]/40 px-2.5 py-1 rounded-full shadow-xs transition-colors"
-            >
-              <Loader2 className="w-3 h-3 animate-spin text-[#0f2942] dark:text-[#f4d48b]" />
-              Đang nạp...
-            </motion.div>
-          )}
-        </AnimatePresence>
-      </div>
-
-      {/* 1. Header: Tiêu đề bên trái, Cụm công cụ điều khiển bên phải */}
-      <div className="flex flex-col xl:flex-row xl:items-center justify-between gap-4 sm:gap-5 pb-5 border-b border-gray-100 dark:border-[#1c2a3a]">
-        <div className="flex flex-col md:flex-row md:items-center gap-4 sm:gap-5 md:gap-7">
-          {/* Khối tiêu đề */}
-          <div className="shrink-0">
-            <h3 className="font-serif text-lg font-bold text-[#0f2942] dark:text-slate-100 flex items-center gap-2">
+      {/* 1. Header: Tiêu đề & Trạng thái tải + Cụm công cụ điều khiển */}
+      <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4 sm:gap-5 pb-5 border-b border-gray-100 dark:border-[#1c2a3a]">
+        {/* Khối tiêu đề & Trạng thái tải: In-flow, tự co giãn, tuyệt đối không bao giờ đè chữ */}
+        <div className="min-w-0 flex-1">
+          <div className="flex items-start sm:items-center justify-between gap-3">
+            <h3 className="font-serif text-base sm:text-lg font-bold text-[#0f2942] dark:text-slate-100 flex items-center gap-2 min-w-0 flex-1">
               <BarChart3 className="w-5 h-5 text-[#0f2942] dark:text-[#c29b38] shrink-0 transition-colors" />
-              Thống kê lượt đọc theo thời gian
+              <span className="break-words leading-snug">Thống kê lượt đọc theo thời gian</span>
             </h3>
-            <p className="text-xs text-gray-500 dark:text-slate-400 mt-1">
-              Tổng cộng:{" "}
-              <span className="font-bold text-[#0f2942] dark:text-[#f4d48b]">
-                {totalViews.toLocaleString("vi-VN")} lượt đọc
-              </span>{" "}
-              trong giai đoạn này.
-            </p>
+
+            {/* Huy hiệu nạp dữ liệu: Nằm gọn gàng bên phải tiêu đề trong cùng hàng flex */}
+            <div className="shrink-0 h-6 flex items-center mt-0.5 sm:mt-0">
+              <AnimatePresence>
+                {isPending && (
+                  <motion.div
+                    initial={{ opacity: 0, scale: 0.9 }}
+                    animate={{ opacity: 1, scale: 1 }}
+                    exit={{ opacity: 0, scale: 0.9 }}
+                    transition={{ duration: 0.15 }}
+                    className="inline-flex items-center gap-1.5 text-[11px] font-semibold text-[#0f2942] dark:text-[#f4d48b] bg-[#f0f5fa] dark:bg-[#c29b38]/15 border border-[#0f2942]/20 dark:border-[#c29b38]/40 px-2.5 py-1 rounded-full shadow-2xs transition-colors shrink-0 whitespace-nowrap"
+                  >
+                    <Loader2 className="w-3 h-3 animate-spin text-[#0f2942] dark:text-[#f4d48b] shrink-0" />
+                    <span>Đang nạp...</span>
+                  </motion.div>
+                )}
+              </AnimatePresence>
+            </div>
           </div>
 
-          {/* Cụm công cụ điều khiển: Tối ưu chống tràn trên Mobile, giữ nguyên thẳng mép trên Desktop */}
-          <div className="flex flex-col gap-2.5 w-full sm:w-[420px]">
-            {/* HÀNG 1: [Toàn trang | Bài của tôi] + [Đường | Cột]
-                Trên mobile: Chia thành 2 cột cân xứng hoặc xếp gọn gàng 100% width, không bị tràn ra ngoài */}
-            <div className="grid grid-cols-1 sm:flex sm:items-center gap-2 sm:gap-2.5 w-full">
-              {/* Ô 1: Phạm vi */}
-              <div className="relative flex items-center p-1 rounded-lg bg-gray-100 dark:bg-[#080e15] border border-gray-200/60 dark:border-[#1c2a3a] w-full sm:w-auto sm:shrink-0">
-                {[
-                  { id: "all", label: "Toàn trang", icon: Globe },
-                  { id: "mine", label: "Bài của tôi", icon: User },
-                ].map((item) => {
-                  const isActive = scope === item.id;
-                  const IconComp = item.icon;
-                  return (
-                    <button
-                      key={item.id}
-                      type="button"
-                      onClick={() => setScope(item.id as "all" | "mine")}
-                      className={`relative z-10 flex-1 sm:flex-initial inline-flex items-center justify-center gap-1.5 px-3 py-1.5 text-xs font-semibold rounded-md transition-colors ${
-                        isActive
-                          ? "text-[#0f2942] dark:text-[#f4d48b]"
-                          : "text-gray-500 dark:text-slate-400 hover:text-gray-800 dark:hover:text-slate-200"
-                      }`}
-                    >
-                      <IconComp className="w-3.5 h-3.5 shrink-0" />
-                      <span>{item.label}</span>
-                      {isActive && (
-                        <motion.div
-                          layoutId="scopePill"
-                          transition={{ type: "spring", stiffness: 450, damping: 35 }}
-                          className="absolute inset-0 z-[-1] bg-white dark:bg-[#0f2942] rounded-md shadow-xs"
-                        />
-                      )}
-                    </button>
-                  );
-                })}
-              </div>
+          <p className="text-xs text-gray-500 dark:text-slate-400 mt-1">
+            Tổng cộng:{" "}
+            <span className="font-bold text-[#0f2942] dark:text-[#f4d48b]">
+              {totalViews.toLocaleString("vi-VN")} lượt đọc
+            </span>{" "}
+            trong giai đoạn này.
+          </p>
+        </div>
 
-              {/* Ô 2: Loại biểu đồ (Đường ↔ Cột) */}
-              <div className="relative flex items-center p-1 rounded-lg bg-gray-100 dark:bg-[#080e15] border border-gray-200/60 dark:border-[#1c2a3a] w-full sm:flex-1">
-                {[
-                  { id: "line", label: "Đường", title: "Biểu đồ Đường", icon: TrendingUp },
-                  { id: "bar", label: "Cột", title: "Biểu đồ Cột", icon: BarChart3 },
-                ].map((item) => {
-                  const isActive = chartType === item.id;
-                  const IconComp = item.icon;
-                  return (
-                    <button
-                      key={item.id}
-                      type="button"
-                      onClick={() => setChartType(item.id as "line" | "bar")}
-                      title={item.title}
-                      className={`relative z-10 flex-1 inline-flex items-center justify-center gap-1.5 py-1.5 text-xs font-semibold rounded-md transition-colors ${
-                        isActive
-                          ? "text-[#0f2942] dark:text-[#f4d48b]"
-                          : "text-gray-500 dark:text-slate-400 hover:text-gray-800 dark:hover:text-slate-200"
-                      }`}
-                    >
-                      <IconComp className="w-3.5 h-3.5 shrink-0" />
-                      <span>{item.label}</span>
-                      {isActive && (
-                        <motion.div
-                          layoutId="chartTypePill"
-                          transition={{ type: "spring", stiffness: 450, damping: 35 }}
-                          className="absolute inset-0 z-[-1] bg-white dark:bg-[#0f2942] rounded-md shadow-xs"
-                        />
-                      )}
-                    </button>
-                  );
-                })}
-              </div>
-            </div>
-
-            {/* HÀNG 2: Mốc thời gian - chữ và lề tự co giãn linh hoạt theo màn hình */}
-            <div className="relative inline-flex p-1 rounded-lg bg-gray-100 dark:bg-[#080e15] border border-gray-200/60 dark:border-[#1c2a3a] w-full">
+        {/* Cụm công cụ điều khiển: Tối ưu theo từng loại màn hình */}
+        <div className="flex flex-col gap-2.5 w-full lg:w-[420px] shrink-0">
+          {/* HÀNG 1: [Toàn trang | Bài của tôi] + [Đường | Cột] - Chia 50/50 trên Mobile */}
+          <div className="grid grid-cols-2 sm:flex sm:items-center gap-2 sm:gap-2.5 w-full">
+            {/* Ô 1: Phạm vi */}
+            <div className="relative flex items-center p-1 rounded-lg bg-gray-100 dark:bg-[#080e15] border border-gray-200/60 dark:border-[#1c2a3a] w-full sm:w-auto sm:shrink-0">
               {[
-                { id: "7d", label: "7 ngày" },
-                { id: "30d", label: "30 ngày" },
-                { id: "12m", label: "12 tháng" },
-                { id: "custom", label: "Tùy chỉnh" },
-              ].map((t) => {
-                const isActive = period === t.id;
+                { id: "all", label: "Toàn trang", icon: Globe },
+                { id: "mine", label: "Bài của tôi", icon: User },
+              ].map((item) => {
+                const isActive = scope === item.id;
+                const IconComp = item.icon;
                 return (
                   <button
-                    key={t.id}
+                    key={item.id}
                     type="button"
-                    onClick={() => {
-                      setPeriod(t.id as any);
-                      if (t.id === "custom") {
-                        fetchData("custom", scope, customRange.startDate, customRange.endDate);
-                      }
-                    }}
-                    className={`relative z-10 flex-1 text-center px-1 sm:px-3 py-1.5 text-[11px] sm:text-xs font-semibold rounded-md transition-colors whitespace-nowrap ${
+                    onClick={() => setScope(item.id as "all" | "mine")}
+                    className={`relative z-10 flex-1 sm:flex-initial inline-flex items-center justify-center gap-1.5 px-2.5 sm:px-3 py-1.5 text-xs font-semibold rounded-md transition-colors ${
                       isActive
                         ? "text-[#0f2942] dark:text-[#f4d48b]"
                         : "text-gray-500 dark:text-slate-400 hover:text-gray-800 dark:hover:text-slate-200"
                     }`}
                   >
-                    {t.label}
+                    <IconComp className="w-3.5 h-3.5 shrink-0" />
+                    <span>{item.label}</span>
                     {isActive && (
                       <motion.div
-                        layoutId="periodPill"
+                        layoutId="scopePill"
                         transition={{ type: "spring", stiffness: 450, damping: 35 }}
                         className="absolute inset-0 z-[-1] bg-white dark:bg-[#0f2942] rounded-md shadow-xs"
                       />
@@ -299,6 +227,78 @@ export function AnalyticsChart({
                 );
               })}
             </div>
+
+            {/* Ô 2: Loại biểu đồ (Đường ↔ Cột) */}
+            <div className="relative flex items-center p-1 rounded-lg bg-gray-100 dark:bg-[#080e15] border border-gray-200/60 dark:border-[#1c2a3a] w-full sm:flex-1">
+              {[
+                { id: "line", label: "Đường", title: "Biểu đồ Đường", icon: TrendingUp },
+                { id: "bar", label: "Cột", title: "Biểu đồ Cột", icon: BarChart3 },
+              ].map((item) => {
+                const isActive = chartType === item.id;
+                const IconComp = item.icon;
+                return (
+                  <button
+                    key={item.id}
+                    type="button"
+                    onClick={() => setChartType(item.id as "line" | "bar")}
+                    title={item.title}
+                    className={`relative z-10 flex-1 inline-flex items-center justify-center gap-1.5 py-1.5 text-xs font-semibold rounded-md transition-colors ${
+                      isActive
+                        ? "text-[#0f2942] dark:text-[#f4d48b]"
+                        : "text-gray-500 dark:text-slate-400 hover:text-gray-800 dark:hover:text-slate-200"
+                    }`}
+                  >
+                    <IconComp className="w-3.5 h-3.5 shrink-0" />
+                    <span>{item.label}</span>
+                    {isActive && (
+                      <motion.div
+                        layoutId="chartTypePill"
+                        transition={{ type: "spring", stiffness: 450, damping: 35 }}
+                        className="absolute inset-0 z-[-1] bg-white dark:bg-[#0f2942] rounded-md shadow-xs"
+                      />
+                    )}
+                  </button>
+                );
+              })}
+            </div>
+          </div>
+
+          {/* HÀNG 2: Mốc thời gian - chữ và lề tự co giãn linh hoạt theo màn hình */}
+          <div className="relative inline-flex p-1 rounded-lg bg-gray-100 dark:bg-[#080e15] border border-gray-200/60 dark:border-[#1c2a3a] w-full">
+            {[
+              { id: "7d", label: "7 ngày" },
+              { id: "30d", label: "30 ngày" },
+              { id: "12m", label: "12 tháng" },
+              { id: "custom", label: "Tùy chỉnh" },
+            ].map((t) => {
+              const isActive = period === t.id;
+              return (
+                <button
+                  key={t.id}
+                  type="button"
+                  onClick={() => {
+                    setPeriod(t.id as any);
+                    if (t.id === "custom") {
+                      fetchData("custom", scope, customRange.startDate, customRange.endDate);
+                    }
+                  }}
+                  className={`relative z-10 flex-1 text-center px-1 sm:px-3 py-1.5 text-[11px] sm:text-xs font-semibold rounded-md transition-colors whitespace-nowrap ${
+                    isActive
+                      ? "text-[#0f2942] dark:text-[#f4d48b]"
+                      : "text-gray-500 dark:text-slate-400 hover:text-gray-800 dark:hover:text-slate-200"
+                  }`}
+                >
+                  {t.label}
+                  {isActive && (
+                    <motion.div
+                      layoutId="periodPill"
+                      transition={{ type: "spring", stiffness: 450, damping: 35 }}
+                      className="absolute inset-0 z-[-1] bg-white dark:bg-[#0f2942] rounded-md shadow-xs"
+                    />
+                  )}
+                </button>
+              );
+            })}
           </div>
         </div>
       </div>
@@ -331,95 +331,110 @@ export function AnalyticsChart({
         )}
       </AnimatePresence>
 
-      {/* 3. Khu vực Biểu đồ SVG mượt mà */}
-      <div className="relative mt-6 w-full overflow-x-auto select-none">
-        {data.length === 0 ? (
-          <div className="flex flex-col items-center justify-center py-16 text-gray-400 dark:text-slate-500 text-xs">
-            <Calendar className="w-10 h-10 mb-2 stroke-1 opacity-50" />
-            <span>Chưa có dữ liệu lượt xem trong giai đoạn này.</span>
+      {/* 3. Khu vực Biểu đồ: Cột số dọc (Trục Y) cố định, không bị trôi khi vuốt trượt sang */}
+      {data.length === 0 ? (
+        <div className="flex flex-col items-center justify-center py-16 text-gray-400 dark:text-slate-500 text-xs">
+          <Calendar className="w-10 h-10 mb-2 stroke-1 opacity-50" />
+          <span>Chưa có dữ liệu lượt xem trong giai đoạn này.</span>
+        </div>
+      ) : (
+        <div className="relative mt-6 w-full flex items-stretch select-none rounded-xl border border-gray-100 dark:border-[#1c2a3a]/60 bg-gray-50/30 dark:bg-[#080e15]/20 overflow-hidden">
+          {/* CỘT SỐ HÀNG DỌC (TRỤC Y) - CHẠY THEO VÀ CỐ ĐỊNH Ở MÉP TRÁI */}
+          <div
+            className="w-11 sm:w-13 shrink-0 relative bg-white/95 dark:bg-[#0f1a26]/95 border-r border-gray-200/80 dark:border-[#1c2a3a] z-10 shadow-[2px_0_8px_-2px_rgba(0,0,0,0.05)] dark:shadow-[2px_0_8px_-2px_rgba(0,0,0,0.3)]"
+            aria-hidden="true"
+          >
+            {[0, 0.25, 0.5, 0.75, 1].map((ratio, i) => {
+              const topPercent = ((paddingTop + chartHeight * (1 - ratio)) / height) * 100;
+              const valueLabel = Math.round(maxViews * ratio);
+              return (
+                <div
+                  key={i}
+                  style={{ top: `${topPercent}%` }}
+                  className="absolute right-0 -translate-y-1/2 flex items-center gap-1 pr-1.5"
+                >
+                  <span className="text-[10px] text-gray-500 dark:text-slate-400 font-mono font-semibold">
+                    {valueLabel.toLocaleString("vi-VN")}
+                  </span>
+                  <span className="w-1.5 h-px bg-gray-300 dark:bg-slate-700" />
+                </div>
+              );
+            })}
           </div>
-        ) : (
-          <div className="min-w-[620px] relative">
-            <svg
-              viewBox={`0 0 ${width} ${height}`}
-              className="w-full h-auto overflow-visible"
-              onMouseLeave={() => setHoveredIndex(null)}
-            >
-              <defs>
-                {/* Style điều khiển màu sắc tự động theo Light / Dark mode */}
-                <style>{`
-                  .bar-column-fill { fill: url(#barGradientLight); }
-                  .bar-column-fill-hover { fill: url(#barHoverGradientLight); }
-                  .chart-area-fill { fill: url(#areaGradientLight); }
-                  :where(.dark, .dark *) .bar-column-fill { fill: url(#barGradientDark); }
-                  :where(.dark, .dark *) .bar-column-fill-hover { fill: url(#barHoverGradientDark); }
-                  :where(.dark, .dark *) .chart-area-fill { fill: url(#areaGradientDark); }
-                `}</style>
 
-                {/* Gradient vùng phủ cho Line Chart - SÁNG (Light Mode: Xanh Navy dịu) */}
-                <linearGradient id="areaGradientLight" x1="0" y1="0" x2="0" y2="1">
-                  <stop offset="0%" stopColor="#0f2942" stopOpacity="0.25" />
-                  <stop offset="90%" stopColor="#0f2942" stopOpacity="0.0" />
-                </linearGradient>
+          {/* VÙNG BIỂU ĐỒ - NGƯỜI DÙNG DÙNG TAY TRƯỢT SANG NGANG */}
+          <div className="flex-1 overflow-x-auto min-w-0">
+            <div className="min-w-[500px] sm:min-w-[620px] relative">
+              <svg
+                viewBox={`0 0 ${width} ${height}`}
+                className="w-full h-auto overflow-visible"
+                onMouseLeave={() => setHoveredIndex(null)}
+              >
+                <defs>
+                  {/* Style điều khiển màu sắc tự động theo Light / Dark mode */}
+                  <style>{`
+                    .bar-column-fill { fill: url(#barGradientLight); }
+                    .bar-column-fill-hover { fill: url(#barHoverGradientLight); }
+                    .chart-area-fill { fill: url(#areaGradientLight); }
+                    :where(.dark, .dark *) .bar-column-fill { fill: url(#barGradientDark); }
+                    :where(.dark, .dark *) .bar-column-fill-hover { fill: url(#barHoverGradientDark); }
+                    :where(.dark, .dark *) .chart-area-fill { fill: url(#areaGradientDark); }
+                  `}</style>
 
-                {/* Gradient vùng phủ cho Line Chart - TỐI (Dark Mode: Vàng Kim) */}
-                <linearGradient id="areaGradientDark" x1="0" y1="0" x2="0" y2="1">
-                  <stop offset="0%" stopColor="#f4d48b" stopOpacity="0.3" />
-                  <stop offset="90%" stopColor="#c29b38" stopOpacity="0.0" />
-                </linearGradient>
+                  {/* Gradient vùng phủ cho Line Chart - SÁNG (Light Mode: Xanh Navy dịu) */}
+                  <linearGradient id="areaGradientLight" x1="0" y1="0" x2="0" y2="1">
+                    <stop offset="0%" stopColor="#0f2942" stopOpacity="0.25" />
+                    <stop offset="90%" stopColor="#0f2942" stopOpacity="0.0" />
+                  </linearGradient>
 
-                {/* Gradient cột Bar Chart - SÁNG (Light Mode: Xanh Navy sang trọng) */}
-                <linearGradient id="barGradientLight" x1="0" y1="0" x2="0" y2="1">
-                  <stop offset="0%" stopColor="#0f2942" stopOpacity="0.95" />
-                  <stop offset="100%" stopColor="#1c456b" stopOpacity="0.85" />
-                </linearGradient>
+                  {/* Gradient vùng phủ cho Line Chart - TỐI (Dark Mode: Vàng Kim) */}
+                  <linearGradient id="areaGradientDark" x1="0" y1="0" x2="0" y2="1">
+                    <stop offset="0%" stopColor="#f4d48b" stopOpacity="0.3" />
+                    <stop offset="90%" stopColor="#c29b38" stopOpacity="0.0" />
+                  </linearGradient>
 
-                {/* Gradient cột Bar Chart - TỐI (Dark Mode: Vàng Kim Hoàng Gia) */}
-                <linearGradient id="barGradientDark" x1="0" y1="0" x2="0" y2="1">
-                  <stop offset="0%" stopColor="#f4d48b" stopOpacity="0.95" />
-                  <stop offset="100%" stopColor="#c29b38" stopOpacity="0.85" />
-                </linearGradient>
+                  {/* Gradient cột Bar Chart - SÁNG (Light Mode: Xanh Navy sang trọng) */}
+                  <linearGradient id="barGradientLight" x1="0" y1="0" x2="0" y2="1">
+                    <stop offset="0%" stopColor="#0f2942" stopOpacity="0.95" />
+                    <stop offset="100%" stopColor="#1c456b" stopOpacity="0.85" />
+                  </linearGradient>
 
-                {/* Gradient cột khi hover - SÁNG (Light Mode: Xanh Royal rực sáng) */}
-                <linearGradient id="barHoverGradientLight" x1="0" y1="0" x2="0" y2="1">
-                  <stop offset="0%" stopColor="#2563eb" stopOpacity="1" />
-                  <stop offset="100%" stopColor="#1d4ed8" stopOpacity="1" />
-                </linearGradient>
+                  {/* Gradient cột Bar Chart - TỐI (Dark Mode: Vàng Kim Hoàng Gia) */}
+                  <linearGradient id="barGradientDark" x1="0" y1="0" x2="0" y2="1">
+                    <stop offset="0%" stopColor="#f4d48b" stopOpacity="0.95" />
+                    <stop offset="100%" stopColor="#c29b38" stopOpacity="0.85" />
+                  </linearGradient>
 
-                {/* Gradient cột khi hover - TỐI (Dark Mode: Hổ phách ánh kim) */}
-                <linearGradient id="barHoverGradientDark" x1="0" y1="0" x2="0" y2="1">
-                  <stop offset="0%" stopColor="#fbbf24" stopOpacity="1" />
-                  <stop offset="100%" stopColor="#f59e0b" stopOpacity="1" />
-                </linearGradient>
-              </defs>
+                  {/* Gradient cột khi hover - SÁNG (Light Mode: Xanh Royal rực sáng) */}
+                  <linearGradient id="barHoverGradientLight" x1="0" y1="0" x2="0" y2="1">
+                    <stop offset="0%" stopColor="#2563eb" stopOpacity="1" />
+                    <stop offset="100%" stopColor="#1d4ed8" stopOpacity="1" />
+                  </linearGradient>
 
-              {/* Đường lưới ngang */}
-              {[0, 0.25, 0.5, 0.75, 1].map((ratio, i) => {
-                const y = paddingTop + chartHeight * (1 - ratio);
-                const valueLabel = Math.round(maxViews * ratio);
-                return (
-                  <g key={i}>
+                  {/* Gradient cột khi hover - TỐI (Dark Mode: Hổ phách ánh kim) */}
+                  <linearGradient id="barHoverGradientDark" x1="0" y1="0" x2="0" y2="1">
+                    <stop offset="0%" stopColor="#fbbf24" stopOpacity="1" />
+                    <stop offset="100%" stopColor="#f59e0b" stopOpacity="1" />
+                  </linearGradient>
+                </defs>
+
+                {/* Đường lưới ngang */}
+                {[0, 0.25, 0.5, 0.75, 1].map((ratio, i) => {
+                  const y = paddingTop + chartHeight * (1 - ratio);
+                  return (
                     <line
-                      x1={paddingLeft}
+                      key={i}
+                      x1={0}
                       y1={y}
-                      x2={width - paddingRight}
+                      x2={width}
                       y2={y}
                       stroke="currentColor"
                       className="text-gray-200 dark:text-[#1c2a3a]/80"
                       strokeDasharray={ratio === 0 ? undefined : "3 3"}
                       strokeWidth={1}
                     />
-                    <text
-                      x={paddingLeft - 10}
-                      y={y + 3}
-                      textAnchor="end"
-                      className="text-[10px] fill-gray-400 dark:fill-slate-500 font-mono"
-                    >
-                      {valueLabel.toLocaleString("vi-VN")}
-                    </text>
-                  </g>
-                );
-              })}
+                  );
+                })}
 
               {/* 3.1 Dạng BIỂU ĐỒ ĐƯỜNG (LINE CHART) - Đồng bộ màu sắc theo Light (Navy) / Dark (Vàng Kim) */}
               {chartType === "line" && (
@@ -583,9 +598,10 @@ export function AnalyticsChart({
                 </div>
               </div>
             )}
+            </div>
           </div>
-        )}
-      </div>
+        </div>
+      )}
     </div>
   );
 }

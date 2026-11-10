@@ -350,127 +350,229 @@ export function PostTableWithFilter({
             )}
           </div>
         ) : (
-          <div className="overflow-x-auto">
-            <table className="w-full text-left text-sm text-gray-600 dark:text-slate-400">
-              <thead className="bg-gray-50/80 dark:bg-[#1c2a3a]/60 text-xs uppercase font-semibold text-gray-500 dark:text-slate-300 border-b border-gray-200 dark:border-[#1c2a3a]">
-                <tr>
-                  <th className="px-6 py-3.5">Bài viết</th>
-                  <th className="px-6 py-3.5">Tác giả</th>
-                  <th className="px-6 py-3.5">Chuyên mục</th>
-                  <th className="px-6 py-3.5 text-center">Trạng thái</th>
-                  <th className="px-6 py-3.5 text-center">Lượt xem</th>
-                  <th className="px-6 py-3.5 text-center">Ngày tạo</th>
-                  <th className="px-6 py-3.5 text-right">Thao tác</th>
-                </tr>
-              </thead>
-              <tbody className="divide-y divide-gray-100 dark:divide-[#1c2a3a]">
-                {filteredPosts.map((post) => (
-                  <tr
-                    key={post.id}
-                    className="hover:bg-gray-50/50 dark:hover:bg-[#1c2a3a]/40 transition-colors"
-                  >
-                    <td className="px-6 py-4">
-                      <div className="flex items-center gap-3">
-                        {post.coverImage ? (
-                          <img
-                            src={post.coverImage}
-                            alt=""
-                            className="w-12 h-12 rounded-lg object-cover border border-gray-200 dark:border-[#1c2a3a] shrink-0"
-                          />
-                        ) : (
-                          <div className="w-12 h-12 rounded-lg bg-gray-100 dark:bg-[#1c2a3a] border border-gray-200 dark:border-[#1c2a3a] flex items-center justify-center shrink-0 text-gray-400">
-                            <ImageIcon className="w-5 h-5" />
-                          </div>
-                        )}
-                        <div className="max-w-xs sm:max-w-sm truncate">
-                          <Link
-                            href={`/dashboard/posts/${post.id}/edit`}
-                            className="font-serif font-bold text-[#0f2942] dark:text-slate-100 hover:text-[#b45309] dark:hover:text-[#f4d48b] transition-colors block truncate"
-                            title={post.title}
-                          >
-                            {post.title}
-                          </Link>
-                          <span className="text-xs text-gray-400 dark:text-slate-500 block truncate mt-0.5">
-                            /blog/{post.slug}
-                          </span>
-                        </div>
+          <>
+            {/* 1. GIAO DIỆN THẺ (MOBILE CARD VIEW - Chỉ hiển thị trên mobile < md) */}
+            <div className="block md:hidden divide-y divide-gray-100 dark:divide-[#1c2a3a]">
+              {filteredPosts.map((post) => (
+                <div
+                  key={post.id}
+                  className="p-4 hover:bg-gray-50/50 dark:hover:bg-[#1c2a3a]/40 transition-colors space-y-3"
+                >
+                  <div className="flex items-start gap-3">
+                    {/* Ảnh bài viết */}
+                    {post.coverImage ? (
+                      <img
+                        src={post.coverImage}
+                        alt=""
+                        className="w-16 h-16 rounded-xl object-cover border border-gray-200 dark:border-[#1c2a3a] shrink-0"
+                      />
+                    ) : (
+                      <div className="w-16 h-16 rounded-xl bg-gray-100 dark:bg-[#1c2a3a] border border-gray-200 dark:border-[#1c2a3a] flex items-center justify-center shrink-0 text-gray-400">
+                        <ImageIcon className="w-6 h-6" />
                       </div>
-                    </td>
-                    <td className="px-6 py-4 text-xs font-medium">
-                      {post.author?.name || post.author?.email || "Chưa rõ"}
-                    </td>
-                    <td className="px-6 py-4">
-                      {post.categories.length > 0 ? (
-                        <div className="flex flex-wrap gap-1">
-                          {post.categories.map((c) => {
-                            const isCategorySelected = selectedCategorySlugs.includes(c.slug);
-                            return (
-                              <button
-                                key={c.id}
-                                type="button"
-                                onClick={() => {
-                                  if (isCategorySelected) {
-                                    handleRemoveCategory(c.slug);
-                                  } else {
-                                    handleCategoriesChange([...selectedCategorySlugs, c.slug]);
-                                  }
-                                }}
-                                title={isCategorySelected ? `Bỏ lọc chuyên mục ${c.name}` : `Thêm lọc theo chuyên mục ${c.name}`}
-                                className={`inline-flex items-center px-2 py-0.5 rounded-md text-xs font-semibold border transition-all cursor-pointer ${
-                                  isCategorySelected
-                                    ? "bg-[#0f2942] text-white border-[#0f2942] dark:bg-[#c29b38] dark:text-[#080e15] dark:border-[#c29b38]"
-                                    : "bg-[#f0f5fa] dark:bg-[#c29b38]/15 text-[#0f2942] dark:text-[#f4d48b] border-[#0f2942]/15 dark:border-[#c29b38]/30 hover:border-[#0f2942]/40 dark:hover:border-[#c29b38]/60"
-                                }`}
-                              >
-                                {c.name}
-                              </button>
-                            );
-                          })}
-                        </div>
-                      ) : (
-                        <span className="text-gray-400 dark:text-slate-500 text-xs">Mặc định</span>
-                      )}
-                    </td>
-                    <td className="px-6 py-4 text-center">
+                    )}
+
+                    {/* Tiêu đề & Slug */}
+                    <div className="flex-1 min-w-0">
+                      <Link
+                        href={`/dashboard/posts/${post.id}/edit`}
+                        className="font-serif font-bold text-sm text-[#0f2942] dark:text-slate-100 hover:text-[#b45309] dark:hover:text-[#f4d48b] transition-colors line-clamp-2"
+                        title={post.title}
+                      >
+                        {post.title}
+                      </Link>
+                      <span className="text-[11px] text-gray-400 dark:text-slate-500 block truncate mt-0.5">
+                        /blog/{post.slug}
+                      </span>
+                      <div className="flex items-center gap-2 mt-1 text-[11px] text-gray-400 dark:text-slate-500">
+                        <span>{new Date(post.createdAt).toLocaleDateString("vi-VN")}</span>
+                        <span>•</span>
+                        <span className="flex items-center gap-1">
+                          <Eye className="w-3 h-3" />
+                          {post.viewCount}
+                        </span>
+                        {isSuperAdmin && post.author?.name && (
+                          <>
+                            <span>•</span>
+                            <span className="truncate max-w-[100px]">{post.author.name}</span>
+                          </>
+                        )}
+                      </div>
+                    </div>
+                  </div>
+
+                  {/* Chuyên mục & Trạng thái */}
+                  <div className="flex flex-wrap items-center justify-between gap-2 pt-1 border-t border-gray-50 dark:border-gray-800/60">
+                    <div className="flex flex-wrap items-center gap-1.5">
+                      {/* Trạng thái xuất bản */}
                       {post.published ? (
-                        <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-xs font-semibold bg-emerald-50 dark:bg-emerald-950/50 text-emerald-700 dark:text-emerald-300 border border-emerald-200 dark:border-emerald-800/60 transition-colors">
+                        <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[11px] font-semibold bg-emerald-50 dark:bg-emerald-950/50 text-emerald-700 dark:text-emerald-300 border border-emerald-200 dark:border-emerald-800/60">
                           <span className="w-1.5 h-1.5 rounded-full bg-emerald-500"></span>
                           Đã xuất bản
                         </span>
                       ) : (
-                        <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-xs font-semibold bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 border border-slate-200 dark:border-slate-700 transition-colors">
+                        <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[11px] font-semibold bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 border border-slate-200 dark:border-slate-700">
                           <span className="w-1.5 h-1.5 rounded-full bg-slate-400"></span>
                           Bản nháp
                         </span>
                       )}
-                    </td>
-                    <td className="px-6 py-4 text-center">
-                      <span className="flex items-center justify-center gap-1 text-xs">
-                        <Eye className="w-3.5 h-3.5 text-gray-400" />
-                        {post.viewCount}
-                      </span>
-                    </td>
-                    <td className="px-6 py-4 text-center text-gray-400 text-xs">
-                      {new Date(post.createdAt).toLocaleDateString("vi-VN")}
-                    </td>
-                    <td className="px-6 py-4 text-right">
-                      <PostRowActions
-                        post={{
-                          id: post.id,
-                          title: post.title,
-                          slug: post.slug,
-                          published: post.published,
-                          authorId: post.authorId,
-                        }}
-                        currentUserId={currentUserId}
-                        isSuperAdmin={isSuperAdmin}
-                      />
-                    </td>
+
+                      {/* Chuyên mục */}
+                      {post.categories.slice(0, 2).map((c) => (
+                        <span
+                          key={c.id}
+                          className="inline-flex items-center px-2 py-0.5 rounded-md text-[11px] font-semibold bg-[#f0f5fa] dark:bg-[#c29b38]/15 text-[#0f2942] dark:text-[#f4d48b] border border-[#0f2942]/15 dark:border-[#c29b38]/30"
+                        >
+                          {c.name}
+                        </span>
+                      ))}
+                      {post.categories.length > 2 && (
+                        <span className="text-[10px] text-gray-400">
+                          +{post.categories.length - 2}
+                        </span>
+                      )}
+                    </div>
+
+                    {/* Thao tác nút bấm trực tiếp */}
+                    <PostRowActions
+                      post={{
+                        id: post.id,
+                        title: post.title,
+                        slug: post.slug,
+                        published: post.published,
+                        authorId: post.authorId,
+                      }}
+                      currentUserId={currentUserId}
+                      isSuperAdmin={isSuperAdmin}
+                    />
+                  </div>
+                </div>
+              ))}
+            </div>
+
+            {/* 2. GIAO DIỆN BẢNG TRUYỀN THỐNG (DESKTOP VIEW - Hiển thị từ màn hình md trở lên) */}
+            <div className="hidden md:block overflow-x-auto">
+              <table className="w-full text-left text-sm text-gray-600 dark:text-slate-400">
+                <thead className="bg-gray-50/80 dark:bg-[#1c2a3a]/60 text-xs uppercase font-semibold text-gray-500 dark:text-slate-300 border-b border-gray-200 dark:border-[#1c2a3a]">
+                  <tr>
+                    <th className="px-6 py-3.5">Bài viết</th>
+                    <th className="px-6 py-3.5">Tác giả</th>
+                    <th className="px-6 py-3.5">Chuyên mục</th>
+                    <th className="px-6 py-3.5 text-center">Trạng thái</th>
+                    <th className="px-6 py-3.5 text-center">Lượt xem</th>
+                    <th className="px-6 py-3.5 text-center">Ngày tạo</th>
+                    <th className="px-6 py-3.5 text-right">Thao tác</th>
                   </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
+                </thead>
+                <tbody className="divide-y divide-gray-100 dark:divide-[#1c2a3a]">
+                  {filteredPosts.map((post) => (
+                    <tr
+                      key={post.id}
+                      className="hover:bg-gray-50/50 dark:hover:bg-[#1c2a3a]/40 transition-colors"
+                    >
+                      <td className="px-6 py-4">
+                        <div className="flex items-center gap-3">
+                          {post.coverImage ? (
+                            <img
+                              src={post.coverImage}
+                              alt=""
+                              className="w-12 h-12 rounded-lg object-cover border border-gray-200 dark:border-[#1c2a3a] shrink-0"
+                            />
+                          ) : (
+                            <div className="w-12 h-12 rounded-lg bg-gray-100 dark:bg-[#1c2a3a] border border-gray-200 dark:border-[#1c2a3a] flex items-center justify-center shrink-0 text-gray-400">
+                              <ImageIcon className="w-5 h-5" />
+                            </div>
+                          )}
+                          <div className="max-w-xs sm:max-w-sm truncate">
+                            <Link
+                              href={`/dashboard/posts/${post.id}/edit`}
+                              className="font-serif font-bold text-[#0f2942] dark:text-slate-100 hover:text-[#b45309] dark:hover:text-[#f4d48b] transition-colors block truncate"
+                              title={post.title}
+                            >
+                              {post.title}
+                            </Link>
+                            <span className="text-xs text-gray-400 dark:text-slate-500 block truncate mt-0.5">
+                              /blog/{post.slug}
+                            </span>
+                          </div>
+                        </div>
+                      </td>
+                      <td className="px-6 py-4 text-xs font-medium">
+                        {post.author?.name || post.author?.email || "Chưa rõ"}
+                      </td>
+                      <td className="px-6 py-4">
+                        {post.categories.length > 0 ? (
+                          <div className="flex flex-wrap gap-1">
+                            {post.categories.map((c) => {
+                              const isCategorySelected = selectedCategorySlugs.includes(c.slug);
+                              return (
+                                <button
+                                  key={c.id}
+                                  type="button"
+                                  onClick={() => {
+                                    if (isCategorySelected) {
+                                      handleRemoveCategory(c.slug);
+                                    } else {
+                                      handleCategoriesChange([...selectedCategorySlugs, c.slug]);
+                                    }
+                                  }}
+                                  title={isCategorySelected ? `Bỏ lọc chuyên mục ${c.name}` : `Thêm lọc theo chuyên mục ${c.name}`}
+                                  className={`inline-flex items-center px-2 py-0.5 rounded-md text-xs font-semibold border transition-all cursor-pointer ${
+                                    isCategorySelected
+                                      ? "bg-[#0f2942] text-white border-[#0f2942] dark:bg-[#c29b38] dark:text-[#080e15] dark:border-[#c29b38]"
+                                      : "bg-[#f0f5fa] dark:bg-[#c29b38]/15 text-[#0f2942] dark:text-[#f4d48b] border-[#0f2942]/15 dark:border-[#c29b38]/30 hover:border-[#0f2942]/40 dark:hover:border-[#c29b38]/60"
+                                  }`}
+                                >
+                                  {c.name}
+                                </button>
+                              );
+                            })}
+                          </div>
+                        ) : (
+                          <span className="text-gray-400 dark:text-slate-500 text-xs">Mặc định</span>
+                        )}
+                      </td>
+                      <td className="px-6 py-4 text-center">
+                        {post.published ? (
+                          <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-xs font-semibold bg-emerald-50 dark:bg-emerald-950/50 text-emerald-700 dark:text-emerald-300 border border-emerald-200 dark:border-emerald-800/60 transition-colors">
+                            <span className="w-1.5 h-1.5 rounded-full bg-emerald-500"></span>
+                            Đã xuất bản
+                          </span>
+                        ) : (
+                          <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-xs font-semibold bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 border border-slate-200 dark:border-slate-700 transition-colors">
+                            <span className="w-1.5 h-1.5 rounded-full bg-slate-400"></span>
+                            Bản nháp
+                          </span>
+                        )}
+                      </td>
+                      <td className="px-6 py-4 text-center">
+                        <span className="flex items-center justify-center gap-1 text-xs">
+                          <Eye className="w-3.5 h-3.5 text-gray-400" />
+                          {post.viewCount}
+                        </span>
+                      </td>
+                      <td className="px-6 py-4 text-center text-gray-400 text-xs">
+                        {new Date(post.createdAt).toLocaleDateString("vi-VN")}
+                      </td>
+                      <td className="px-6 py-4 text-right">
+                        <PostRowActions
+                          post={{
+                            id: post.id,
+                            title: post.title,
+                            slug: post.slug,
+                            published: post.published,
+                            authorId: post.authorId,
+                          }}
+                          currentUserId={currentUserId}
+                          isSuperAdmin={isSuperAdmin}
+                        />
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          </>
         )}
       </div>
     </div>

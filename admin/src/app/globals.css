@@ -15,6 +15,20 @@ body {
   transition-property: background-color, color, border-color;
   transition-duration: 300ms;
   transition-timing-function: cubic-bezier(0.4, 0, 0.2, 1);
+  -webkit-tap-highlight-color: transparent;
+}
+
+/* Micro-interaction phản hồi xúc giác nhẹ nhàng khi click / tap trên toàn bộ Admin */
+button:not(:disabled):active,
+a:not([aria-disabled="true"]):active,
+[role="button"]:not([aria-disabled="true"]):active {
+  transform: scale(0.975);
+  transition: transform 70ms cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+/* Ngoại lệ: Không áp dụng scale khi click link bên trong trình soạn thảo TipTap */
+.tiptap a:active {
+  transform: none;
 }
 
 /* TipTap Editor Styles */

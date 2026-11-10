@@ -68,6 +68,9 @@ export function PostForm({ initialData, taxonomies }: PostFormProps) {
   // Ngôn ngữ đang soạn thảo ("vi" hoặc "en")
   const [activeLangTab, setActiveLangTab] = useState<"vi" | "en">("vi");
 
+  // Tab hiển thị trên giao diện Mobile: "content" (Soạn nội dung) hoặc "settings" (Cài đặt & Phân loại)
+  const [mobileActiveSection, setMobileActiveSection] = useState<"content" | "settings">("content");
+
   // Form State (Tiếng Việt)
   const [title, setTitle] = useState(initialData?.title || "");
   const [slug, setSlug] = useState(initialData?.slug || "");
@@ -611,9 +614,9 @@ export function PostForm({ initialData, taxonomies }: PostFormProps) {
           </h1>
         </div>
 
-        <div className="flex items-center flex-wrap gap-2.5 self-end sm:self-center shrink-0">
+        <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-2.5 w-full sm:w-auto shrink-0">
           {/* Chỉ báo trạng thái Tự động lưu ngầm liên tục */}
-          <div className="flex items-center gap-1.5 text-xs px-3.5 py-1.5 rounded-full border border-gray-200 dark:border-[#1c2a3a] bg-gray-50 dark:bg-[#080e15]/60 transition-all select-none shadow-2xs">
+          <div className="flex items-center justify-center sm:justify-start gap-1.5 text-xs px-3.5 py-1.5 rounded-full border border-gray-200 dark:border-[#1c2a3a] bg-gray-50 dark:bg-[#080e15]/60 transition-all select-none shadow-2xs self-center sm:self-auto">
             {autoSaveStatus === "saving" && (
               <>
                 <Loader2 className="w-3.5 h-3.5 text-[#0f2942] dark:text-[#f4d48b] animate-spin" />
@@ -648,31 +651,62 @@ export function PostForm({ initialData, taxonomies }: PostFormProps) {
             )}
           </div>
 
-          <button
-            type="button"
-            disabled={isPending}
-            onClick={() => handleSave(false)}
-            className="flex items-center gap-1.5 px-4 py-2 rounded-lg border border-gray-300 dark:border-[#1c2a3a] bg-white dark:bg-[#1c2a3a] hover:bg-gray-50 dark:hover:bg-[#25374d] text-[#0f2942] dark:text-[#f4d48b] text-sm font-semibold transition-all shadow-xs disabled:opacity-50"
-          >
-            {isPending ? <Loader2 className="w-4 h-4 animate-spin" /> : <Save className="w-4 h-4" />}
-            Lưu bản nháp
-          </button>
-          <button
-            type="button"
-            disabled={isPending}
-            onClick={() => handleSave(true)}
-            className="flex items-center gap-1.5 px-4 py-2 rounded-lg bg-[#0f2942] hover:bg-[#163a5c] text-white dark:bg-[#c29b38] dark:hover:bg-[#d6ad44] dark:text-[#080e15] text-sm font-semibold transition-all shadow-xs disabled:opacity-50"
-          >
-            {isPending ? <Loader2 className="w-4 h-4 animate-spin" /> : <Send className="w-4 h-4" />}
-            Xuất bản ngay
-          </button>
+          {/* Cụm nút Lưu bản nháp & Xuất bản ngay - Luôn cố định trên cùng 1 hàng duy nhất ở mọi tỷ lệ màn hình */}
+          <div className="flex items-center gap-2 flex-nowrap w-full sm:w-auto shrink-0">
+            <button
+              type="button"
+              disabled={isPending}
+              onClick={() => handleSave(false)}
+              className="flex-1 sm:flex-none justify-center whitespace-nowrap flex items-center gap-1.5 px-3 sm:px-4 py-2 rounded-lg border border-gray-300 dark:border-[#1c2a3a] bg-white dark:bg-[#1c2a3a] hover:bg-gray-50 dark:hover:bg-[#25374d] text-[#0f2942] dark:text-[#f4d48b] text-xs sm:text-sm font-semibold transition-all shadow-xs disabled:opacity-50"
+            >
+              {isPending ? <Loader2 className="w-4 h-4 animate-spin shrink-0" /> : <Save className="w-4 h-4 shrink-0" />}
+              <span>Lưu bản nháp</span>
+            </button>
+            <button
+              type="button"
+              disabled={isPending}
+              onClick={() => handleSave(true)}
+              className="flex-1 sm:flex-none justify-center whitespace-nowrap flex items-center gap-1.5 px-3 sm:px-4 py-2 rounded-lg bg-[#0f2942] hover:bg-[#163a5c] text-white dark:bg-[#c29b38] dark:hover:bg-[#d6ad44] dark:text-[#080e15] text-xs sm:text-sm font-semibold transition-all shadow-xs disabled:opacity-50"
+            >
+              {isPending ? <Loader2 className="w-4 h-4 animate-spin shrink-0" /> : <Send className="w-4 h-4 shrink-0" />}
+              <span>Xuất bản ngay</span>
+            </button>
+          </div>
         </div>
+      </div>
+
+      {/* Nút chuyển đổi Tab trên Mobile: [Soạn nội dung] ↔ [Cài đặt & Phân loại] */}
+      <div className="flex lg:hidden items-center p-1 bg-gray-100 dark:bg-[#080e15] rounded-xl border border-gray-200 dark:border-[#1c2a3a]">
+        <button
+          type="button"
+          onClick={() => setMobileActiveSection("content")}
+          className={`flex-1 py-2 text-xs font-semibold rounded-lg flex items-center justify-center gap-2 transition-all ${
+            mobileActiveSection === "content"
+              ? "bg-white dark:bg-[#0f1a26] text-[#0f2942] dark:text-[#f4d48b] shadow-xs"
+              : "text-gray-500 dark:text-slate-400 hover:text-gray-900 dark:hover:text-slate-200"
+          }`}
+        >
+          <FileText className="w-4 h-4 shrink-0" />
+          <span>Soạn nội dung</span>
+        </button>
+        <button
+          type="button"
+          onClick={() => setMobileActiveSection("settings")}
+          className={`flex-1 py-2 text-xs font-semibold rounded-lg flex items-center justify-center gap-2 transition-all ${
+            mobileActiveSection === "settings"
+              ? "bg-white dark:bg-[#0f1a26] text-[#0f2942] dark:text-[#f4d48b] shadow-xs"
+              : "text-gray-500 dark:text-slate-400 hover:text-gray-900 dark:hover:text-slate-200"
+          }`}
+        >
+          <FolderTree className="w-4 h-4 shrink-0" />
+          <span>Cài đặt & Phân loại</span>
+        </button>
       </div>
 
       {/* Bố cục 2 Cột: Nội dung (70%) & Sidebar Cài đặt (30%) */}
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
         {/* CỘT NỘI DUNG CHÍNH (8 / 12 ~ 67%) */}
-        <div className="lg:col-span-8 space-y-6">
+        <div className={`lg:col-span-8 space-y-6 ${mobileActiveSection === "content" ? "block" : "hidden lg:block"}`}>
           {/* Thanh chuyển đổi ngôn ngữ & Nút Nhập từ PDF */}
           <div className="flex flex-wrap items-center justify-between gap-3">
             <div className="relative flex items-center gap-1.5 p-1.5 bg-gray-100 dark:bg-[#080e15] rounded-xl border border-gray-200 dark:border-[#1c2a3a] w-fit shadow-2xs">
@@ -873,7 +907,7 @@ export function PostForm({ initialData, taxonomies }: PostFormProps) {
         </div>
 
         {/* CỘT SIDEBAR CÀI ĐẶT (4 / 12 ~ 33%) */}
-        <div className="lg:col-span-4 space-y-6">
+        <div className={`lg:col-span-4 space-y-6 ${mobileActiveSection === "settings" ? "block" : "hidden lg:block"}`}>
           {/* Card 1: Ảnh bìa (Cover Image) */}
           <div className="bg-white dark:bg-[#0f1a26] p-5 rounded-xl border border-gray-200 dark:border-[#1c2a3a] shadow-xs space-y-3 transition-colors">
             <h3 className="text-sm font-semibold text-[#0f2942] dark:text-slate-100 flex items-center gap-2">
@@ -1279,6 +1313,65 @@ export function PostForm({ initialData, taxonomies }: PostFormProps) {
               )}
             </div>
           </div>
+        </div>
+      </div>
+
+      {/* Thanh hành động Lưu nháp / Xuất bản nổi bám đáy trên Mobile */}
+      <div className="fixed bottom-[calc(3.5rem+max(env(safe-area-inset-bottom,0px),6px))] inset-x-0 z-30 bg-white/95 dark:bg-[#0f1a26]/95 backdrop-blur-md border-t border-gray-200 dark:border-[#1c2a3a] px-4 py-2.5 flex items-center justify-between gap-2 lg:hidden shadow-lg shadow-black/10">
+        <div className="flex items-center gap-1.5 text-xs text-gray-500 dark:text-slate-400 min-w-0">
+          {autoSaveStatus === "saving" && (
+            <>
+              <Loader2 className="w-3.5 h-3.5 animate-spin text-[#c29b38] shrink-0" />
+              <span className="truncate text-[11px] font-medium text-[#c29b38]">Đang lưu...</span>
+            </>
+          )}
+          {autoSaveStatus === "saved" && (
+            <>
+              <CloudCheck className="w-3.5 h-3.5 text-emerald-500 shrink-0" />
+              <span className="truncate text-[11px] font-medium text-emerald-600 dark:text-emerald-400">
+                {lastSavedTime ? `Đã lưu ${lastSavedTime}` : "Đã lưu"}
+              </span>
+            </>
+          )}
+          {autoSaveStatus === "unsaved" && (
+            <>
+              <Cloud className="w-3.5 h-3.5 text-amber-500 animate-pulse shrink-0" />
+              <span className="truncate text-[11px] font-medium text-amber-600 dark:text-amber-400">Có thay đổi</span>
+            </>
+          )}
+          {autoSaveStatus === "idle" && (
+            <>
+              <Cloud className="w-3.5 h-3.5 text-gray-400 shrink-0" />
+              <span className="truncate text-[11px]">Tự động lưu bật</span>
+            </>
+          )}
+          {autoSaveStatus === "error" && (
+            <>
+              <CloudOff className="w-3.5 h-3.5 text-red-500 shrink-0" />
+              <span className="truncate text-[11px] font-medium text-red-500">Lỗi lưu</span>
+            </>
+          )}
+        </div>
+
+        <div className="flex items-center gap-2 shrink-0">
+          <button
+            type="button"
+            disabled={isPending}
+            onClick={() => handleSave(false)}
+            className="flex items-center gap-1 px-3 py-1.5 rounded-lg border border-gray-300 dark:border-[#1c2a3a] bg-white dark:bg-[#1c2a3a] text-[#0f2942] dark:text-[#f4d48b] text-xs font-semibold disabled:opacity-50 cursor-pointer shadow-2xs"
+          >
+            {isPending ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <Save className="w-3.5 h-3.5" />}
+            Lưu nháp
+          </button>
+          <button
+            type="button"
+            disabled={isPending}
+            onClick={() => handleSave(true)}
+            className="flex items-center gap-1 px-3 py-1.5 rounded-lg bg-[#0f2942] hover:bg-[#163a5c] text-white dark:bg-[#c29b38] dark:hover:bg-[#d6ad44] dark:text-[#080e15] text-xs font-semibold disabled:opacity-50 cursor-pointer shadow-2xs"
+          >
+            {isPending ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <Send className="w-3.5 h-3.5" />}
+            Xuất bản
+          </button>
         </div>
       </div>
     </div>

@@ -99,7 +99,7 @@ export function CategoryMultiSelect({
       {isOpen && (
         <div
           className={cn(
-            "absolute left-0 z-50 mt-1.5 w-64 max-h-80 overflow-y-auto rounded-lg border border-gray-200 dark:border-[#1c2a3a] bg-white dark:bg-[#0f1a26] p-1.5 text-[#0f2942] dark:text-slate-100 shadow-xl",
+            "absolute left-0 z-50 mt-1.5 w-64 max-w-[calc(100vw-2rem)] max-h-80 overflow-y-auto rounded-lg border border-gray-200 dark:border-[#1c2a3a] bg-white dark:bg-[#0f1a26] p-1.5 text-[#0f2942] dark:text-slate-100 shadow-xl",
             "animate-in fade-in-0 zoom-in-95 duration-100"
           )}
           role="listbox"
