@@ -94,8 +94,8 @@ export default async function DashboardPage() {
             Chào mừng bạn quay lại hệ thống quản trị Công Nhân Pháp Lý. Dưới đây là thống kê lượt xem và bài viết theo thời gian thực.
           </p>
         </div>
-        <div className="bg-[#fdf4df] dark:bg-[#c29b38]/15 border border-[#c29b38]/30 dark:border-[#c29b38]/40 px-3.5 py-1.5 rounded-lg flex flex-col items-start text-left transition-colors">
-          <span className="text-[10px] text-[#85631e] dark:text-[#f4d48b] font-semibold uppercase tracking-wider">Vai trò</span>
+        <div className="bg-[#f0f5fa] dark:bg-[#c29b38]/15 border border-[#0f2942]/20 dark:border-[#c29b38]/40 px-3.5 py-1.5 rounded-lg flex flex-col items-start text-left transition-colors">
+          <span className="text-[10px] text-gray-500 dark:text-[#f4d48b] font-semibold uppercase tracking-wider">Vai trò</span>
           <span className="text-sm font-bold text-[#0f2942] dark:text-[#f4d48b]">
             {isSuperAdmin ? "Quản trị viên (SUPERADMIN)" : "Tác giả (AUTHOR)"}
           </span>
@@ -108,8 +108,8 @@ export default async function DashboardPage() {
         <div className="bg-white dark:bg-[#0f1a26] rounded-xl shadow-sm shadow-black/5 dark:shadow-black/20 border border-gray-200 dark:border-[#1c2a3a] p-6 transition-colors">
           <div className="flex items-start justify-between gap-3 mb-4">
             <span className="text-sm font-medium text-gray-500 dark:text-slate-400 leading-snug">Lượt xem bài của bạn</span>
-            <div className="p-2 bg-[#fdf4df] dark:bg-[#c29b38]/20 border border-[#c29b38]/30 rounded-lg shrink-0">
-              <Eye className="w-5 h-5 text-[#c29b38]" />
+            <div className="p-2 bg-[#f0f5fa] dark:bg-[#c29b38]/20 border border-[#0f2942]/20 dark:border-[#c29b38]/30 rounded-lg shrink-0 transition-colors">
+              <Eye className="w-5 h-5 text-[#0f2942] dark:text-[#f4d48b]" />
             </div>
           </div>
           <div className="flex items-baseline gap-2 flex-wrap">
@@ -171,8 +171,8 @@ export default async function DashboardPage() {
         <div className="bg-white dark:bg-[#0f1a26] rounded-xl shadow-sm shadow-black/5 dark:shadow-black/20 border border-gray-200 dark:border-[#1c2a3a] p-6 transition-colors">
           <div className="flex items-start justify-between gap-3 mb-4">
             <span className="text-sm font-medium text-gray-500 dark:text-slate-400 leading-snug">Lĩnh vực dẫn đầu</span>
-            <div className="p-2 bg-[#fdf4df] dark:bg-[#c29b38]/20 border border-[#c29b38]/30 rounded-lg shrink-0">
-              <Scale className="w-5 h-5 text-[#c29b38]" />
+            <div className="p-2 bg-[#f0f5fa] dark:bg-[#c29b38]/20 border border-[#0f2942]/20 dark:border-[#c29b38]/30 rounded-lg shrink-0 transition-colors">
+              <Scale className="w-5 h-5 text-[#0f2942] dark:text-[#f4d48b]" />
             </div>
           </div>
           <div className="flex flex-col min-w-0">
@@ -200,7 +200,7 @@ export default async function DashboardPage() {
         <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-2 mb-6">
           <div>
             <h3 className="font-serif text-lg font-bold text-[#0f2942] dark:text-slate-100 flex items-center gap-2">
-              <BarChart3 className="w-5 h-5 text-[#c29b38] shrink-0" />
+              <BarChart3 className="w-5 h-5 text-[#0f2942] dark:text-[#c29b38] shrink-0 transition-colors" />
               Lượt truy cập theo Chuyên mục bài viết
             </h3>
             <p className="text-xs text-gray-500 dark:text-slate-400 mt-1">
@@ -209,7 +209,7 @@ export default async function DashboardPage() {
           </div>
           <Link
             href="/dashboard/categories"
-            className="text-xs font-semibold text-[#0f2942] hover:text-[#b45309] dark:text-[#f4d48b] dark:hover:text-[#fde68a] inline-flex items-center gap-1 transition-colors"
+            className="text-xs font-semibold text-[#0f2942] hover:text-[#1d4ed8] dark:text-[#f4d48b] dark:hover:text-[#fde68a] inline-flex items-center gap-1 transition-colors"
           >
             Quản lý chuyên mục <ArrowRight className="w-3.5 h-3.5 shrink-0" />
           </Link>
@@ -221,11 +221,11 @@ export default async function DashboardPage() {
             return (
               <div
                 key={item.slug}
-                className="p-4 rounded-xl border border-gray-100 dark:border-[#1c2a3a]/80 bg-[#f8fafc]/60 dark:bg-[#080e15]/40 hover:border-[#c29b38]/40 transition-colors"
+                className="p-4 rounded-xl border border-gray-100 dark:border-[#1c2a3a]/80 bg-[#f8fafc]/60 dark:bg-[#080e15]/40 hover:border-[#0f2942]/30 dark:hover:border-[#c29b38]/40 transition-colors"
               >
                 <div className="flex items-start justify-between gap-3">
                   <div className="flex items-center gap-2.5 min-w-0">
-                    <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-lg border border-[#c29b38]/30 bg-[#fdf4df] dark:border-[#c29b38]/40 dark:bg-[#c29b38]/15 text-xs font-bold text-[#85631e] dark:text-[#f4d48b]">
+                    <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-lg border border-[#0f2942]/20 bg-[#f0f5fa] dark:border-[#c29b38]/40 dark:bg-[#c29b38]/15 text-xs font-bold text-[#0f2942] dark:text-[#f4d48b] transition-colors">
                       {index + 1}
                     </span>
                     <div className="min-w-0">
@@ -265,7 +265,7 @@ export default async function DashboardPage() {
         <div className="flex justify-between items-center mb-4">
           <div>
             <h3 className="font-serif text-lg font-bold text-[#0f2942] dark:text-slate-100 flex items-center gap-2">
-              <BookOpen className="w-5 h-5 text-[#c29b38] shrink-0" />
+              <BookOpen className="w-5 h-5 text-[#0f2942] dark:text-[#c29b38] shrink-0 transition-colors" />
               Bài viết được đọc nhiều nhất {isSuperAdmin ? "(Toàn trang)" : "(Của bạn)"}
             </h3>
             <p className="text-xs text-gray-500 dark:text-slate-400 mt-1">

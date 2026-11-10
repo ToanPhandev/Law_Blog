@@ -14,7 +14,14 @@ export default async function DashboardLayout({ children }: { children: React.Re
   return (
     <>
       <SessionGuard />
-      <ClientLayout role={role}>
+      <ClientLayout
+        role={role}
+        user={{
+          name: session.user.name,
+          email: session.user.email,
+          image: session.user.image,
+        }}
+      >
         {children}
       </ClientLayout>
     </>

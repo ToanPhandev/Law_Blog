@@ -98,7 +98,7 @@ export function UserTable({
   return (
     <div className="overflow-x-auto">
       <table className="w-full text-left text-sm">
-        <thead className="bg-gray-50/75 dark:bg-slate-800/60 border-b border-gray-200 dark:border-slate-800 text-xs text-gray-500 dark:text-slate-400 uppercase tracking-wider font-semibold">
+        <thead className="bg-gray-50/80 dark:bg-[#080e15]/60 border-b border-gray-200 dark:border-[#1c2a3a] text-xs text-gray-500 dark:text-slate-400 uppercase tracking-wider font-semibold">
           <tr>
             <th className="px-6 py-4">Thành viên</th>
             <th className="px-6 py-4">Vai trò</th>
@@ -107,32 +107,32 @@ export function UserTable({
             {isSuperAdmin && <th className="px-6 py-4 text-right">Thao tác</th>}
           </tr>
         </thead>
-        <tbody className="divide-y divide-gray-200 dark:divide-slate-800">
+        <tbody className="divide-y divide-gray-100 dark:divide-[#1c2a3a]">
           {userList.map((user) => {
             const isMe = user.id === currentUserId;
             const isRootSuperAdmin = user.email.toLowerCase() === ROOT_SUPERADMIN_EMAIL.toLowerCase();
 
             return (
-              <tr key={user.id} className="hover:bg-gray-50/50 dark:hover:bg-slate-800/30 transition-colors bg-white dark:bg-slate-900">
+              <tr key={user.id} className="hover:bg-gray-50/50 dark:hover:bg-[#1c2a3a]/40 transition-colors bg-white dark:bg-[#0f1a26]">
                 <td className="px-6 py-4">
                   <div className="flex items-center gap-3">
-                    <div className="w-10 h-10 rounded-full bg-gray-100 dark:bg-slate-800 border border-gray-200 dark:border-slate-700 flex items-center justify-center shrink-0">
+                    <div className="w-10 h-10 rounded-full bg-[#f0f5fa] dark:bg-[#1c2a3a] border border-[#0f2942]/15 dark:border-[#c29b38]/30 flex items-center justify-center shrink-0">
                       {user.role === "SUPERADMIN" ? (
-                        <ShieldAlert className="w-5 h-5 text-gray-600 dark:text-slate-400" />
+                        <ShieldAlert className="w-5 h-5 text-[#0f2942] dark:text-[#f4d48b]" />
                       ) : (
-                        <UserIcon className="w-5 h-5 text-gray-500 dark:text-slate-500" />
+                        <UserIcon className="w-5 h-5 text-gray-500 dark:text-slate-400" />
                       )}
                     </div>
                     <div>
                       <div className="font-semibold text-gray-900 dark:text-slate-50 flex items-center gap-2">
                         {user.name || "Chưa cập nhật"}
                         {isMe && (
-                          <span className="px-1.5 py-0.5 rounded text-[10px] font-bold bg-gray-900 dark:bg-slate-700 text-white dark:text-slate-100 tracking-widest uppercase">
+                          <span className="px-1.5 py-0.5 rounded text-[10px] font-bold bg-[#0f2942] dark:bg-[#c29b38] text-white dark:text-[#080e15] tracking-widest uppercase">
                             Bạn
                           </span>
                         )}
                       </div>
-                      <div className="text-gray-500 dark:text-slate-500 text-xs mt-0.5">{user.email}</div>
+                      <div className="text-gray-500 dark:text-slate-400 text-xs mt-0.5">{user.email}</div>
                     </div>
                   </div>
                 </td>
@@ -196,10 +196,10 @@ export function UserTable({
                       </DropdownMenuContent>
                     </DropdownMenu>
                   ) : (
-                    <span className="inline-flex items-center gap-1.5 text-xs font-medium text-gray-900 dark:text-slate-200 bg-gray-100 dark:bg-slate-800 px-2.5 py-1.5 rounded-lg border border-gray-200 dark:border-slate-700">
+                    <span className="inline-flex items-center gap-1.5 text-xs font-semibold text-gray-800 dark:text-slate-200 bg-[#f0f5fa] dark:bg-[#1c2a3a] px-2.5 py-1.5 rounded-lg border border-gray-200/80 dark:border-[#1c2a3a] transition-colors">
                       {isRootSuperAdmin ? (
                         <>
-                          <ShieldAlert className="w-3.5 h-3.5 text-amber-500" />
+                          <ShieldAlert className="w-3.5 h-3.5 text-[#0f2942] dark:text-[#f4d48b]" />
                           <span>Quản trị viên tối cao</span>
                         </>
                       ) : user.role === "SUPERADMIN" ? (
@@ -260,6 +260,7 @@ export function UserTable({
                         size="sm"
                         disabled={loadingId === user.id}
                         onClick={() => handleStatusChange(user.id, "APPROVED")}
+                        className="bg-[#0f2942] hover:bg-[#163a5c] text-white dark:bg-[#c29b38] dark:hover:bg-[#d6ad44] dark:text-[#080e15] font-semibold text-xs cursor-pointer shadow-xs"
                       >
                         {loadingId === user.id ? "Đang xử lý..." : "Phê duyệt"}
                       </Button>

@@ -72,8 +72,8 @@ export default async function SettingsPage() {
             <div className="space-y-4">
               <div className="flex items-center justify-between p-4 bg-gray-50/80 dark:bg-[#080e15]/60 rounded-lg border border-gray-100 dark:border-[#1c2a3a]">
                 <div className="flex items-center gap-3">
-                  <div className="w-10 h-10 rounded-lg bg-[#fdf4df] dark:bg-[#c29b38]/15 border border-[#c29b38]/30 dark:border-[#c29b38]/40 flex items-center justify-center">
-                    <KeyRound className="w-5 h-5 text-[#85631e] dark:text-[#f4d48b]" />
+                  <div className="w-10 h-10 rounded-lg bg-[#f0f5fa] dark:bg-[#c29b38]/15 border border-[#0f2942]/20 dark:border-[#c29b38]/40 flex items-center justify-center transition-colors">
+                    <KeyRound className="w-5 h-5 text-[#0f2942] dark:text-[#f4d48b]" />
                   </div>
                   <div>
                     <h3 className="text-sm font-semibold text-gray-900 dark:text-slate-100">Mật khẩu đăng nhập</h3>
@@ -82,7 +82,7 @@ export default async function SettingsPage() {
                 </div>
                 <Link
                   href="/reset-password"
-                  className="px-3 py-1.5 bg-white dark:bg-[#1c2a3a] border border-gray-200 dark:border-[#1c2a3a] rounded-lg text-xs font-semibold text-gray-700 dark:text-slate-200 hover:bg-gray-50 dark:hover:bg-[#25374d] transition-colors"
+                  className="px-3.5 py-1.5 bg-[#0f2942] hover:bg-[#163a5c] text-white dark:bg-[#c29b38] dark:hover:bg-[#d6ad44] dark:text-[#080e15] rounded-lg text-xs font-semibold transition-all shadow-xs"
                 >
                   Yêu cầu đổi
                 </Link>

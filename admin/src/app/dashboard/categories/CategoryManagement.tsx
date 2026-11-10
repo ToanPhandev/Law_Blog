@@ -167,7 +167,7 @@ export function CategoryManagement({ initialCategories, userRole }: CategoryMana
         >
           <div className="flex-1 flex flex-col sm:flex-row items-center gap-2 min-w-0">
             <div className="w-full flex-1 flex items-center gap-1.5 min-w-0">
-              <FolderTree className="w-4 h-4 text-[#c29b38] shrink-0 ml-1" />
+              <FolderTree className="w-4 h-4 text-[#0f2942] dark:text-[#c29b38] shrink-0 ml-1 transition-colors" />
               <input
                 type="text"
                 placeholder="Tên Tiếng Việt (VD: Luật Đất Đai)..."
@@ -417,7 +417,7 @@ export function CategoryManagement({ initialCategories, userRole }: CategoryMana
               </div>
             </div>
 
-            <div className="p-3.5 bg-amber-50/60 dark:bg-[#c29b38]/10 border border-amber-200/60 dark:border-[#c29b38]/30 rounded-xl text-xs text-[#85631e] dark:text-[#f4d48b] space-y-2">
+            <div className="p-3.5 bg-[#f0f5fa] dark:bg-[#c29b38]/10 border border-[#0f2942]/20 dark:border-[#c29b38]/30 rounded-xl text-xs text-[#0f2942] dark:text-[#f4d48b] space-y-2 transition-colors">
               <p className="font-semibold">
                  Cơ chế Xóa An Toàn (Safe Delete):
               </p>

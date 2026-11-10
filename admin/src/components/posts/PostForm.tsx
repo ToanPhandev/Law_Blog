@@ -616,8 +616,8 @@ export function PostForm({ initialData, taxonomies }: PostFormProps) {
           <div className="flex items-center gap-1.5 text-xs px-3.5 py-1.5 rounded-full border border-gray-200 dark:border-[#1c2a3a] bg-gray-50 dark:bg-[#080e15]/60 transition-all select-none shadow-2xs">
             {autoSaveStatus === "saving" && (
               <>
-                <Loader2 className="w-3.5 h-3.5 text-amber-500 animate-spin" />
-                <span className="text-amber-600 dark:text-amber-400 font-medium">Đang lưu vào Database...</span>
+                <Loader2 className="w-3.5 h-3.5 text-[#0f2942] dark:text-[#f4d48b] animate-spin" />
+                <span className="text-[#0f2942] dark:text-[#f4d48b] font-medium">Đang lưu Database...</span>
               </>
             )}
             {autoSaveStatus === "saved" && (
@@ -688,7 +688,7 @@ export function PostForm({ initialData, taxonomies }: PostFormProps) {
                 {activeLangTab === "vi" && (
                   <motion.div
                     layoutId="active-post-lang-tab"
-                    className="absolute inset-0 bg-white dark:bg-[#0f1a26] rounded-lg shadow-xs -z-10 border border-gray-200/50 dark:border-[#1c2a3a]"
+                    className="absolute inset-0 bg-white dark:bg-[#0f2942] rounded-lg shadow-xs -z-10 border border-gray-200/50 dark:border-[#1c2a3a]"
                     transition={{ type: "spring", stiffness: 450, damping: 32 }}
                   />
                 )}
@@ -707,7 +707,7 @@ export function PostForm({ initialData, taxonomies }: PostFormProps) {
                 {activeLangTab === "en" && (
                   <motion.div
                     layoutId="active-post-lang-tab"
-                    className="absolute inset-0 bg-white dark:bg-[#0f1a26] rounded-lg shadow-xs -z-10 border border-gray-200/50 dark:border-[#1c2a3a]"
+                    className="absolute inset-0 bg-white dark:bg-[#0f2942] rounded-lg shadow-xs -z-10 border border-gray-200/50 dark:border-[#1c2a3a]"
                     transition={{ type: "spring", stiffness: 450, damping: 32 }}
                   />
                 )}
