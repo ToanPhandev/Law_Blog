@@ -148,6 +148,9 @@ export default async function Page(props: { params: Promise<{ slug: string[] }> 
     slug: post.slug,
     date: post.createdAt.toISOString(),
     title: activeTitle,
+    titleEn: post.titleEn,
+    content: post.content,
+    contentEn: post.contentEn,
     hasEnglishVersion,
     isEnglishMode: locale === 'en',
     tags: post.tags.map((t) => t.name),
@@ -161,21 +164,18 @@ export default async function Page(props: { params: Promise<{ slug: string[] }> 
     ? {
         path: `blog/${prevPost.slug}`,
         title: prevPost.title,
+        titleEn: prevPost.titleEn,
       }
     : undefined
   const next = nextPost
     ? {
         path: `blog/${nextPost.slug}`,
         title: nextPost.title,
+        titleEn: nextPost.titleEn,
       }
     : undefined
 
   return (
-    <PostLayout content={mainContent} authorDetails={authorDetails} next={next} prev={prev}>
-      <div
-        className="prose dark:prose-invert max-w-none"
-        dangerouslySetInnerHTML={{ __html: activeContent }}
-      />
-    </PostLayout>
+    <PostLayout content={mainContent} authorDetails={authorDetails} next={next} prev={prev} />
   )
 }

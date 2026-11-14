@@ -23,6 +23,9 @@ export interface PostDetailContent {
   slug: string
   date: string
   title: string
+  titleEn?: string | null
+  content?: string
+  contentEn?: string | null
   tags?: string[]
   coverImage?: string | null
   categories?: (string | { id?: string; name: string; nameEn?: string | null; slug?: string })[]
@@ -47,9 +50,9 @@ interface LayoutProps {
     bio?: string | null
     linkedIn?: string | null
   }[]
-  next?: { path: string; title: string }
-  prev?: { path: string; title: string }
-  children: ReactNode
+  next?: { path: string; title: string; titleEn?: string | null }
+  prev?: { path: string; title: string; titleEn?: string | null }
+  children?: ReactNode
 }
 
 export default function PostLayout({ content, authorDetails, next, prev, children }: LayoutProps) {
@@ -58,6 +61,9 @@ export default function PostLayout({ content, authorDetails, next, prev, childre
     slug,
     date,
     title,
+    titleEn,
+    content: defaultContent,
+    contentEn,
     tags,
     coverImage,
     viewCount,
@@ -65,6 +71,12 @@ export default function PostLayout({ content, authorDetails, next, prev, childre
     categories,
     hasEnglishVersion,
   } = content
+
+  // Hiển thị tiêu đề và nội dung tức thì theo locale của client
+  const isEnglish = locale === 'en' && Boolean(hasEnglishVersion)
+  const currentTitle = isEnglish && titleEn ? titleEn : title
+  const currentHtmlContent =
+    isEnglish && contentEn ? contentEn : defaultContent || ''
 
   return (
     <SectionContainer>
@@ -107,7 +119,7 @@ export default function PostLayout({ content, authorDetails, next, prev, childre
                 </div>
               </dl>
               <div>
-                <PageTitle>{title}</PageTitle>
+                <PageTitle>{currentTitle}</PageTitle>
               </div>
 
               {/* Nút chuyển đổi nhanh ngôn ngữ bài đọc hoặc thông báo bản dịch */}
@@ -184,7 +196,13 @@ export default function PostLayout({ content, authorDetails, next, prev, childre
               )}
 
               {/* Vùng render HTML chuẩn TipTap */}
-              <div className="prose dark:prose-invert max-w-none pt-8 pb-8">{children}</div>
+              <div className="prose dark:prose-invert max-w-none pt-8 pb-8">
+                {currentHtmlContent ? (
+                  <div dangerouslySetInnerHTML={{ __html: currentHtmlContent }} />
+                ) : (
+                  children
+                )}
+              </div>
 
               {/* Khối Văn bản pháp luật trích dẫn (Nếu có) */}
               {legalDocs && legalDocs.length > 0 && (
@@ -231,7 +249,7 @@ export default function PostLayout({ content, authorDetails, next, prev, childre
               <div className="divide-gray-200 text-sm leading-5 font-medium xl:col-start-1 xl:row-start-2 xl:divide-y dark:divide-gray-700">
                 {tags && tags.length > 0 && (
                   <div className="py-4 xl:py-8">
-                    <h2 className="text-xs tracking-wide text-gray-500 uppercase dark:text-gray-400">
+                    <h2 className="text-xs font-semibold tracking-wider text-gray-500 uppercase dark:text-slate-300">
                       {t('home.tagCounts')}
                     </h2>
                     <div className="mt-2 flex flex-wrap gap-1">
@@ -245,7 +263,7 @@ export default function PostLayout({ content, authorDetails, next, prev, childre
                   <div className="flex justify-between py-4 xl:block xl:space-y-8 xl:py-8">
                     {prev && prev.path && (
                       <div>
-                        <h2 className="text-xs tracking-wide text-gray-500 uppercase dark:text-gray-400">
+                        <h2 className="text-xs font-semibold tracking-wider text-gray-500 uppercase dark:text-slate-300">
                           {t('post.previousArticle')}
                         </h2>
                         <div className="mt-1">
@@ -253,14 +271,14 @@ export default function PostLayout({ content, authorDetails, next, prev, childre
                             href={`/${prev.path}`}
                             className="inline-block font-serif font-semibold text-[#0F2942] transition-all duration-150 select-none hover:text-[#B45309] hover:underline active:scale-[0.985] dark:text-[#F4D48B] dark:hover:text-[#FDE68A]"
                           >
-                            {prev.title}
+                            {locale === 'en' && prev.titleEn ? prev.titleEn : prev.title}
                           </Link>
                         </div>
                       </div>
                     )}
                     {next && next.path && (
                       <div>
-                        <h2 className="text-xs tracking-wide text-gray-500 uppercase dark:text-gray-400">
+                        <h2 className="text-xs font-semibold tracking-wider text-gray-500 uppercase dark:text-slate-300">
                           {t('post.nextArticle')}
                         </h2>
                         <div className="mt-1">
@@ -268,7 +286,7 @@ export default function PostLayout({ content, authorDetails, next, prev, childre
                             href={`/${next.path}`}
                             className="inline-block font-serif font-semibold text-[#0F2942] transition-all duration-150 select-none hover:text-[#B45309] hover:underline active:scale-[0.985] dark:text-[#F4D48B] dark:hover:text-[#FDE68A]"
                           >
-                            {next.title}
+                            {locale === 'en' && next.titleEn ? next.titleEn : next.title}
                           </Link>
                         </div>
                       </div>

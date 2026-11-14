@@ -130,6 +130,7 @@
   }
 
   .prose-invert {
+    color: var(--color-gray-200);
     & a {
       color: var(--color-gold-400);
       &:hover {
@@ -145,11 +146,22 @@
       color: var(--color-gray-200);
     }
     & :where(h1, h2, h3, h4, h5, h6) {
-      color: var(--color-gray-100);
+      color: #f8fafc !important;
     }
     & :where(code):not(pre code) {
       color: var(--color-gold-300);
       background-color: var(--color-gray-800);
+    }
+    /* Tự động đảo màu cho bất kỳ phần tử nào bị gán cứng màu tối từ trình soạn thảo (ví dụ màu Navy, Đen) */
+    & [style*='color: #0f2942'],
+    & [style*='color: #0F2942'],
+    & [style*='color: rgb(15, 41, 66)'],
+    & [style*='color: #111827'],
+    & [style*='color: rgb(17, 24, 39)'],
+    & [style*='color: #000000'],
+    & [style*='color: rgb(0, 0, 0)'],
+    & [style*='color: black'] {
+      color: #f1f5f9 !important;
     }
   }
 

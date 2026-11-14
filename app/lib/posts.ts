@@ -150,12 +150,12 @@ export const getPostBySlug = cache(async (slug: string) => {
       prisma.post.findFirst({
         where: { published: true, createdAt: { lt: post.createdAt } },
         orderBy: { createdAt: 'desc' },
-        select: { title: true, slug: true },
+        select: { title: true, titleEn: true, slug: true },
       }),
       prisma.post.findFirst({
         where: { published: true, createdAt: { gt: post.createdAt } },
         orderBy: { createdAt: 'asc' },
-        select: { title: true, slug: true },
+        select: { title: true, titleEn: true, slug: true },
       }),
     ])
 
