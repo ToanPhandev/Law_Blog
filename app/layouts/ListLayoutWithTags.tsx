@@ -83,7 +83,7 @@ export default function ListLayoutWithTags({
                       {coverImage && (
                         <Link
                           href={`/${path}`}
-                          className="relative block aspect-video w-full shrink-0 overflow-hidden rounded-xl border border-gray-100 bg-gray-100 shadow-xs md:w-56 lg:w-64 dark:border-gray-800 dark:bg-gray-800"
+                          className="relative block aspect-video w-full shrink-0 overflow-hidden rounded-xl border border-gray-100 bg-gray-100 shadow-xs transition-all duration-150 select-none active:scale-[0.985] md:w-56 lg:w-64 dark:border-gray-800 dark:bg-gray-800"
                           aria-label={`Xem bài viết: ${title}`}
                         >
                           <Image
@@ -114,7 +114,7 @@ export default function ListLayoutWithTags({
                         <h2 className="font-serif text-2xl font-bold tracking-tight">
                           <Link
                             href={`/${path}`}
-                            className="text-[#0F2942] transition-colors duration-200 hover:text-[#B45309] hover:underline dark:text-slate-100 dark:hover:text-[#F4D48B]"
+                            className="inline-block text-[#0F2942] transition-all duration-150 select-none hover:text-[#B45309] hover:underline active:scale-[0.99] dark:text-slate-100 dark:hover:text-[#F4D48B]"
                           >
                             {title}
                           </Link>

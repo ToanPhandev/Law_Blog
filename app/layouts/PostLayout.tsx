@@ -251,7 +251,7 @@ export default function PostLayout({ content, authorDetails, next, prev, childre
                         <div className="mt-1">
                           <Link
                             href={`/${prev.path}`}
-                            className="font-serif font-semibold text-[#0F2942] transition-colors hover:text-[#B45309] hover:underline dark:text-[#F4D48B] dark:hover:text-[#FDE68A]"
+                            className="inline-block font-serif font-semibold text-[#0F2942] transition-all duration-150 select-none hover:text-[#B45309] hover:underline active:scale-[0.985] dark:text-[#F4D48B] dark:hover:text-[#FDE68A]"
                           >
                             {prev.title}
                           </Link>
@@ -266,7 +266,7 @@ export default function PostLayout({ content, authorDetails, next, prev, childre
                         <div className="mt-1">
                           <Link
                             href={`/${next.path}`}
-                            className="font-serif font-semibold text-[#0F2942] transition-colors hover:text-[#B45309] hover:underline dark:text-[#F4D48B] dark:hover:text-[#FDE68A]"
+                            className="inline-block font-serif font-semibold text-[#0F2942] transition-all duration-150 select-none hover:text-[#B45309] hover:underline active:scale-[0.985] dark:text-[#F4D48B] dark:hover:text-[#FDE68A]"
                           >
                             {next.title}
                           </Link>
@@ -279,7 +279,7 @@ export default function PostLayout({ content, authorDetails, next, prev, childre
               <div className="pt-4 xl:pt-8">
                 <Link
                   href="/blog"
-                  className="inline-flex items-center gap-1.5 font-semibold text-[#0F2942] transition-colors hover:text-[#B45309] hover:underline dark:text-[#F4D48B] dark:hover:text-[#FDE68A]"
+                  className="inline-flex items-center gap-1.5 font-semibold text-[#0F2942] transition-all duration-150 select-none hover:text-[#B45309] hover:underline active:scale-95 dark:text-[#F4D48B] dark:hover:text-[#FDE68A]"
                   aria-label={t('post.backToBlog')}
                 >
                   {t('post.backToBlog')}
