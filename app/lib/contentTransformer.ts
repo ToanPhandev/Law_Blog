@@ -17,27 +17,24 @@ export function enhanceArticleHtml(htmlContent: string): string {
   const legalSectionKeywords =
     /^(nguồn cơn|tại sao|bài học|về phía|đối với|xét về|nhận định|kết luận|khuyến nghị|hướng xử lý|rủi ro pháp lý|căn cứ pháp lý)/i
 
-  enhanced = enhanced.replace(
-    /<p([^>]*)>([\s\S]*?)<\/p>/gi,
-    (match, attrs, innerText) => {
-      const trimmedText = innerText.replace(/<[^>]+>/g, '').trim()
+  enhanced = enhanced.replace(/<p([^>]*)>([\s\S]*?)<\/p>/gi, (match, attrs, innerText) => {
+    const trimmedText = innerText.replace(/<[^>]+>/g, '').trim()
 
-      const endsWithSentencePunctuation = /[.?!…][)"'”’]?$/.test(trimmedText)
-      const isLegalSectionHeading = legalSectionKeywords.test(trimmedText) && trimmedText.length < 130
-      const isShortStandaloneTitle =
-        !endsWithSentencePunctuation &&
-        trimmedText.length >= 4 &&
-        trimmedText.length <= 90 &&
-        !trimmedText.includes('<img') &&
-        !trimmedText.includes('<iframe')
+    const endsWithSentencePunctuation = /[.?!…][)"'”’]?$/.test(trimmedText)
+    const isLegalSectionHeading = legalSectionKeywords.test(trimmedText) && trimmedText.length < 130
+    const isShortStandaloneTitle =
+      !endsWithSentencePunctuation &&
+      trimmedText.length >= 4 &&
+      trimmedText.length <= 90 &&
+      !trimmedText.includes('<img') &&
+      !trimmedText.includes('<iframe')
 
-      if (isLegalSectionHeading || isShortStandaloneTitle) {
-        return `<h3 class="legal-auto-heading font-serif text-xl sm:text-2xl font-bold tracking-tight text-[#0F2942] dark:text-[#f8fafc] mt-8 mb-3"${attrs}>${innerText}</h3>`
-      }
-
-      return match
+    if (isLegalSectionHeading || isShortStandaloneTitle) {
+      return `<h3 class="legal-auto-heading font-serif text-xl sm:text-2xl font-bold tracking-tight text-[#0F2942] dark:text-[#f8fafc] mt-8 mb-3"${attrs}>${innerText}</h3>`
     }
-  )
+
+    return match
+  })
 
   return enhanced
 }
