@@ -175,7 +175,5 @@ export default async function Page(props: { params: Promise<{ slug: string[] }> 
       }
     : undefined
 
-  return (
-    <PostLayout content={mainContent} authorDetails={authorDetails} next={next} prev={prev} />
-  )
+  return <PostLayout content={mainContent} authorDetails={authorDetails} next={next} prev={prev} />
 }
