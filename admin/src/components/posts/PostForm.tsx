@@ -18,7 +18,6 @@ import {
   Tag as TagIcon,
   FolderTree,
   FileCheck,
-  Save,
   Send,
   Loader2,
   ArrowLeft,
@@ -599,79 +598,20 @@ export function PostForm({ initialData, taxonomies }: PostFormProps) {
   };
 
   return (
-    <div className="space-y-6 pb-20">
-      {/* Header Điều hướng & Thao tác (Đứng yên cố định ở đầu trang, không trôi) */}
-      <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4 bg-white dark:bg-[#0f1a26] px-5 py-3.5 rounded-xl border border-gray-200 dark:border-[#1c2a3a] shadow-xs transition-colors">
+    <div className="space-y-6 pb-28">
+      {/* Header Điều hướng & Tiêu đề (Đứng yên cố định ở đầu trang) */}
+      <div className="flex justify-between items-center bg-white dark:bg-[#0f1a26] px-5 py-3.5 rounded-xl border border-gray-200 dark:border-[#1c2a3a] shadow-xs transition-colors">
         <div className="flex items-center gap-3">
           <Link
             href="/dashboard/posts"
-            className="p-2 rounded-lg hover:bg-gray-100 dark:hover:bg-[#1c2a3a] text-gray-500 hover:text-[#0f2942] dark:text-slate-400 dark:hover:text-[#f4d48b] transition-colors"
+            className="p-2 rounded-lg hover:bg-gray-100 dark:hover:bg-[#1c2a3a] text-gray-500 hover:text-[#0f2942] dark:text-slate-400 dark:hover:text-[#f4d48b] transition-all active:scale-95 cursor-pointer"
+            title="Quay lại danh sách bài viết"
           >
             <ArrowLeft className="w-5 h-5" />
           </Link>
           <h1 className="font-serif text-xl font-bold text-[#0f2942] dark:text-slate-50 leading-none">
             {currentPostId ? "Chỉnh sửa bài viết" : "Soạn bài viết mới"}
           </h1>
-        </div>
-
-        <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-2.5 w-full sm:w-auto shrink-0">
-          {/* Chỉ báo trạng thái Tự động lưu ngầm liên tục */}
-          <div className="flex items-center justify-center sm:justify-start gap-1.5 text-xs px-3.5 py-1.5 rounded-full border border-gray-200 dark:border-[#1c2a3a] bg-gray-50 dark:bg-[#080e15]/60 transition-all select-none shadow-2xs self-center sm:self-auto">
-            {autoSaveStatus === "saving" && (
-              <>
-                <Loader2 className="w-3.5 h-3.5 text-[#0f2942] dark:text-[#f4d48b] animate-spin" />
-                <span className="text-[#0f2942] dark:text-[#f4d48b] font-medium">Đang lưu Database...</span>
-              </>
-            )}
-            {autoSaveStatus === "saved" && (
-              <>
-                <CloudCheck className="w-3.5 h-3.5 text-emerald-600 dark:text-emerald-400" />
-                <span className="text-emerald-700 dark:text-emerald-400 font-medium">
-                  {lastSavedTime ? `Đã lưu Database lúc ${lastSavedTime}` : "Đã lưu bản nháp"}
-                </span>
-              </>
-            )}
-            {autoSaveStatus === "unsaved" && (
-              <>
-                <Cloud className="w-3.5 h-3.5 text-amber-500 animate-pulse" />
-                <span className="text-amber-700 dark:text-amber-300 font-medium">Có thay đổi (sẽ lưu sau 1.5s)</span>
-              </>
-            )}
-            {autoSaveStatus === "error" && (
-              <>
-                <CloudOff className="w-3.5 h-3.5 text-red-500" />
-                <span className="text-red-600 dark:text-red-400 font-medium">Lỗi kết nối, đang thử lại...</span>
-              </>
-            )}
-            {autoSaveStatus === "idle" && (
-              <>
-                <Cloud className="w-3.5 h-3.5 text-gray-400" />
-                <span className="text-gray-500 dark:text-slate-400">Tự động lưu liên tục bật</span>
-              </>
-            )}
-          </div>
-
-          {/* Cụm nút Lưu bản nháp & Xuất bản ngay - Luôn cố định trên cùng 1 hàng duy nhất ở mọi tỷ lệ màn hình */}
-          <div className="flex items-center gap-2 flex-nowrap w-full sm:w-auto shrink-0">
-            <button
-              type="button"
-              disabled={isPending}
-              onClick={() => handleSave(false)}
-              className="flex-1 sm:flex-none justify-center whitespace-nowrap flex items-center gap-1.5 px-3 sm:px-4 py-2 rounded-lg border border-gray-300 dark:border-[#1c2a3a] bg-white dark:bg-[#1c2a3a] hover:bg-gray-50 dark:hover:bg-[#25374d] text-[#0f2942] dark:text-[#f4d48b] text-xs sm:text-sm font-semibold transition-all shadow-xs disabled:opacity-50"
-            >
-              {isPending ? <Loader2 className="w-4 h-4 animate-spin shrink-0" /> : <Save className="w-4 h-4 shrink-0" />}
-              <span>Lưu bản nháp</span>
-            </button>
-            <button
-              type="button"
-              disabled={isPending}
-              onClick={() => handleSave(true)}
-              className="flex-1 sm:flex-none justify-center whitespace-nowrap flex items-center gap-1.5 px-3 sm:px-4 py-2 rounded-lg bg-[#0f2942] hover:bg-[#163a5c] text-white dark:bg-[#c29b38] dark:hover:bg-[#d6ad44] dark:text-[#080e15] text-xs sm:text-sm font-semibold transition-all shadow-xs disabled:opacity-50"
-            >
-              {isPending ? <Loader2 className="w-4 h-4 animate-spin shrink-0" /> : <Send className="w-4 h-4 shrink-0" />}
-              <span>Xuất bản ngay</span>
-            </button>
-          </div>
         </div>
       </div>
 
@@ -1316,64 +1256,75 @@ export function PostForm({ initialData, taxonomies }: PostFormProps) {
         </div>
       </div>
 
-      {/* Thanh hành động Lưu nháp / Xuất bản nổi bám đáy trên Mobile */}
-      <div className="fixed bottom-[calc(3.5rem+max(env(safe-area-inset-bottom,0px),6px))] inset-x-0 z-30 bg-white/95 dark:bg-[#0f1a26]/95 backdrop-blur-md border-t border-gray-200 dark:border-[#1c2a3a] px-4 py-2.5 flex items-center justify-between gap-2 lg:hidden shadow-lg shadow-black/10">
-        <div className="flex items-center gap-1.5 text-xs text-gray-500 dark:text-slate-400 min-w-0">
+      {/* Footer Dynamic Island Dock: Chỉ báo đám mây & Nút Cập nhật / Xuất bản */}
+      <footer
+        aria-label="Thanh công cụ xuất bản bài viết"
+        className="fixed bottom-3 inset-x-3 max-w-xl mx-auto z-40 bg-white/95 dark:bg-[#0f1a26]/95 backdrop-blur-md border border-gray-200/80 dark:border-[#1c2a3a]/80 rounded-2xl px-4 py-2.5 flex items-center justify-between gap-3 shadow-xl shadow-black/10 dark:shadow-black/40 transition-all select-none"
+        style={{
+          paddingBottom: "max(env(safe-area-inset-bottom, 0px), 8px)",
+        }}
+      >
+        {/* Bên trái: Trạng thái đám mây tự động lưu */}
+        <div className="flex items-center gap-2 text-xs min-w-0">
           {autoSaveStatus === "saving" && (
             <>
-              <Loader2 className="w-3.5 h-3.5 animate-spin text-[#c29b38] shrink-0" />
-              <span className="truncate text-[11px] font-medium text-[#c29b38]">Đang lưu...</span>
+              <Loader2 className="w-4 h-4 text-[#0f2942] dark:text-[#f4d48b] animate-spin shrink-0" />
+              <span className="text-[#0f2942] dark:text-[#f4d48b] font-medium truncate text-xs">
+                Đang lưu Database...
+              </span>
             </>
           )}
           {autoSaveStatus === "saved" && (
             <>
-              <CloudCheck className="w-3.5 h-3.5 text-emerald-500 shrink-0" />
-              <span className="truncate text-[11px] font-medium text-emerald-600 dark:text-emerald-400">
-                {lastSavedTime ? `Đã lưu ${lastSavedTime}` : "Đã lưu"}
+              <CloudCheck className="w-4 h-4 text-emerald-600 dark:text-emerald-400 shrink-0" />
+              <span className="text-emerald-700 dark:text-emerald-400 font-medium truncate text-xs">
+                {lastSavedTime ? `Đã lưu Database (${lastSavedTime})` : "Đã lưu bản nháp"}
               </span>
             </>
           )}
           {autoSaveStatus === "unsaved" && (
             <>
-              <Cloud className="w-3.5 h-3.5 text-amber-500 animate-pulse shrink-0" />
-              <span className="truncate text-[11px] font-medium text-amber-600 dark:text-amber-400">Có thay đổi</span>
+              <Cloud className="w-4 h-4 text-amber-500 animate-pulse shrink-0" />
+              <span className="text-amber-700 dark:text-amber-300 font-medium truncate text-xs">
+                Có thay đổi (sẽ tự lưu sau 1.5s)
+              </span>
             </>
           )}
           {autoSaveStatus === "idle" && (
             <>
-              <Cloud className="w-3.5 h-3.5 text-gray-400 shrink-0" />
-              <span className="truncate text-[11px]">Tự động lưu bật</span>
+              <Cloud className="w-4 h-4 text-gray-400 shrink-0" />
+              <span className="text-gray-500 dark:text-slate-400 truncate text-xs">
+                Tự động lưu bật
+              </span>
             </>
           )}
           {autoSaveStatus === "error" && (
             <>
-              <CloudOff className="w-3.5 h-3.5 text-red-500 shrink-0" />
-              <span className="truncate text-[11px] font-medium text-red-500">Lỗi lưu</span>
+              <CloudOff className="w-4 h-4 text-red-500 shrink-0" />
+              <span className="text-red-600 dark:text-red-400 font-medium truncate text-xs">
+                Lỗi kết nối, đang thử lại...
+              </span>
             </>
           )}
         </div>
 
+        {/* Bên phải: Nút Cập nhật bài viết / Xuất bản ngay */}
         <div className="flex items-center gap-2 shrink-0">
           <button
             type="button"
             disabled={isPending}
-            onClick={() => handleSave(false)}
-            className="flex items-center gap-1 px-3 py-1.5 rounded-lg border border-gray-300 dark:border-[#1c2a3a] bg-white dark:bg-[#1c2a3a] text-[#0f2942] dark:text-[#f4d48b] text-xs font-semibold disabled:opacity-50 cursor-pointer shadow-2xs"
-          >
-            {isPending ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <Save className="w-3.5 h-3.5" />}
-            Lưu nháp
-          </button>
-          <button
-            type="button"
-            disabled={isPending}
             onClick={() => handleSave(true)}
-            className="flex items-center gap-1 px-3 py-1.5 rounded-lg bg-[#0f2942] hover:bg-[#163a5c] text-white dark:bg-[#c29b38] dark:hover:bg-[#d6ad44] dark:text-[#080e15] text-xs font-semibold disabled:opacity-50 cursor-pointer shadow-2xs"
+            className="justify-center whitespace-nowrap flex items-center gap-1.5 px-4 sm:px-5 py-2 rounded-xl bg-[#0f2942] hover:bg-[#163a5c] text-white dark:bg-[#c29b38] dark:hover:bg-[#d6ad44] dark:text-[#080e15] text-xs sm:text-sm font-semibold transition-all shadow-xs active:scale-95 disabled:opacity-50 cursor-pointer"
           >
-            {isPending ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <Send className="w-3.5 h-3.5" />}
-            Xuất bản
+            {isPending ? (
+              <Loader2 className="w-4 h-4 animate-spin shrink-0" />
+            ) : (
+              <Send className="w-4 h-4 shrink-0" />
+            )}
+            <span>{initialData?.published ? "Cập nhật bài viết" : "Xuất bản ngay"}</span>
           </button>
         </div>
-      </div>
+      </footer>
     </div>
   );
 }

@@ -5,18 +5,18 @@ import * as React from "react";
 import { cn } from "@/lib/utils";
 
 const buttonVariants = cva(
-  "inline-flex items-center justify-center whitespace-nowrap rounded-lg text-sm font-medium transition-colors outline-offset-2 focus-visible:outline focus-visible:outline-2 focus-visible:outline-ring/70 disabled:pointer-events-none disabled:opacity-50 [&_svg]:pointer-events-none [&_svg]:shrink-0",
+  "inline-flex items-center justify-center whitespace-nowrap rounded-lg text-sm font-medium transition-all duration-150 active:scale-95 select-none outline-offset-2 focus-visible:outline focus-visible:outline-2 focus-visible:outline-ring/70 disabled:pointer-events-none disabled:opacity-50 [&_svg]:pointer-events-none [&_svg]:shrink-0",
   {
     variants: {
       variant: {
-        default: "bg-[#0F2942] hover:bg-[#163A5C] text-white dark:bg-[#C29B38] dark:hover:bg-[#E5C058] dark:text-[#080E15] font-semibold shadow-sm hover:shadow-md transition-all active:scale-95 cursor-pointer",
+        default: "bg-[#0F2942] hover:bg-[#163A5C] text-white dark:bg-[#C29B38] dark:hover:bg-[#E5C058] dark:text-[#080E15] font-semibold shadow-sm hover:shadow-md cursor-pointer",
         destructive:
-          "bg-red-600 dark:bg-red-700 text-white shadow-sm shadow-black/5 hover:bg-red-700 dark:hover:bg-red-800 transition-all",
+          "bg-red-600 dark:bg-red-700 text-white shadow-sm shadow-black/5 hover:bg-red-700 dark:hover:bg-red-800",
         outline:
-          "border border-gray-200 dark:border-[#1C2A3A] bg-white dark:bg-[#0F1A26] text-[#0F2942] dark:text-[#F4D48B] hover:bg-gray-50 dark:hover:bg-[#1C2A3A] hover:border-[#0F2942] dark:hover:border-[#C29B38] shadow-sm transition-all",
+          "border border-gray-200 dark:border-[#1C2A3A] bg-white dark:bg-[#0F1A26] text-[#0F2942] dark:text-[#F4D48B] hover:bg-gray-50 dark:hover:bg-[#1C2A3A] hover:border-[#0F2942] dark:hover:border-[#C29B38] shadow-sm",
         secondary:
-          "bg-[#F0F5FA] dark:bg-[#1C2A3A] text-[#0F2942] dark:text-[#F4D48B] border border-transparent dark:border-[#C29B38]/30 hover:bg-[#E2EBF5] dark:hover:bg-[#25374C] shadow-sm transition-all",
-        ghost: "hover:bg-[#F0F5FA] dark:hover:bg-[#1C2A3A] text-gray-700 dark:text-gray-300 hover:text-[#0F2942] dark:hover:text-[#F4D48B] transition-colors",
+          "bg-[#F0F5FA] dark:bg-[#1C2A3A] text-[#0F2942] dark:text-[#F4D48B] border border-transparent dark:border-[#C29B38]/30 hover:bg-[#E2EBF5] dark:hover:bg-[#25374C] shadow-sm",
+        ghost: "hover:bg-[#F0F5FA] dark:hover:bg-[#1C2A3A] text-gray-700 dark:text-gray-300 hover:text-[#0F2942] dark:hover:text-[#F4D48B]",
         link: "text-[#0F2942] dark:text-[#F4D48B] underline-offset-4 hover:underline",
       },
       size: {

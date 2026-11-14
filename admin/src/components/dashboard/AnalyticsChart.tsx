@@ -18,6 +18,19 @@ interface AnalyticsChartProps {
   initialTotalViews?: number;
 }
 
+// Rút gọn thông minh số trên trục Y (ví dụ: 1.5k, 12k, 1.2M), tránh bị che khi số quá dài
+const formatYAxisNumber = (val: number): string => {
+  if (val >= 1_000_000) {
+    const formatted = (val / 1_000_000).toFixed(val % 1_000_000 === 0 ? 0 : 1);
+    return `${formatted}M`;
+  }
+  if (val >= 1_000) {
+    const formatted = (val / 1_000).toFixed(val % 1_000 === 0 ? 0 : 1);
+    return `${formatted}k`;
+  }
+  return val.toLocaleString("vi-VN");
+};
+
 export function AnalyticsChart({
   initialData = [],
   initialTotalViews = 0,
@@ -341,7 +354,7 @@ export function AnalyticsChart({
         <div className="relative mt-6 w-full flex items-stretch select-none rounded-xl border border-gray-100 dark:border-[#1c2a3a]/60 bg-gray-50/30 dark:bg-[#080e15]/20 overflow-hidden">
           {/* CỘT SỐ HÀNG DỌC (TRỤC Y) - CHẠY THEO VÀ CỐ ĐỊNH Ở MÉP TRÁI */}
           <div
-            className="w-11 sm:w-13 shrink-0 relative bg-white/95 dark:bg-[#0f1a26]/95 border-r border-gray-200/80 dark:border-[#1c2a3a] z-10 shadow-[2px_0_8px_-2px_rgba(0,0,0,0.05)] dark:shadow-[2px_0_8px_-2px_rgba(0,0,0,0.3)]"
+            className="w-14 sm:w-16 shrink-0 relative bg-white/95 dark:bg-[#0f1a26]/95 border-r border-gray-200/80 dark:border-[#1c2a3a] z-10 shadow-[2px_0_8px_-2px_rgba(0,0,0,0.05)] dark:shadow-[2px_0_8px_-2px_rgba(0,0,0,0.3)]"
             aria-hidden="true"
           >
             {[0, 0.25, 0.5, 0.75, 1].map((ratio, i) => {
@@ -351,12 +364,15 @@ export function AnalyticsChart({
                 <div
                   key={i}
                   style={{ top: `${topPercent}%` }}
-                  className="absolute right-0 -translate-y-1/2 flex items-center gap-1 pr-1.5"
+                  className="absolute right-0 -translate-y-1/2 flex items-center justify-end gap-1.5 pr-2 w-full"
                 >
-                  <span className="text-[10px] text-gray-500 dark:text-slate-400 font-mono font-semibold">
-                    {valueLabel.toLocaleString("vi-VN")}
+                  <span
+                    title={`${valueLabel.toLocaleString("vi-VN")} lượt xem`}
+                    className="text-[10px] text-gray-500 dark:text-slate-400 font-mono font-semibold whitespace-nowrap"
+                  >
+                    {formatYAxisNumber(valueLabel)}
                   </span>
-                  <span className="w-1.5 h-px bg-gray-300 dark:bg-slate-700" />
+                  <span className="w-1.5 h-px bg-gray-300 dark:bg-slate-700 shrink-0" />
                 </div>
               );
             })}
