@@ -43,7 +43,8 @@ const CustomLink = ({
     if (!isInternalLink) return
 
     const targetUrl = href as string
-    if (pathname === targetUrl) {
+    const currentFullUrl = `${window.location.pathname}${window.location.search}`
+    if (currentFullUrl === targetUrl) {
       e.preventDefault()
       return
     }

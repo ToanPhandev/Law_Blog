@@ -1,7 +1,7 @@
 'use client'
 
 import { useState, useRef, useEffect } from 'react'
-import Link from '@/components/Link'
+import Link from 'next/link'
 import { usePathname, useRouter } from 'next/navigation'
 import { ChevronLeft, ChevronRight, CornerDownLeft } from 'lucide-react'
 import { useLanguage } from '@/lib/i18n/LanguageContext'
@@ -49,12 +49,8 @@ export default function Pagination({ totalPages, currentPage, basePath }: Pagina
     .replace(/\/$/, '')
 
   const getPageUrl = (pageNumber: number) => {
-    // Nếu ở trang chủ ('/' hoặc '')
-    if (!pathWithoutPage || pathWithoutPage === '') {
-      return pageNumber === 1 ? '/' : `/?page=${pageNumber}`
-    }
-    // Nếu ở trang danh mục phụ như /blog hoặc /tags/...
-    return pageNumber === 1 ? `/${pathWithoutPage}/` : `/${pathWithoutPage}/page/${pageNumber}/`
+    const base = !pathWithoutPage ? '/' : `/${pathWithoutPage}/`
+    return pageNumber === 1 ? base : `${base}?page=${pageNumber}`
   }
 
   const prevPage = currentPage - 1 > 0
@@ -85,8 +81,8 @@ export default function Pagination({ totalPages, currentPage, basePath }: Pagina
   return (
     <div className="pt-8 pb-10">
       <nav
-        aria-label="Điều hướng phân trang"
-        className="flex items-center justify-between gap-2 border-t border-gray-200 pt-6 sm:gap-4 dark:border-gray-800"
+        aria-label={locale === 'en' ? 'Pagination navigation' : 'Điều hướng phân trang'}
+        className="flex items-center justify-between gap-1.5 border-t border-gray-200 pt-6 sm:gap-4 dark:border-gray-800"
       >
         {/* Nút Trang trước */}
         <div className="flex shrink-0">
@@ -94,36 +90,39 @@ export default function Pagination({ totalPages, currentPage, basePath }: Pagina
             <button
               disabled
               aria-disabled="true"
-              className="inline-flex cursor-not-allowed items-center gap-1 rounded-lg border border-gray-200 bg-gray-100 px-2.5 py-2 text-xs font-semibold text-gray-400 opacity-60 sm:gap-1.5 sm:px-3.5 sm:text-sm dark:border-gray-800 dark:bg-gray-900 dark:text-gray-600"
+              aria-label={t('pagination.previous')}
+              className="inline-flex h-9 cursor-not-allowed items-center justify-center gap-1 rounded-lg border border-gray-200 bg-gray-100 px-2.5 text-xs font-semibold text-gray-400 opacity-60 sm:gap-1.5 sm:px-3.5 sm:text-sm dark:border-gray-800 dark:bg-gray-900 dark:text-gray-600"
             >
               <ChevronLeft className="h-4 w-4" />
-              <span>{t('pagination.previous')}</span>
+              <span className="hidden sm:inline">{t('pagination.previous')}</span>
             </button>
           ) : (
             <Link
               href={getPageUrl(currentPage - 1)}
               rel="prev"
-              className="btn-secondary inline-flex items-center gap-1 px-2.5 py-2 text-xs font-semibold sm:gap-1.5 sm:px-3.5 sm:text-sm"
+              aria-label={t('pagination.previous')}
+              className="btn-secondary inline-flex h-9 items-center justify-center gap-1 px-2.5 text-xs font-semibold sm:gap-1.5 sm:px-3.5 sm:text-sm"
             >
               <ChevronLeft className="h-4 w-4" />
-              <span>{t('pagination.previous')}</span>
+              <span className="hidden sm:inline">{t('pagination.previous')}</span>
             </Link>
           )}
         </div>
 
         {/* Danh sách các nút số trang (Tối đa 3 số) */}
-        <div className="flex flex-wrap items-center justify-center gap-1 sm:gap-1.5">
+        <div className="flex min-w-0 flex-wrap items-center justify-center gap-1 sm:gap-1.5">
           {pages.map((page, idx) => {
             if (page === '...') {
               return jumpingIndex === idx ? (
                 <form
                   key={`jump-${idx}`}
                   onSubmit={handleJumpSubmit}
-                  className="inline-flex items-center rounded-lg border border-[#0F2942] bg-white p-0.5 shadow-xs dark:border-[#c29b38] dark:bg-[#0f1a26]"
+                  className="inline-flex h-9 items-center rounded-lg border border-[#0F2942] bg-white p-0.5 shadow-xs dark:border-[#c29b38] dark:bg-[#0f1a26]"
                 >
                   <input
                     ref={inputRef}
                     type="number"
+                    inputMode="numeric"
                     min={1}
                     max={totalPages}
                     value={jumpValue}
@@ -140,12 +139,15 @@ export default function Pagination({ totalPages, currentPage, basePath }: Pagina
                         setJumpValue('')
                       }, 180)
                     }}
+                    aria-label={locale === 'en' ? 'Page number' : 'Số trang'}
                     placeholder={`${currentPage}`}
-                    className="h-7 w-12 rounded border-0 bg-transparent px-1 text-center text-xs font-bold text-[#0F2942] focus:ring-0 dark:text-[#f4d48b]"
+                    className="h-7 w-10 [appearance:textfield] rounded border-0 bg-transparent px-1 text-center text-xs font-bold text-[#0F2942] focus:ring-0 sm:w-12 dark:text-[#f4d48b] [&::-webkit-inner-spin-button]:appearance-none [&::-webkit-outer-spin-button]:appearance-none"
                   />
                   <button
                     type="submit"
+                    onMouseDown={(e) => e.preventDefault()}
                     title={locale === 'en' ? 'Go to page' : 'Đi đến trang'}
+                    aria-label={locale === 'en' ? 'Go to page' : 'Đi đến trang'}
                     className="flex h-7 w-6 items-center justify-center rounded bg-[#0F2942] text-white transition-colors hover:bg-[#163a5c] dark:bg-[#c29b38] dark:text-[#080e15]"
                   >
                     <CornerDownLeft className="h-3.5 w-3.5" />
@@ -160,6 +162,7 @@ export default function Pagination({ totalPages, currentPage, basePath }: Pagina
                     setJumpValue('')
                   }}
                   title={locale === 'en' ? 'Click to jump to page' : 'Bấm để nhập số trang nhanh'}
+                  aria-label={locale === 'en' ? 'Jump to page' : 'Nhập số trang nhanh'}
                   className="flex h-9 w-7 items-center justify-center rounded-lg border border-transparent text-xs font-semibold text-gray-400 transition-colors hover:border-gray-300 hover:bg-gray-100 hover:text-[#0F2942] sm:w-9 sm:text-sm dark:text-gray-500 dark:hover:border-gray-700 dark:hover:bg-gray-800 dark:hover:text-[#f4d48b]"
                 >
                   &hellip;
@@ -196,18 +199,20 @@ export default function Pagination({ totalPages, currentPage, basePath }: Pagina
             <button
               disabled
               aria-disabled="true"
-              className="inline-flex cursor-not-allowed items-center gap-1 rounded-lg border border-gray-200 bg-gray-100 px-2.5 py-2 text-xs font-semibold text-gray-400 opacity-60 sm:gap-1.5 sm:px-3.5 sm:text-sm dark:border-gray-800 dark:bg-gray-900 dark:text-gray-600"
+              aria-label={t('pagination.next')}
+              className="inline-flex h-9 cursor-not-allowed items-center justify-center gap-1 rounded-lg border border-gray-200 bg-gray-100 px-2.5 text-xs font-semibold text-gray-400 opacity-60 sm:gap-1.5 sm:px-3.5 sm:text-sm dark:border-gray-800 dark:bg-gray-900 dark:text-gray-600"
             >
-              <span>{t('pagination.next')}</span>
+              <span className="hidden sm:inline">{t('pagination.next')}</span>
               <ChevronRight className="h-4 w-4" />
             </button>
           ) : (
             <Link
               href={getPageUrl(currentPage + 1)}
               rel="next"
-              className="btn-secondary inline-flex items-center gap-1 px-2.5 py-2 text-xs font-semibold sm:gap-1.5 sm:px-3.5 sm:text-sm"
+              aria-label={t('pagination.next')}
+              className="btn-secondary inline-flex h-9 items-center justify-center gap-1 px-2.5 text-xs font-semibold sm:gap-1.5 sm:px-3.5 sm:text-sm"
             >
-              <span>{t('pagination.next')}</span>
+              <span className="hidden sm:inline">{t('pagination.next')}</span>
               <ChevronRight className="h-4 w-4" />
             </Link>
           )}
