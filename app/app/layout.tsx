@@ -1,10 +1,8 @@
 import 'css/tailwind.css'
-import 'pliny/search/algolia.css'
 import 'remark-github-blockquote-alert/alert.css'
 
 import { Inter, Lora } from 'next/font/google'
 import { Analytics, AnalyticsConfig } from 'pliny/analytics'
-import { SearchProvider, SearchConfig } from 'pliny/search'
 import Header from '@/components/Header'
 import SectionContainer from '@/components/SectionContainer'
 import Footer from '@/components/Footer'
@@ -106,10 +104,8 @@ export default async function RootLayout({ children }: { children: React.ReactNo
           <LanguageProvider initialLocale={initialLocale}>
             <Analytics analyticsConfig={siteMetadata.analytics as AnalyticsConfig} />
             <SectionContainer>
-              <SearchProvider searchConfig={siteMetadata.search as SearchConfig}>
-                <Header contactSettings={settings} categories={categories} />
-                <main className="mb-auto pt-6 sm:pt-8 md:pt-10">{children}</main>
-              </SearchProvider>
+              <Header contactSettings={settings} categories={categories} />
+              <main className="mb-auto pt-6 sm:pt-8 md:pt-10">{children}</main>
               <Footer contactSettings={settings} />
             </SectionContainer>
           </LanguageProvider>

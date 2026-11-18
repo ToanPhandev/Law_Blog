@@ -1,34 +1,54 @@
-import { AlgoliaButton } from 'pliny/search/AlgoliaButton'
-import { KBarButton } from 'pliny/search/KBarButton'
-import siteMetadata from '@/data/siteMetadata'
+'use client'
 
-const SearchButton = () => {
-  if (
-    siteMetadata.search &&
-    (siteMetadata.search.provider === 'algolia' || siteMetadata.search.provider === 'kbar')
-  ) {
-    const SearchButtonWrapper =
-      siteMetadata.search.provider === 'algolia' ? AlgoliaButton : KBarButton
+import { useCallback, useState } from 'react'
+import { useRouter } from 'next/navigation'
+import { useLanguage } from '@/lib/i18n/LanguageContext'
+import {
+  ExpandingSearchDock,
+  type SearchCategory,
+  type SearchDocument,
+} from '@/components/ui/expanding-search-dock-shadcnui'
 
-    return (
-      <SearchButtonWrapper aria-label="Search">
-        <svg
-          xmlns="http://www.w3.org/2000/svg"
-          fill="none"
-          viewBox="0 0 24 24"
-          strokeWidth={1.5}
-          stroke="currentColor"
-          className="hover:text-primary-500 dark:hover:text-primary-400 h-6 w-6 text-gray-900 dark:text-gray-100"
-        >
-          <path
-            strokeLinecap="round"
-            strokeLinejoin="round"
-            d="M21 21l-5.197-5.197m0 0A7.5 7.5 0 105.196 5.196a7.5 7.5 0 0010.607 10.607z"
-          />
-        </svg>
-      </SearchButtonWrapper>
-    )
-  }
+interface SearchButtonProps {
+  categories?: SearchCategory[]
+}
+
+const SearchButton = ({ categories = [] }: SearchButtonProps) => {
+  const { t, locale } = useLanguage()
+  const router = useRouter()
+  const [documents, setDocuments] = useState<SearchDocument[]>([])
+  const [hasLoaded, setHasLoaded] = useState(false)
+  const [isLoading, setIsLoading] = useState(false)
+
+  const handleOpen = useCallback(async () => {
+    if (hasLoaded || isLoading) return
+    setIsLoading(true)
+    try {
+      const basePath = process.env.NEXT_PUBLIC_BASE_PATH || ''
+      const res = await fetch(`${basePath}/search.json/`, { cache: 'no-store' })
+      if (res.ok) {
+        const data = (await res.json()) as SearchDocument[]
+        setDocuments(Array.isArray(data) ? data : [])
+        setHasLoaded(true)
+      }
+    } catch (error) {
+      console.error('Lỗi tải dữ liệu tìm kiếm:', error)
+    } finally {
+      setIsLoading(false)
+    }
+  }, [hasLoaded, isLoading])
+
+  return (
+    <ExpandingSearchDock
+      documents={documents}
+      categories={categories}
+      isLoading={isLoading}
+      locale={locale}
+      placeholder={t('blog.searchPlaceholder')}
+      onOpenAction={handleOpen}
+      onSelectResultAction={(doc) => router.push(doc.url)}
+    />
+  )
 }
 
 export default SearchButton

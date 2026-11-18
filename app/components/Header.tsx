@@ -362,7 +362,7 @@ const Header = ({ contactSettings, categories = [] }: HeaderProps) => {
             )}
           </div>
 
-          <SearchButton />
+          <SearchButton categories={categories} />
           <LanguageSelector className="hidden sm:inline-block" />
           <Theme />
           <MobileNav categories={categories} contactSettings={contactSettings} />

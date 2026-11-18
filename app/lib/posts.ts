@@ -288,7 +288,7 @@ export async function getPostsByTag(tagSlug: string, page = 1, perPage = 5, loca
 }
 
 /**
- * Lấy dữ liệu bài viết phục vụ tính năng tìm kiếm (KBar)
+ * Lấy dữ liệu bài viết phục vụ tính năng tìm kiếm
  */
 export async function getSearchDocuments() {
   try {
@@ -296,22 +296,29 @@ export async function getSearchDocuments() {
       where: { published: true },
       select: {
         title: true,
+        titleEn: true,
         slug: true,
         excerpt: true,
+        excerptEn: true,
+        coverImage: true,
         createdAt: true,
         tags: { select: { name: true } },
+        categories: { select: { id: true, name: true, nameEn: true, slug: true } },
       },
       orderBy: { createdAt: 'desc' },
     })
 
     return posts.map((post) => ({
       id: post.slug,
-      name: post.title,
-      keywords: post.tags.map((t) => t.name).join(', '),
-      section: 'Bài viết',
-      perform: () => `/blog/${post.slug}`,
-      subtitle: post.excerpt || '',
-      url: `/blog/${post.slug}`,
+      slug: post.slug,
+      title: post.title,
+      titleEn: post.titleEn,
+      excerpt: post.excerpt || '',
+      excerptEn: post.excerptEn || '',
+      coverImage: post.coverImage,
+      tags: post.tags.map((t) => t.name),
+      categories: post.categories,
+      url: `/blog/${post.slug}/`,
       date: post.createdAt.toISOString(),
     }))
   } catch (error) {
