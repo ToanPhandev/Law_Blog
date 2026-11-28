@@ -14,19 +14,29 @@ export const { handlers, signIn, signOut, auth } = NextAuth({
         password: { label: "Password", type: "password" }
       },
       async authorize(credentials) {
-        if (!credentials?.email || !credentials?.password) {
+        const email =
+          typeof credentials?.email === "string" ? credentials.email.trim() : "";
+        const password =
+          typeof credentials?.password === "string" ? credentials.password : "";
+
+        if (!email || !password) {
           throw new Error("INCOMPLETE_DATA");
         }
 
-        const user = await prisma.user.findUnique({
-          where: { email: credentials.email as string }
+        const user = await prisma.user.findFirst({
+          where: {
+            email: {
+              equals: email,
+              mode: "insensitive",
+            },
+          },
         });
 
         if (!user) {
           throw new Error("INVALID_CREDENTIALS");
         }
 
-        const isValid = await bcrypt.compare(credentials.password as string, user.password);
+        const isValid = await bcrypt.compare(password, user.password);
 
         if (!isValid) {
           throw new Error("INVALID_CREDENTIALS");

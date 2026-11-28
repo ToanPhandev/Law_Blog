@@ -2,7 +2,6 @@
 
 import { useState, useId } from "react";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription } from "../ui/dialog";
-import { useRouter } from "next/navigation";
 import { registerAction, loginAction, requestPasswordResetAction } from "@/app/actions/auth";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
@@ -23,7 +22,6 @@ export function AuthModal({
   const [loading, setLoading] = useState(false);
   const [showLoginPassword, setShowLoginPassword] = useState(false);
   const [showRegisterPassword, setShowRegisterPassword] = useState(false);
-  const router = useRouter();
   const id = useId();
 
   const handleLogin = async (e: React.FormEvent<HTMLFormElement>) => {
@@ -49,13 +47,15 @@ export function AuthModal({
           toast.error("Vui lòng nhập đầy đủ thông tin.");
         } else if (res.error === "ACCESS_DENIED") {
           toast.error("Bạn không có quyền truy cập.");
+        } else if (res.error === "SERVER_CONFIG_ERROR") {
+          toast.error("Lỗi cấu hình máy chủ xác thực. Vui lòng thử lại sau hoặc liên hệ quản trị viên.");
         } else {
           toast.error(`Đã có lỗi xảy ra. Vui lòng thử lại.`);
         }
       } else if (res?.success) {
         toast.success("Đăng nhập thành công!");
         setIsOpenAction(false);
-        router.push("/dashboard");
+        window.location.assign("/dashboard");
       }
     } catch (err) {
       toast.error("Đã có lỗi xảy ra. Vui lòng thử lại.");
@@ -131,7 +131,7 @@ export function AuthModal({
             <div className="space-y-4">
               <div className="space-y-2">
                 <Label htmlFor={`${id}-email`}>Địa chỉ Email</Label>
-                <Input name="email" id={`${id}-email`} placeholder="email@vidu.com" type="email" required />
+                <Input name="email" id={`${id}-email`} placeholder="email@vidu.com" type="email" autoCapitalize="none" autoCorrect="off" autoComplete="email" required />
               </div>
               <div className="space-y-2">
                 <Label htmlFor={`${id}-password`}>Mật khẩu</Label>
@@ -182,7 +182,7 @@ export function AuthModal({
               </div>
               <div className="space-y-2">
                 <Label htmlFor={`${id}-email-reg`}>Địa chỉ Email</Label>
-                <Input name="email" id={`${id}-email-reg`} placeholder="email@vidu.com" type="email" required />
+                <Input name="email" id={`${id}-email-reg`} placeholder="email@vidu.com" type="email" autoCapitalize="none" autoCorrect="off" autoComplete="email" required />
               </div>
               <div className="space-y-2">
                 <Label htmlFor={`${id}-password-reg`}>Mật khẩu</Label>
@@ -235,7 +235,7 @@ export function AuthModal({
             <div className="space-y-4">
               <div className="space-y-2">
                 <Label htmlFor={`${id}-email-reset`}>Địa chỉ Email</Label>
-                <Input name="email" id={`${id}-email-reset`} placeholder="Nhập email của bạn" type="email" required />
+                <Input name="email" id={`${id}-email-reset`} placeholder="Nhập email của bạn" type="email" autoCapitalize="none" autoCorrect="off" autoComplete="email" required />
               </div>
             </div>
             <div className="flex flex-col gap-3 mt-4">

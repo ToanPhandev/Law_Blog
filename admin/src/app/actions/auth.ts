@@ -1,23 +1,29 @@
-"use server"
+"use server";
 
-import { PrismaClient } from "@prisma/client";
+import crypto from "crypto";
 import bcrypt from "bcryptjs";
-import { redirect } from "next/navigation";
-
-const prisma = new PrismaClient();
+import { AuthError } from "next-auth";
+import { prisma } from "@law-blog/database";
+import { signIn } from "@/auth";
+import { sendPasswordResetEmail } from "@/lib/mail";
 
 export async function registerAction(prevState: any, formData: FormData) {
-  const name = formData.get("name") as string;
-  const email = formData.get("email") as string;
-  const password = formData.get("password") as string;
+  const name = String(formData.get("name") ?? "").trim();
+  const email = String(formData.get("email") ?? "").trim().toLowerCase();
+  const password = String(formData.get("password") ?? "");
 
   if (!name || !email || !password) {
     return { error: "Vui lòng nhập đầy đủ thông tin" };
   }
 
   try {
-    const existingUser = await prisma.user.findUnique({
-      where: { email }
+    const existingUser = await prisma.user.findFirst({
+      where: {
+        email: {
+          equals: email,
+          mode: "insensitive",
+        },
+      },
     });
 
     if (existingUser) {
@@ -62,21 +68,22 @@ export async function registerAction(prevState: any, formData: FormData) {
   return { success: true };
 }
 
-import { signIn } from "@/auth";
-import { AuthError } from "next-auth";
-
 export async function loginAction(prevState: any, formData: FormData) {
+  const email = String(formData.get("email") ?? "").trim();
+  const password = String(formData.get("password") ?? "");
+
   try {
     await signIn("credentials", {
-      ...Object.fromEntries(formData),
+      email,
+      password,
       redirect: false,
     });
     return { success: true };
   } catch (error) {
     if (error instanceof AuthError) {
-      const cause = error.cause as any;
+      const cause = error.cause as { err?: { message?: string } } | undefined;
       const originalMsg = cause?.err?.message || error.type;
-      
+
       switch (originalMsg) {
         case "PENDING_APPROVAL":
           return { error: "PENDING_APPROVAL" };
@@ -85,29 +92,50 @@ export async function loginAction(prevState: any, formData: FormData) {
         case "ACCOUNT_BANNED":
           return { error: "ACCOUNT_BANNED" };
         case "INVALID_CREDENTIALS":
+        case "CredentialsSignin":
           return { error: "INVALID_CREDENTIALS" };
         case "INCOMPLETE_DATA":
           return { error: "INCOMPLETE_DATA" };
         case "ACCESS_DENIED":
           return { error: "ACCESS_DENIED" };
         default:
-          return { error: "INVALID_CREDENTIALS" };
+          console.error(
+            "[loginAction] AuthError:",
+            error.type,
+            cause?.err?.message || error.message
+          );
+          return { error: "SERVER_CONFIG_ERROR" };
       }
     }
-    // Next.js redirects (e.g. if redirect: false didn't prevent it) are thrown as well,
-    // so we must re-throw them if they are not AuthErrors.
-    throw error;
+
+    if (
+      typeof error === "object" &&
+      error !== null &&
+      "digest" in error &&
+      typeof (error as { digest?: unknown }).digest === "string" &&
+      (error as { digest: string }).digest.startsWith("NEXT_REDIRECT")
+    ) {
+      throw error;
+    }
+
+    console.error("[loginAction] Unexpected error:", error);
+    return { error: "SERVER_CONFIG_ERROR" };
   }
 }
 
-import crypto from "crypto";
-import { sendPasswordResetEmail } from "@/lib/mail";
-
 export async function requestPasswordResetAction(email: string) {
-  if (!email) return { error: "Email không hợp lệ" };
+  const normalizedEmail = email.trim();
+  if (!normalizedEmail) return { error: "Email không hợp lệ" };
 
   try {
-    const user = await prisma.user.findUnique({ where: { email } });
+    const user = await prisma.user.findFirst({
+      where: {
+        email: {
+          equals: normalizedEmail,
+          mode: "insensitive",
+        },
+      },
+    });
     
     // We return success even if user doesn't exist to prevent email enumeration
     if (!user) {
@@ -120,20 +148,20 @@ export async function requestPasswordResetAction(email: string) {
 
     // Delete existing token if any
     await prisma.passwordResetToken.deleteMany({
-      where: { email }
+      where: { email: user.email }
     });
 
     // Save new token
     await prisma.passwordResetToken.create({
       data: {
-        email,
+        email: user.email,
         token,
         expires,
       }
     });
 
     // Send the email
-    const mailRes = await sendPasswordResetEmail(email, token);
+    const mailRes = await sendPasswordResetEmail(user.email, token);
     
     if (!mailRes.success) {
       return { error: "Không thể gửi email, vui lòng thử lại sau." };
