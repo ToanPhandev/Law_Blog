@@ -51,7 +51,7 @@ export default async function middleware(
   }
 
   const response = await (
-    authMiddleware as (
+    authMiddleware as unknown as (
       req: NextRequest,
       ev: NextFetchEvent
     ) => Promise<Response | undefined>
