@@ -28,6 +28,21 @@ export default async function UsersPage() {
     }
   });
 
+  const rootSuperAdminEmail = (
+    process.env.ROOT_SUPERADMIN_EMAIL ||
+    process.env.INITIAL_SUPERADMIN_EMAIL ||
+    ""
+  )
+    .trim()
+    .toLowerCase();
+
+  const usersWithFlags = users.map((user) => ({
+    ...user,
+    isRootSuperAdmin:
+      Boolean(rootSuperAdminEmail) &&
+      user.email.toLowerCase() === rootSuperAdminEmail,
+  }));
+
   return (
     <div className="space-y-6">
       <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
@@ -45,7 +60,7 @@ export default async function UsersPage() {
 
       <div className="bg-white dark:bg-[#0f1a26] rounded-xl shadow-xs border border-gray-200 dark:border-[#1c2a3a] overflow-hidden transition-colors">
         <UserTable 
-          users={users} 
+          users={usersWithFlags} 
           currentRole={currentRole} 
           currentUserId={currentUserId} 
         />

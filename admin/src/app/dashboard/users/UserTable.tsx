@@ -21,9 +21,8 @@ type User = {
   role: Role;
   status: Status;
   createdAt: Date;
+  isRootSuperAdmin?: boolean;
 };
-
-const ROOT_SUPERADMIN_EMAIL = "toan.pbt.laptrinh@gmail.com";
 
 export function UserTable({
   users,
@@ -101,7 +100,7 @@ export function UserTable({
       <div className="block md:hidden divide-y divide-gray-100 dark:divide-[#1c2a3a]">
         {userList.map((user) => {
           const isMe = user.id === currentUserId;
-          const isRootSuperAdmin = user.email.toLowerCase() === ROOT_SUPERADMIN_EMAIL.toLowerCase();
+          const isRootSuperAdmin = Boolean(user.isRootSuperAdmin);
 
           return (
             <div key={user.id} className="p-4 space-y-3 bg-white dark:bg-[#0f1a26] hover:bg-gray-50/50 dark:hover:bg-[#1c2a3a]/40 transition-colors">
@@ -280,7 +279,7 @@ export function UserTable({
         <tbody className="divide-y divide-gray-100 dark:divide-[#1c2a3a]">
           {userList.map((user) => {
             const isMe = user.id === currentUserId;
-            const isRootSuperAdmin = user.email.toLowerCase() === ROOT_SUPERADMIN_EMAIL.toLowerCase();
+            const isRootSuperAdmin = Boolean(user.isRootSuperAdmin);
 
             return (
               <tr key={user.id} className="hover:bg-gray-50/50 dark:hover:bg-[#1c2a3a]/40 transition-colors bg-white dark:bg-[#0f1a26]">

@@ -27,7 +27,7 @@ async function main() {
     });
     console.log("Đã tạo thành công tài khoản SUPERADMIN đầu tiên!");
     console.log("Email: " + email);
-    console.log("Mật khẩu: " + password);
+    console.log("Mật khẩu đã được thiết lập từ biến môi trường INITIAL_SUPERADMIN_PASSWORD.");
   } else {
     console.log("Tài khoản SUPERADMIN đã tồn tại!");
   }

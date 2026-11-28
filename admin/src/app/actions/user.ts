@@ -4,7 +4,15 @@ import { prisma, Status, Role } from "@law-blog/database";
 import { revalidatePath } from "next/cache";
 import { auth } from "@/auth";
 
-const ROOT_SUPERADMIN_EMAIL = "toan.pbt.laptrinh@gmail.com";
+function getRootSuperAdminEmail(): string {
+  return (
+    process.env.ROOT_SUPERADMIN_EMAIL ||
+    process.env.INITIAL_SUPERADMIN_EMAIL ||
+    ""
+  )
+    .trim()
+    .toLowerCase();
+}
 
 export async function updateUserStatus(userId: string, newStatus: Status) {
   const session = await auth();
@@ -17,8 +25,10 @@ export async function updateUserStatus(userId: string, newStatus: Status) {
     const oldUser = await prisma.user.findUnique({ where: { id: userId } });
     if (!oldUser) return { error: "Không tìm thấy người dùng" };
 
+    const rootSuperAdminEmail = getRootSuperAdminEmail();
     if (
-      oldUser.email.toLowerCase() === ROOT_SUPERADMIN_EMAIL.toLowerCase() &&
+      rootSuperAdminEmail &&
+      oldUser.email.toLowerCase() === rootSuperAdminEmail &&
       (newStatus === "LOCKED" || newStatus === "BANNED")
     ) {
       return { error: "Không thể khóa tài khoản Quản trị viên tối cao." };
@@ -64,7 +74,8 @@ export async function updateUserRole(userId: string, newRole: Role) {
     const oldUser = await prisma.user.findUnique({ where: { id: userId } });
     if (!oldUser) return { error: "Không tìm thấy người dùng" };
 
-    if (oldUser.email.toLowerCase() === ROOT_SUPERADMIN_EMAIL.toLowerCase()) {
+    const rootSuperAdminEmail = getRootSuperAdminEmail();
+    if (rootSuperAdminEmail && oldUser.email.toLowerCase() === rootSuperAdminEmail) {
       return { error: "Không thể thay đổi quyền của Quản trị viên tối cao." };
     }
 

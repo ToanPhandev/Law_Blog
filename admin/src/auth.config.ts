@@ -49,5 +49,8 @@ export const authConfig = {
   providers: [],
   session: { strategy: "jwt" },
   trustHost: true,
-  secret: process.env.NEXTAUTH_SECRET || "fallback-secret-for-development",
+  secret:
+    process.env.AUTH_SECRET ||
+    process.env.NEXTAUTH_SECRET ||
+    (process.env.NODE_ENV === "production" ? undefined : "dev-only-local-secret"),
 } satisfies NextAuthConfig;
