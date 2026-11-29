@@ -1,5 +1,15 @@
 import type { NextAuthConfig } from "next-auth";
 
+export function getAuthSecret(): string | undefined {
+  const envSecret = (
+    process.env.AUTH_SECRET || process.env.NEXTAUTH_SECRET
+  )?.trim();
+  if (envSecret) return envSecret;
+  return process.env.NODE_ENV === "production"
+    ? undefined
+    : "dev-only-local-secret";
+}
+
 export const authConfig = {
   pages: {
     signIn: "/",
@@ -49,8 +59,5 @@ export const authConfig = {
   providers: [],
   session: { strategy: "jwt" },
   trustHost: true,
-  secret:
-    process.env.AUTH_SECRET ||
-    process.env.NEXTAUTH_SECRET ||
-    (process.env.NODE_ENV === "production" ? undefined : "dev-only-local-secret"),
+  secret: getAuthSecret(),
 } satisfies NextAuthConfig;

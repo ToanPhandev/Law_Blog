@@ -3,8 +3,10 @@
 import crypto from "crypto";
 import bcrypt from "bcryptjs";
 import { AuthError } from "next-auth";
+import { cookies } from "next/headers";
 import { prisma } from "@law-blog/database";
 import { signIn } from "@/auth";
+import { getAuthSecret } from "@/auth.config";
 import { sendPasswordResetEmail } from "@/lib/mail";
 
 export async function registerAction(prevState: any, formData: FormData) {
@@ -68,9 +70,73 @@ export async function registerAction(prevState: any, formData: FormData) {
   return { success: true };
 }
 
+function isLocalhostUrl(rawUrl: string | undefined): boolean {
+  if (!rawUrl) return false;
+  try {
+    const { hostname } = new URL(rawUrl.trim());
+    return (
+      hostname === "localhost" ||
+      hostname === "127.0.0.1" ||
+      hostname === "::1"
+    );
+  } catch {
+    return false;
+  }
+}
+
+function hasFreshSessionCookie(
+  allCookies: Array<{
+    name: string;
+    value: string;
+    httpOnly?: boolean;
+    expires?: Date | number;
+    maxAge?: number;
+  }>
+): boolean {
+  const now = Date.now();
+  return allCookies.some((c) => {
+    const isSessionCookie =
+      c.name === "authjs.session-token" ||
+      c.name === "__Secure-authjs.session-token" ||
+      c.name.startsWith("authjs.session-token.") ||
+      c.name.startsWith("__Secure-authjs.session-token.");
+    if (!isSessionCookie || !c.value || c.maxAge === 0) return false;
+    const expiresMs =
+      c.expires instanceof Date
+        ? c.expires.getTime()
+        : typeof c.expires === "number"
+          ? c.expires
+          : undefined;
+    if (expiresMs !== undefined && expiresMs <= now) return false;
+    return c.httpOnly === true || expiresMs !== undefined;
+  });
+}
+
 export async function loginAction(prevState: any, formData: FormData) {
   const email = String(formData.get("email") ?? "").trim();
   const password = String(formData.get("password") ?? "");
+
+  if (!getAuthSecret()) {
+    console.error(
+      "[loginAction] Missing AUTH_SECRET / NEXTAUTH_SECRET in production environment."
+    );
+    return { error: "MISSING_AUTH_SECRET" };
+  }
+
+  if (process.env.NODE_ENV === "production") {
+    if (isLocalhostUrl(process.env.AUTH_URL)) {
+      console.warn(
+        "[loginAction] Ignoring localhost AUTH_URL in production environment."
+      );
+      delete process.env.AUTH_URL;
+    }
+    if (isLocalhostUrl(process.env.NEXTAUTH_URL)) {
+      console.warn(
+        "[loginAction] Ignoring localhost NEXTAUTH_URL in production environment."
+      );
+      delete process.env.NEXTAUTH_URL;
+    }
+  }
 
   try {
     await signIn("credentials", {
@@ -78,6 +144,13 @@ export async function loginAction(prevState: any, formData: FormData) {
       password,
       redirect: false,
     });
+    const cookieStore = await cookies();
+    if (!hasFreshSessionCookie(cookieStore.getAll())) {
+      console.error(
+        "[loginAction] signIn finished without writing a session cookie. Check AUTH_SECRET and AUTH_URL/NEXTAUTH_URL."
+      );
+      return { error: "SERVER_CONFIG_ERROR" };
+    }
     return { success: true };
   } catch (error) {
     if (error instanceof AuthError) {

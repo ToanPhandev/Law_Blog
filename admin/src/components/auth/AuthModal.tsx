@@ -47,6 +47,8 @@ export function AuthModal({
           toast.error("Vui lòng nhập đầy đủ thông tin.");
         } else if (res.error === "ACCESS_DENIED") {
           toast.error("Bạn không có quyền truy cập.");
+        } else if (res.error === "MISSING_AUTH_SECRET") {
+          toast.error("Máy chủ chưa được cấu hình khóa xác thực (AUTH_SECRET). Vui lòng thiết lập trên Vercel và triển khai lại.");
         } else if (res.error === "SERVER_CONFIG_ERROR") {
           toast.error("Lỗi cấu hình máy chủ xác thực. Vui lòng thử lại sau hoặc liên hệ quản trị viên.");
         } else {
