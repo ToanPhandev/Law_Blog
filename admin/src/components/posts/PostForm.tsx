@@ -646,7 +646,7 @@ export function PostForm({ initialData, taxonomies }: PostFormProps) {
       {/* Bố cục 2 Cột: Nội dung (70%) & Sidebar Cài đặt (30%) */}
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
         {/* CỘT NỘI DUNG CHÍNH (8 / 12 ~ 67%) */}
-        <div className={`lg:col-span-8 space-y-6 ${mobileActiveSection === "content" ? "block" : "hidden lg:block"}`}>
+        <div className={`lg:col-span-8 min-w-0 max-w-full space-y-6 ${mobileActiveSection === "content" ? "block" : "hidden lg:block"}`}>
           {/* Thanh chuyển đổi ngôn ngữ & Nút Nhập từ PDF */}
           <div className="flex flex-wrap items-center justify-between gap-3">
             <div className="relative flex items-center gap-1.5 p-1.5 bg-gray-100 dark:bg-[#080e15] rounded-xl border border-gray-200 dark:border-[#1c2a3a] w-fit shadow-2xs">
@@ -735,7 +735,7 @@ export function PostForm({ initialData, taxonomies }: PostFormProps) {
                 animate={{ opacity: 1, y: 0 }}
                 exit={{ opacity: 0, y: -6 }}
                 transition={{ duration: 0.18, ease: "easeOut" }}
-                className="space-y-6"
+                className="space-y-6 min-w-0 max-w-full"
               >
                 {/* Card Tiêu đề & Slug (Tiếng Việt) */}
                 <div className="bg-white dark:bg-[#0f1a26] p-6 rounded-xl border border-gray-200 dark:border-[#1c2a3a] shadow-xs space-y-4 transition-colors">
@@ -781,7 +781,7 @@ export function PostForm({ initialData, taxonomies }: PostFormProps) {
                 </div>
 
                 {/* Khung Soạn thảo TipTap (Tiếng Việt) */}
-                <div>
+                <div className="min-w-0 max-w-full">
                   <TipTapEditor
                     content={content}
                     onChange={(html) => {
@@ -798,7 +798,7 @@ export function PostForm({ initialData, taxonomies }: PostFormProps) {
                 animate={{ opacity: 1, y: 0 }}
                 exit={{ opacity: 0, y: -6 }}
                 transition={{ duration: 0.18, ease: "easeOut" }}
-                className="space-y-6"
+                className="space-y-6 min-w-0 max-w-full"
               >
                 {/* Card Tiêu đề Tiếng Anh */}
                 <div className="bg-white dark:bg-[#0f1a26] p-6 rounded-xl border border-gray-200 dark:border-[#1c2a3a] shadow-xs space-y-3 transition-colors">
@@ -828,7 +828,7 @@ export function PostForm({ initialData, taxonomies }: PostFormProps) {
                 </div>
 
                 {/* Khung Soạn thảo TipTap (Tiếng Anh) */}
-                <div>
+                <div className="min-w-0 max-w-full">
                   <div className="mb-2 text-xs text-gray-500 dark:text-slate-400 flex items-center justify-between">
                     <span>Nội dung bài viết phiên bản Tiếng Anh (English Content):</span>
                     <span>Dùng chung ảnh bìa, chuyên mục và thẻ với bản gốc</span>

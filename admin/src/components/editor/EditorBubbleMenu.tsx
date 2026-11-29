@@ -34,7 +34,8 @@ export function EditorBubbleMenu({ editor }: EditorBubbleMenuProps) {
       const { selection } = state;
 
       // Chỉ hiện khi người dùng bôi đen (tô) văn bản (selection không rỗng)
-      if (selection.empty || !view.hasFocus()) {
+      // Ẩn khi đang quét chọn nhiều ô bảng (CellSelection) để không che mặt bảng
+      if (selection.empty || !view.hasFocus() || "$anchorCell" in selection) {
         setPosition(null);
         setShowColor(false);
         setShowHighlight(false);
@@ -82,7 +83,7 @@ export function EditorBubbleMenu({ editor }: EditorBubbleMenuProps) {
     const { selection } = editor.state;
     const { from, to, empty } = selection;
 
-    if (empty) {
+    if (empty || editor.isActive("table")) {
       editor.chain().focus().setTextAlign(alignment).run();
       return;
     }

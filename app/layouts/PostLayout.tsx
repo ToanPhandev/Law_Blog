@@ -55,6 +55,13 @@ interface LayoutProps {
   children?: ReactNode
 }
 
+function wrapTablesForScroll(html: string): string {
+  if (!html || !html.includes('<table') || html.includes('tableWrapper')) {
+    return html
+  }
+  return html.replace(/<table\b[\s\S]*?<\/table>/gi, '<div class="tableWrapper">$&</div>')
+}
+
 export default function PostLayout({ content, authorDetails, next, prev, children }: LayoutProps) {
   const { t, locale, setLocale } = useLanguage()
   const {
@@ -75,8 +82,7 @@ export default function PostLayout({ content, authorDetails, next, prev, childre
   // Hiển thị tiêu đề và nội dung tức thì theo locale của client
   const isEnglish = locale === 'en' && Boolean(hasEnglishVersion)
   const currentTitle = isEnglish && titleEn ? titleEn : title
-  const currentHtmlContent =
-    isEnglish && contentEn ? contentEn : defaultContent || ''
+  const currentHtmlContent = isEnglish && contentEn ? contentEn : defaultContent || ''
 
   return (
     <SectionContainer>
@@ -185,7 +191,7 @@ export default function PostLayout({ content, authorDetails, next, prev, childre
             </dl>
 
             {/* Nội dung bài viết */}
-            <div className="divide-y divide-gray-200 xl:col-span-3 xl:row-span-2 xl:pb-0 dark:divide-gray-700">
+            <div className="max-w-full min-w-0 divide-y divide-gray-200 xl:col-span-3 xl:row-span-2 xl:pb-0 dark:divide-gray-700">
               {/* Ảnh bìa bài viết nếu có */}
               {coverImage && (
                 <div className="pt-6">
@@ -196,9 +202,11 @@ export default function PostLayout({ content, authorDetails, next, prev, childre
               )}
 
               {/* Vùng render HTML chuẩn TipTap */}
-              <div className="prose dark:prose-invert max-w-none pt-8 pb-8">
+              <div className="prose dark:prose-invert max-w-full min-w-0 pt-8 pb-8 break-words">
                 {currentHtmlContent ? (
-                  <div dangerouslySetInnerHTML={{ __html: currentHtmlContent }} />
+                  <div
+                    dangerouslySetInnerHTML={{ __html: wrapTablesForScroll(currentHtmlContent) }}
+                  />
                 ) : (
                   children
                 )}

@@ -28,6 +28,33 @@ interface TipTapEditorProps {
   placeholder?: string;
 }
 
+const cellBgAttribute = {
+  default: null as string | null,
+  parseHTML: (element: HTMLElement) => element.getAttribute("data-cell-bg") || null,
+  renderHTML: (attributes: { cellBg?: string | null }) => {
+    if (!attributes.cellBg) return {};
+    return { "data-cell-bg": attributes.cellBg };
+  },
+};
+
+const CustomTableCell = TableCell.extend({
+  addAttributes() {
+    return {
+      ...this.parent?.(),
+      cellBg: cellBgAttribute,
+    };
+  },
+});
+
+const CustomTableHeader = TableHeader.extend({
+  addAttributes() {
+    return {
+      ...this.parent?.(),
+      cellBg: cellBgAttribute,
+    };
+  },
+});
+
 export function TipTapEditor({
   content,
   onChange,
@@ -67,6 +94,7 @@ export function TipTapEditor({
 
   const editor = useEditor({
     immediatelyRender: false, // Tránh xung đột Hydration với Next.js SSR
+    shouldRerenderOnTransaction: true, // Cập nhật tức thì trạng thái thanh công cụ (isInTable, merge/split...)
     extensions: [
       StarterKit.configure({
         heading: {
@@ -95,10 +123,13 @@ export function TipTapEditor({
       }),
       Table.configure({
         resizable: true,
+        cellMinWidth: 120,
+        renderWrapper: true,
+        allowTableNodeSelection: true,
       }),
       TableRow,
-      TableHeader,
-      TableCell,
+      CustomTableHeader,
+      CustomTableCell,
       Placeholder.configure({
         placeholder,
       }),
@@ -109,8 +140,18 @@ export function TipTapEditor({
         class:
           "prose prose-sm sm:prose-base dark:prose-invert max-w-none focus:outline-none min-h-[420px] p-6 text-gray-800 dark:text-slate-100 leading-[1.8]",
       },
-      // Bắt sự kiện Dán ảnh (Ctrl + V)
-      handlePaste: (view, event) => {
+      // Bắt sự kiện Dán ảnh (Ctrl + V), nhưng ưu tiên giữ nguyên bảng/HTML khi dán từ Excel, Word, Sheets
+      handlePaste: (_view, event) => {
+        const htmlData = event.clipboardData?.getData("text/html") || "";
+        const hasTableHtml = /<table[\s>]/i.test(htmlData);
+        const hasRichTextWithoutImg =
+          /<(p|div|span|h[1-6]|ul|ol|li)[\s>]/i.test(htmlData) &&
+          !/<img[\s>]/i.test(htmlData);
+
+        if (hasTableHtml || hasRichTextWithoutImg) {
+          return false;
+        }
+
         const items = event.clipboardData?.items;
         if (!items) return false;
 
@@ -144,13 +185,22 @@ export function TipTapEditor({
         }
         return false;
       },
-      // Bắt phím Tab / Shift+Tab để thụt đầu dòng như Word
+      // Bắt phím Tab / Shift+Tab: nhảy ô nếu đang trong bảng (chuẩn Excel), ngược lại thụt đầu dòng như Word
       handleKeyDown: (_view, event) => {
         if (event.key !== "Tab") return false;
 
         event.preventDefault();
 
         if (editor) {
+          if (editor.isActive("table")) {
+            if (event.shiftKey) {
+              editor.chain().focus().goToPreviousCell().run();
+            } else {
+              editor.chain().focus().goToNextCell().run();
+            }
+            return true;
+          }
+
           if (event.shiftKey) {
             // Shift+Tab: giảm cấp list item (nếu đang trong list), không làm gì với đoạn văn
             editor.chain().focus().liftListItem("listItem").run();
@@ -174,13 +224,14 @@ export function TipTapEditor({
 
   // Đồng bộ nội dung vào Editor khi content thay đổi từ bên ngoài (ví dụ: bóc tách PDF, khôi phục bản nháp)
   useEffect(() => {
-    if (editor && content !== editor.getHTML()) {
+    if (!editor || editor.isFocused) return;
+    if (content !== editor.getHTML()) {
       editor.commands.setContent(content, { emitUpdate: false });
     }
   }, [content, editor]);
 
   return (
-    <div className="tiptap-editor-container relative border border-gray-200 dark:border-[#1c2a3a] rounded-xl bg-white dark:bg-[#0f1a26] shadow-xs transition-colors">
+    <div className="tiptap-editor-container relative min-w-0 max-w-full border border-gray-200 dark:border-[#1c2a3a] rounded-xl bg-white dark:bg-[#0f1a26] shadow-xs transition-colors">
       {/* Thanh công cụ Word di chuyển bám màn hình */}
       <EditorToolbar
         editor={editor}
@@ -201,7 +252,7 @@ export function TipTapEditor({
       )}
 
       {/* Khung soạn thảo */}
-      <EditorContent editor={editor} />
+      <EditorContent editor={editor} className="min-w-0 max-w-full" />
     </div>
   );
 }
