@@ -7,6 +7,7 @@ import { genPageMetadata } from 'app/seo'
 export const metadata = genPageMetadata({
   title: 'Chuyên đề & Thẻ bài viết',
   description: 'Danh mục các chủ đề pháp lý và thẻ bài viết nổi bật',
+  canonicalPath: '/tags/',
 })
 
 export const revalidate = 30

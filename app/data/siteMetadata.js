@@ -1,38 +1,64 @@
-const defaultSiteUrl =
-  process.env.NEXT_PUBLIC_SITE_URL ||
-  process.env.NEXT_PUBLIC_APP_URL ||
+function sanitizeEnvUrl(rawUrl) {
+  if (!rawUrl) return null
+  const trimmed = String(rawUrl).trim().replace(/\/+$/, '')
+  if (
+    process.env.NODE_ENV === 'production' &&
+    /^https?:\/\/(localhost|127\.0\.0\.1|\[::1\])(?::\d+)?$/i.test(trimmed)
+  ) {
+    return null
+  }
+  return trimmed || null
+}
+
+const defaultSiteUrl = (
+  sanitizeEnvUrl(process.env.NEXT_PUBLIC_SITE_URL) ||
+  sanitizeEnvUrl(process.env.NEXT_PUBLIC_APP_URL) ||
   (process.env.VERCEL_PROJECT_PRODUCTION_URL
     ? `https://${process.env.VERCEL_PROJECT_PRODUCTION_URL}`
     : null) ||
   (process.env.VERCEL_URL ? `https://${process.env.VERCEL_URL}` : null) ||
   'https://law-blog-black.vercel.app'
+).replace(/\/+$/, '')
 
 /** @type {import("pliny/config").PlinyConfig } */
 const siteMetadata = {
-  title: 'Công Nhân Pháp Lý | Góc nhìn pháp lý',
-  author: 'Toàn Phan',
+  siteName: 'Công Nhân Pháp Lý',
+  alternateNames: ['Cong Nhan Phap Ly', 'Công Nhân Pháp Lý Blog'],
+  title: 'Công Nhân Pháp Lý – Phân tích Bản án & Bình luận Pháp luật Chuyên sâu',
+  author: 'Công Nhân Pháp Lý',
   headerTitle: 'Công Nhân Pháp Lý',
-  description: 'Nơi chia sẻ góc nhìn pháp lý chuyên sâu, tối giản và khách quan.',
+  description:
+    'Công Nhân Pháp Lý – Nền tảng chia sẻ góc nhìn pháp lý chuyên sâu, phân tích bản án, cập nhật văn bản luật mới và bình luận tình huống thực tiễn.',
+  keywords: [
+    'Công Nhân Pháp Lý',
+    'Cong Nhan Phap Ly',
+    'blog pháp lý',
+    'phân tích bản án',
+    'bình luận pháp luật',
+    'tư vấn pháp lý',
+    'luật mới',
+    'góc nhìn pháp lý',
+  ],
   language: 'vi-VN',
   theme: 'light', // dark or light
   siteUrl: defaultSiteUrl,
   siteRepo: '',
   siteLogo: `${process.env.BASE_PATH || ''}/static/images/logo.png`,
+  image: `${process.env.BASE_PATH || ''}/static/images/avatar.png`,
   socialBanner: `${defaultSiteUrl}/opengraph-image`,
-  mastodon: 'https://mastodon.social/@mastodonuser',
-  email: 'address@yoursite.com',
-  phone: '0901.234.567',
-  address: 'Tầng 5, Tòa nhà Văn phòng, TP. Hồ Chí Minh',
-  officeHours: 'T2 - T6: 08:00 - 17:30',
-  x: 'https://twitter.com/x',
-  // twitter: 'https://twitter.com/Twitter',
-  facebook: 'https://facebook.com',
-  youtube: 'https://youtube.com',
-  linkedin: 'https://www.linkedin.com',
-  threads: 'https://www.threads.net',
-  instagram: 'https://www.instagram.com',
-  medium: 'https://medium.com',
-  bluesky: 'https://bsky.app/',
+  email: '',
+  phone: '',
+  address: '',
+  officeHours: '',
+  github: '',
+  x: '',
+  facebook: '',
+  youtube: '',
+  linkedin: '',
+  threads: '',
+  instagram: '',
+  medium: '',
+  bluesky: '',
   locale: 'vi-VN',
   // set to true if you want a navbar fixed to the top
   stickyNav: false,

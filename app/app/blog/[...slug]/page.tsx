@@ -7,6 +7,27 @@ import { getPostBySlug, incrementPostView } from '@/lib/posts'
 
 export const revalidate = 30
 
+function extractPlainTextExcerpt(html: string, maxLength = 160): string {
+  if (!html) return ''
+  const text = html
+    .replace(/<script[\s\S]*?<\/script>/gi, ' ')
+    .replace(/<style[\s\S]*?<\/style>/gi, ' ')
+    .replace(/<[^>]+>/g, ' ')
+    .replace(/&nbsp;/gi, ' ')
+    .replace(/&amp;/gi, '&')
+    .replace(/&quot;/gi, '"')
+    .replace(/&#39;/gi, "'")
+    .replace(/&lt;/gi, '<')
+    .replace(/&gt;/gi, '>')
+    .replace(/\s+/g, ' ')
+    .trim()
+
+  if (text.length <= maxLength) return text
+  const sliced = text.slice(0, maxLength)
+  const lastSpace = sliced.lastIndexOf(' ')
+  return `${(lastSpace > 80 ? sliced.slice(0, lastSpace) : sliced).trim()}…`
+}
+
 function extractSlug(slugParams?: string[]): string {
   if (!slugParams || !Array.isArray(slugParams)) return ''
   const cleanParts = slugParams
@@ -40,7 +61,7 @@ export async function generateMetadata(props: {
   const publishedAt = new Date(post.createdAt).toISOString()
   const modifiedAt = new Date(post.updatedAt).toISOString()
 
-  const siteUrl = siteMetadata.siteUrl.replace(/\/$/, '')
+  const siteUrl = siteMetadata.siteUrl.replace(/\/+$/, '')
   const rawImage = post.coverImage || siteMetadata.socialBanner
   const imageUrl =
     rawImage.startsWith('http://') || rawImage.startsWith('https://')
@@ -65,6 +86,10 @@ export async function generateMetadata(props: {
   const cleanSeoDescription = post.seoDescription?.trim() || ''
   const cleanExcerptEn = post.excerptEn?.trim() || ''
   const cleanSeoDescriptionEn = post.seoDescriptionEn?.trim() || ''
+  const autoBodyExcerpt = extractPlainTextExcerpt(
+    isEnglish && post.contentEn ? post.contentEn : post.content,
+    160
+  )
 
   const metaDescription =
     (isEnglish && cleanSeoDescriptionEn
@@ -73,9 +98,19 @@ export async function generateMetadata(props: {
         ? cleanExcerptEn
         : cleanSeoDescription) ||
     cleanExcerpt ||
+    autoBodyExcerpt ||
     siteMetadata.description
 
-  const postUrl = `${siteUrl}/blog/${post.slug}`
+  const postUrl = `${siteUrl}/blog/${post.slug}/`
+  const keywords = Array.from(
+    new Set(
+      [
+        ...post.categories.map((c) => c.name),
+        ...post.tags.map((t) => t.name),
+        siteMetadata.headerTitle,
+      ].filter(Boolean)
+    )
+  )
 
   const ogImages = [
     {
@@ -89,10 +124,11 @@ export async function generateMetadata(props: {
   return {
     title: metaTitle,
     description: metaDescription,
+    keywords,
     openGraph: {
       title: metaTitle,
       description: metaDescription,
-      siteName: siteMetadata.title,
+      siteName: siteMetadata.headerTitle,
       locale: isEnglish ? 'en_US' : 'vi_VN',
       type: 'article',
       publishedTime: publishedAt,
@@ -100,6 +136,8 @@ export async function generateMetadata(props: {
       url: postUrl,
       images: ogImages,
       authors: [post.author?.name || siteMetadata.author],
+      ...(post.categories[0]?.name ? { section: post.categories[0].name } : {}),
+      ...(post.tags.length > 0 ? { tags: post.tags.map((t) => t.name) } : {}),
     },
     alternates: {
       canonical: postUrl,
@@ -175,5 +213,101 @@ export default async function Page(props: { params: Promise<{ slug: string[] }> 
       }
     : undefined
 
-  return <PostLayout content={mainContent} authorDetails={authorDetails} next={next} prev={prev} />
+  const siteUrl = siteMetadata.siteUrl.replace(/\/+$/, '')
+  const postUrl = `${siteUrl}/blog/${post.slug}/`
+  const rawImage = post.coverImage || siteMetadata.socialBanner
+  const imageUrl =
+    rawImage.startsWith('http://') || rawImage.startsWith('https://')
+      ? rawImage
+      : `${siteUrl}${rawImage.startsWith('/') ? '' : '/'}${rawImage}`
+  const articleDescription =
+    (isEnglish
+      ? post.seoDescriptionEn || post.excerptEn
+      : post.seoDescription || post.excerpt
+    )?.trim() ||
+    extractPlainTextExcerpt(activeContent, 160) ||
+    siteMetadata.description
+  const authorName = post.author?.name || (isEnglish ? 'Attorney in charge' : 'Luật sư phụ trách')
+  const primaryCat = post.categories[0]
+
+  const breadcrumbItems = [
+    {
+      '@type': 'ListItem',
+      position: 1,
+      name: isEnglish ? 'Home' : 'Trang chủ',
+      item: `${siteUrl}/`,
+    },
+    {
+      '@type': 'ListItem',
+      position: 2,
+      name: isEnglish ? 'Articles' : 'Bài viết',
+      item: `${siteUrl}/blog/`,
+    },
+    ...(primaryCat
+      ? [
+          {
+            '@type': 'ListItem',
+            position: 3,
+            name: isEnglish && primaryCat.nameEn ? primaryCat.nameEn : primaryCat.name,
+            item: `${siteUrl}/categories/${encodeURIComponent(primaryCat.slug)}/`,
+          },
+        ]
+      : []),
+    {
+      '@type': 'ListItem',
+      position: primaryCat ? 4 : 3,
+      name: activeTitle,
+      item: postUrl,
+    },
+  ]
+
+  const articleJsonLd = {
+    '@context': 'https://schema.org',
+    '@graph': [
+      {
+        '@type': 'Article',
+        headline: activeTitle,
+        description: articleDescription,
+        image: [imageUrl],
+        datePublished: new Date(post.createdAt).toISOString(),
+        dateModified: new Date(post.updatedAt).toISOString(),
+        mainEntityOfPage: {
+          '@type': 'WebPage',
+          '@id': postUrl,
+        },
+        inLanguage: isEnglish ? 'en-US' : 'vi-VN',
+        author: {
+          '@type': 'Person',
+          name: authorName,
+          ...(post.author?.bio ? { description: post.author.bio } : {}),
+          ...(post.author?.linkedIn ? { sameAs: [post.author.linkedIn] } : {}),
+        },
+        publisher: {
+          '@id': `${siteUrl}/#organization`,
+          '@type': 'Organization',
+          name: siteMetadata.headerTitle,
+          logo: {
+            '@type': 'ImageObject',
+            url: `${siteUrl}${siteMetadata.siteLogo}`,
+          },
+        },
+        articleSection: post.categories.map((c) => c.name),
+        keywords: post.tags.map((t) => t.name).join(', '),
+      },
+      {
+        '@type': 'BreadcrumbList',
+        itemListElement: breadcrumbItems,
+      },
+    ],
+  }
+
+  return (
+    <>
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(articleJsonLd) }}
+      />
+      <PostLayout content={mainContent} authorDetails={authorDetails} next={next} prev={prev} />
+    </>
+  )
 }

@@ -33,6 +33,7 @@ export async function generateMetadata(props: {
       locale === 'en'
         ? `In-depth legal articles and analyses in ${title}`
         : `Danh sách các bài viết pháp lý chuyên sâu thuộc chuyên mục ${title}`,
+    canonicalPath: `/categories/${encodeURIComponent(categorySlug)}/`,
   })
 }
 

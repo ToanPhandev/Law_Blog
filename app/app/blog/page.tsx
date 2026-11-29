@@ -5,7 +5,12 @@ import ListLayoutWithTags from '@/layouts/ListLayoutWithTags'
 
 const POSTS_PER_PAGE = 5
 
-export const metadata = genPageMetadata({ title: 'Bài viết pháp lý' })
+export const metadata = genPageMetadata({
+  title: 'Bài viết pháp lý',
+  description:
+    'Tổng hợp các bài viết phân tích bản án, bình luận luật mới và tình huống pháp lý thực tiễn từ Công Nhân Pháp Lý.',
+  canonicalPath: '/blog/',
+})
 export const revalidate = 30
 
 export default async function BlogPage(props: { searchParams?: Promise<{ page?: string }> }) {

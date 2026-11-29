@@ -4,12 +4,16 @@ import siteMetadata from '@/data/siteMetadata'
 export const dynamic = 'force-static'
 
 export default function robots(): MetadataRoute.Robots {
+  const siteUrl = siteMetadata.siteUrl.replace(/\/+$/, '')
   return {
-    rules: {
-      userAgent: '*',
-      allow: '/',
-    },
-    sitemap: `${siteMetadata.siteUrl}/sitemap.xml`,
-    host: siteMetadata.siteUrl,
+    rules: [
+      {
+        userAgent: '*',
+        allow: '/',
+        disallow: ['/api/', '/search.json'],
+      },
+    ],
+    sitemap: `${siteUrl}/sitemap.xml`,
+    host: siteUrl,
   }
 }

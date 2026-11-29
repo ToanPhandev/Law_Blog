@@ -6,6 +6,7 @@ import siteMetadata from '@/data/siteMetadata'
 export const metadata = genPageMetadata({
   title: 'Giới thiệu về Ban biên tập & Luật sư',
   description: 'Thông tin đội ngũ luật sư và chuyên gia tư vấn pháp lý của Công Nhân Pháp Lý',
+  canonicalPath: '/about/',
 })
 
 export const revalidate = 30

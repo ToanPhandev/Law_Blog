@@ -15,6 +15,7 @@ export async function generateMetadata(props: {
   return genPageMetadata({
     title: `Chủ đề: #${tag}`,
     description: `Các bài viết pháp lý thuộc chuyên đề #${tag}`,
+    canonicalPath: `/tags/${encodeURIComponent(tag)}/`,
   })
 }
 

@@ -21,6 +21,8 @@ public/sitemap.xml
 # production
 build/
 *.xml
+!app/app/feed.xml/
+!app/app/feed.xml/**
 
 # rss feed
 /public/feed.xml
