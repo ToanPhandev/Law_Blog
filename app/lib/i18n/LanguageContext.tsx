@@ -41,6 +41,10 @@ export function LanguageProvider({
     }
   }, [])
 
+  useEffect(() => {
+    document.documentElement.lang = locale === 'en' ? 'en-US' : 'vi-VN'
+  }, [locale])
+
   const setLocale = (newLocale: Locale) => {
     if (newLocale === locale) return
     setLocaleState(newLocale)

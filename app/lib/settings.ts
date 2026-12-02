@@ -1,4 +1,5 @@
 import { cache } from 'react'
+import { unstable_cache } from 'next/cache'
 import { prisma } from '@law-blog/database'
 import siteMetadata from '@/data/siteMetadata'
 
@@ -32,15 +33,23 @@ interface PrismaWithSiteSetting {
   }
 }
 
+const getCachedSiteSetting = unstable_cache(
+  async () => {
+    const db = prisma as unknown as PrismaWithSiteSetting
+    return db.siteSetting.findUnique({
+      where: { id: 'default' },
+    })
+  },
+  ['site-contact-settings'],
+  { revalidate: 60 }
+)
+
 /**
  * Lấy thông tin liên hệ chung từ CSDL với fallback cấu hình mặc định.
  */
 export const getSiteContactSettings = cache(async (): Promise<ContactSettings> => {
   try {
-    const db = prisma as unknown as PrismaWithSiteSetting
-    const settings = await db.siteSetting.findUnique({
-      where: { id: 'default' },
-    })
+    const settings = await getCachedSiteSetting()
 
     if (!settings) {
       return {

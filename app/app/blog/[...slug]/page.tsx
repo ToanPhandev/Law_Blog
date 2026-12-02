@@ -1,11 +1,10 @@
-import { cookies } from 'next/headers'
 import { Metadata } from 'next'
 import { notFound } from 'next/navigation'
 import siteMetadata from '@/data/siteMetadata'
 import PostLayout from '@/layouts/PostLayout'
-import { getPostBySlug, incrementPostView } from '@/lib/posts'
+import { getPostBySlug } from '@/lib/posts'
 
-export const revalidate = 30
+export const revalidate = 60
 
 function extractPlainTextExcerpt(html: string, maxLength = 160): string {
   if (!html) return ''
@@ -54,9 +53,6 @@ export async function generateMetadata(props: {
   }
 
   const post = result.post
-  const cookieStore = await cookies()
-  const locale = cookieStore.get('NEXT_LOCALE')?.value || 'vi'
-  const isEnglish = locale === 'en' && Boolean(post.titleEn)
 
   const publishedAt = new Date(post.createdAt).toISOString()
   const modifiedAt = new Date(post.updatedAt).toISOString()
@@ -70,36 +66,15 @@ export async function generateMetadata(props: {
 
   const cleanTitle = post.title?.trim() || ''
   const cleanSeoTitle = post.seoTitle?.trim() || ''
-  const cleanTitleEn = post.titleEn?.trim() || ''
-  const cleanSeoTitleEn = post.seoTitleEn?.trim() || ''
 
-  const metaTitle =
-    (isEnglish && cleanSeoTitleEn
-      ? cleanSeoTitleEn
-      : isEnglish && cleanTitleEn
-        ? cleanTitleEn
-        : cleanSeoTitle) ||
-    cleanTitle ||
-    siteMetadata.title
+  const metaTitle = cleanSeoTitle || cleanTitle || siteMetadata.title
 
   const cleanExcerpt = post.excerpt?.trim() || ''
   const cleanSeoDescription = post.seoDescription?.trim() || ''
-  const cleanExcerptEn = post.excerptEn?.trim() || ''
-  const cleanSeoDescriptionEn = post.seoDescriptionEn?.trim() || ''
-  const autoBodyExcerpt = extractPlainTextExcerpt(
-    isEnglish && post.contentEn ? post.contentEn : post.content,
-    160
-  )
+  const autoBodyExcerpt = extractPlainTextExcerpt(post.content, 160)
 
   const metaDescription =
-    (isEnglish && cleanSeoDescriptionEn
-      ? cleanSeoDescriptionEn
-      : isEnglish && cleanExcerptEn
-        ? cleanExcerptEn
-        : cleanSeoDescription) ||
-    cleanExcerpt ||
-    autoBodyExcerpt ||
-    siteMetadata.description
+    cleanSeoDescription || cleanExcerpt || autoBodyExcerpt || siteMetadata.description
 
   const postUrl = `${siteUrl}/blog/${post.slug}/`
   const keywords = Array.from(
@@ -129,7 +104,7 @@ export async function generateMetadata(props: {
       title: metaTitle,
       description: metaDescription,
       siteName: siteMetadata.headerTitle,
-      locale: isEnglish ? 'en_US' : 'vi_VN',
+      locale: 'vi_VN',
       type: 'article',
       publishedTime: publishedAt,
       modifiedTime: modifiedAt,
@@ -161,21 +136,11 @@ export default async function Page(props: { params: Promise<{ slug: string[] }> 
   }
 
   const { post, prevPost, nextPost } = result
-  const cookieStore = await cookies()
-  const locale = cookieStore.get('NEXT_LOCALE')?.value || 'vi'
-
   const hasEnglishVersion = Boolean(post.titleEn && post.contentEn)
-  const isEnglish = locale === 'en' && hasEnglishVersion
-
-  const activeTitle = isEnglish && post.titleEn ? post.titleEn : post.title
-  const activeContent = isEnglish && post.contentEn ? post.contentEn : post.content
-
-  // Tăng lượt xem tự động ngầm
-  incrementPostView(slug)
 
   const authorDetails = [
     {
-      name: post.author?.name || (isEnglish ? 'Attorney in charge' : 'Luật sư phụ trách'),
+      name: post.author?.name || 'Luật sư phụ trách',
       avatar: post.author?.avatar,
       bio: post.author?.bio,
       linkedIn: post.author?.linkedIn,
@@ -185,12 +150,12 @@ export default async function Page(props: { params: Promise<{ slug: string[] }> 
   const mainContent = {
     slug: post.slug,
     date: post.createdAt.toISOString(),
-    title: activeTitle,
+    title: post.title,
     titleEn: post.titleEn,
     content: post.content,
     contentEn: post.contentEn,
     hasEnglishVersion,
-    isEnglishMode: locale === 'en',
+    isEnglishMode: false,
     tags: post.tags.map((t) => t.name),
     coverImage: post.coverImage,
     categories: post.categories,
@@ -221,26 +186,23 @@ export default async function Page(props: { params: Promise<{ slug: string[] }> 
       ? rawImage
       : `${siteUrl}${rawImage.startsWith('/') ? '' : '/'}${rawImage}`
   const articleDescription =
-    (isEnglish
-      ? post.seoDescriptionEn || post.excerptEn
-      : post.seoDescription || post.excerpt
-    )?.trim() ||
-    extractPlainTextExcerpt(activeContent, 160) ||
+    (post.seoDescription || post.excerpt)?.trim() ||
+    extractPlainTextExcerpt(post.content, 160) ||
     siteMetadata.description
-  const authorName = post.author?.name || (isEnglish ? 'Attorney in charge' : 'Luật sư phụ trách')
+  const authorName = post.author?.name || 'Luật sư phụ trách'
   const primaryCat = post.categories[0]
 
   const breadcrumbItems = [
     {
       '@type': 'ListItem',
       position: 1,
-      name: isEnglish ? 'Home' : 'Trang chủ',
+      name: 'Trang chủ',
       item: `${siteUrl}/`,
     },
     {
       '@type': 'ListItem',
       position: 2,
-      name: isEnglish ? 'Articles' : 'Bài viết',
+      name: 'Bài viết',
       item: `${siteUrl}/blog/`,
     },
     ...(primaryCat
@@ -248,7 +210,7 @@ export default async function Page(props: { params: Promise<{ slug: string[] }> 
           {
             '@type': 'ListItem',
             position: 3,
-            name: isEnglish && primaryCat.nameEn ? primaryCat.nameEn : primaryCat.name,
+            name: primaryCat.name,
             item: `${siteUrl}/categories/${encodeURIComponent(primaryCat.slug)}/`,
           },
         ]
@@ -256,7 +218,7 @@ export default async function Page(props: { params: Promise<{ slug: string[] }> 
     {
       '@type': 'ListItem',
       position: primaryCat ? 4 : 3,
-      name: activeTitle,
+      name: post.title,
       item: postUrl,
     },
   ]
@@ -266,7 +228,7 @@ export default async function Page(props: { params: Promise<{ slug: string[] }> 
     '@graph': [
       {
         '@type': 'Article',
-        headline: activeTitle,
+        headline: post.title,
         description: articleDescription,
         image: [imageUrl],
         datePublished: new Date(post.createdAt).toISOString(),
@@ -275,7 +237,7 @@ export default async function Page(props: { params: Promise<{ slug: string[] }> 
           '@type': 'WebPage',
           '@id': postUrl,
         },
-        inLanguage: isEnglish ? 'en-US' : 'vi-VN',
+        inLanguage: 'vi-VN',
         author: {
           '@type': 'Person',
           name: authorName,

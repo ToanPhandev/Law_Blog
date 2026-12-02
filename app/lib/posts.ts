@@ -1,5 +1,21 @@
 import { cache } from 'react'
+import { unstable_cache } from 'next/cache'
 import { prisma } from '@law-blog/database'
+
+async function withRetry<T>(fn: () => Promise<T>, retries = 2, delayMs = 300): Promise<T> {
+  let lastError: unknown
+  for (let attempt = 0; attempt <= retries; attempt++) {
+    try {
+      return await fn()
+    } catch (error) {
+      lastError = error
+      if (attempt < retries) {
+        await new Promise((resolve) => setTimeout(resolve, delayMs * (attempt + 1)))
+      }
+    }
+  }
+  throw lastError
+}
 
 export interface PostWithRelations {
   id: string
@@ -131,33 +147,37 @@ export async function getPaginatedPosts(page = 1, perPage = 5, locale = 'vi') {
  */
 export const getPostBySlug = cache(async (slug: string) => {
   try {
-    const post = await prisma.post.findUnique({
-      where: { slug },
-      include: {
-        author: {
-          select: { id: true, name: true, email: true, avatar: true, bio: true, linkedIn: true },
+    const post = await withRetry(() =>
+      prisma.post.findUnique({
+        where: { slug },
+        include: {
+          author: {
+            select: { id: true, name: true, email: true, avatar: true, bio: true, linkedIn: true },
+          },
+          categories: true,
+          tags: true,
+          legalDocs: true,
         },
-        categories: true,
-        tags: true,
-        legalDocs: true,
-      },
-    })
+      })
+    )
 
     if (!post) return null
 
     // Lấy bài viết trước & sau để điều hướng
-    const [prevPost, nextPost] = await Promise.all([
-      prisma.post.findFirst({
-        where: { published: true, createdAt: { lt: post.createdAt } },
-        orderBy: { createdAt: 'desc' },
-        select: { title: true, titleEn: true, slug: true },
-      }),
-      prisma.post.findFirst({
-        where: { published: true, createdAt: { gt: post.createdAt } },
-        orderBy: { createdAt: 'asc' },
-        select: { title: true, titleEn: true, slug: true },
-      }),
-    ])
+    const [prevPost, nextPost] = await withRetry(() =>
+      Promise.all([
+        prisma.post.findFirst({
+          where: { published: true, createdAt: { lt: post.createdAt } },
+          orderBy: { createdAt: 'desc' },
+          select: { title: true, titleEn: true, slug: true },
+        }),
+        prisma.post.findFirst({
+          where: { published: true, createdAt: { gt: post.createdAt } },
+          orderBy: { createdAt: 'asc' },
+          select: { title: true, titleEn: true, slug: true },
+        }),
+      ])
+    )
 
     return {
       post: post as unknown as PostWithRelations,
@@ -166,7 +186,7 @@ export const getPostBySlug = cache(async (slug: string) => {
     }
   } catch (error) {
     console.error('Lỗi khi lấy chi tiết bài viết:', error)
-    return null
+    throw error
   }
 })
 
@@ -342,11 +362,8 @@ export async function getAllPostSlugs() {
   }
 }
 
-/**
- * Lấy danh sách tất cả các Chuyên mục kèm số lượng bài viết đã xuất bản
- */
-export const getAllCategoriesWithCount = cache(async () => {
-  try {
+const getCachedCategoriesWithCount = unstable_cache(
+  async () => {
     const categories = await prisma.category.findMany({
       include: {
         _count: {
@@ -363,6 +380,17 @@ export const getAllCategoriesWithCount = cache(async () => {
       slug: cat.slug,
       count: cat._count.posts,
     }))
+  },
+  ['all-categories-with-count'],
+  { revalidate: 60 }
+)
+
+/**
+ * Lấy danh sách tất cả các Chuyên mục kèm số lượng bài viết đã xuất bản
+ */
+export const getAllCategoriesWithCount = cache(async () => {
+  try {
+    return await getCachedCategoriesWithCount()
   } catch (error) {
     console.error('Lỗi khi lấy danh sách chuyên mục:', error)
     return []

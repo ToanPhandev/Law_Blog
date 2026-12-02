@@ -1,6 +1,6 @@
 'use client'
 
-import { ReactNode } from 'react'
+import { ReactNode, useEffect } from 'react'
 import Link from '@/components/Link'
 import PageTitle from '@/components/PageTitle'
 import SectionContainer from '@/components/SectionContainer'
@@ -83,6 +83,26 @@ export default function PostLayout({ content, authorDetails, next, prev, childre
   const isEnglish = locale === 'en' && Boolean(hasEnglishVersion)
   const currentTitle = isEnglish && titleEn ? titleEn : title
   const currentHtmlContent = isEnglish && contentEn ? contentEn : defaultContent || ''
+
+  useEffect(() => {
+    if (!slug) return
+    const storageKey = `viewed_post:${slug}`
+    try {
+      if (typeof window !== 'undefined' && window.sessionStorage.getItem(storageKey)) {
+        return
+      }
+      window.sessionStorage.setItem(storageKey, '1')
+    } catch {
+      // Bỏ qua nếu trình duyệt hạn chế sessionStorage
+    }
+
+    fetch('/api/posts/view/', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ slug }),
+      keepalive: true,
+    }).catch(() => {})
+  }, [slug])
 
   return (
     <SectionContainer>

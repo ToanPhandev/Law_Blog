@@ -82,8 +82,7 @@ export const metadata: Metadata = {
   ...(googleVerification ? { verification: { google: googleVerification } } : {}),
 }
 
-import { cookies } from 'next/headers'
-import { LanguageProvider, type Locale } from '@/lib/i18n/LanguageContext'
+import { LanguageProvider } from '@/lib/i18n/LanguageContext'
 import { getSiteContactSettings } from '@/lib/settings'
 import { getAllCategoriesWithCount } from '@/lib/posts'
 
@@ -91,8 +90,6 @@ export const revalidate = 60
 
 export default async function RootLayout({ children }: { children: React.ReactNode }) {
   const basePath = process.env.BASE_PATH || ''
-  const cookieStore = await cookies()
-  const initialLocale = (cookieStore.get('NEXT_LOCALE')?.value as Locale) || 'vi'
 
   const [settings, categories] = await Promise.all([
     getSiteContactSettings(),
@@ -148,7 +145,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
 
   return (
     <html
-      lang={initialLocale === 'en' ? 'en-US' : siteMetadata.language}
+      lang={siteMetadata.language}
       className={`${inter.variable} ${lora.variable} scroll-smooth`}
       suppressHydrationWarning
     >
@@ -162,7 +159,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
           dangerouslySetInnerHTML={{ __html: JSON.stringify(websiteJsonLd) }}
         />
         <ThemeProviders>
-          <LanguageProvider initialLocale={initialLocale}>
+          <LanguageProvider initialLocale="vi">
             <Analytics analyticsConfig={siteMetadata.analytics as AnalyticsConfig} />
             <SectionContainer>
               <Header contactSettings={settings} categories={categories} />
