@@ -163,7 +163,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
             <Analytics analyticsConfig={siteMetadata.analytics as AnalyticsConfig} />
             <SectionContainer>
               <Header contactSettings={settings} categories={categories} />
-              <main className="mb-auto pt-6 sm:pt-8 md:pt-10">{children}</main>
+              <main className="mb-auto pt-5 sm:pt-7">{children}</main>
               <Footer contactSettings={settings} />
             </SectionContainer>
           </LanguageProvider>

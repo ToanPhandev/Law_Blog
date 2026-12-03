@@ -77,8 +77,12 @@ export function Theme({
     return (
       <div
         className={cn(
-          'inline-flex items-center justify-center rounded-xl border border-transparent',
-          size === 'sm' ? 'h-8 w-8' : size === 'md' ? 'h-9 w-9' : 'h-10 w-10',
+          'inline-flex items-center justify-center rounded-[7px] border border-transparent sm:rounded-[10px]',
+          size === 'sm'
+            ? 'h-8 w-8'
+            : size === 'md'
+              ? 'h-[26px] w-[26px] sm:h-9 sm:w-9'
+              : 'h-10 w-10',
           className
         )}
         aria-hidden="true"
@@ -103,17 +107,16 @@ export function Theme({
         }
         title={isLight ? 'Chuyển sang chế độ Tối' : 'Chuyển sang chế độ Sáng'}
         className={cn(
-          'inline-flex items-center justify-center gap-2 rounded-xl border transition-all duration-200',
-          'border-gray-200/80 bg-white/80 text-gray-700 shadow-sm backdrop-blur-sm',
-          'hover:scale-105 hover:border-gray-300 hover:bg-gray-100 hover:text-gray-900',
-          'dark:border-gray-800 dark:bg-[#0f1a26]/80 dark:text-gray-300 dark:hover:border-gray-700 dark:hover:bg-[#162232] dark:hover:text-white',
+          'inline-flex cursor-pointer items-center justify-center gap-2 rounded-[7px] transition-colors duration-200 sm:rounded-[10px]',
+          'bg-transparent text-[#334155] hover:bg-[#e2e8f0]',
+          'dark:text-[#e2e8f0] dark:hover:bg-[#1c2a3a]',
           'active:scale-95',
           showLabel
             ? sizeClasses[size]
             : size === 'sm'
               ? 'h-8 w-8'
               : size === 'md'
-                ? 'h-9 w-9'
+                ? 'h-[26px] w-[26px] sm:h-9 sm:w-9'
                 : 'h-10 w-10',
           className
         )}
@@ -128,9 +131,19 @@ export function Theme({
           className="flex items-center justify-center"
         >
           {isLight ? (
-            <Sun className={cn(size === 'sm' ? 'h-4 w-4' : 'h-4.5 w-4.5', 'text-amber-500')} />
+            <Sun
+              className={cn(
+                size === 'sm' ? 'h-4 w-4' : 'h-[15px] w-[15px] sm:h-[18px] sm:w-[18px]',
+                'text-[#334155]'
+              )}
+            />
           ) : (
-            <Moon className={cn(size === 'sm' ? 'h-4 w-4' : 'h-4.5 w-4.5', 'text-[#f4d48b]')} />
+            <Moon
+              className={cn(
+                size === 'sm' ? 'h-4 w-4' : 'h-[15px] w-[15px] sm:h-[18px] sm:w-[18px]',
+                'text-[#e2e8f0]'
+              )}
+            />
           )}
         </motion.div>
         {showLabel && (

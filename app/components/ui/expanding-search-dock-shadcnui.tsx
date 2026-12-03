@@ -187,9 +187,9 @@ export function ExpandingSearchDock({
         transition={{ duration: 0.12 }}
         aria-label={isEn ? 'Search articles' : 'Tìm kiếm bài viết'}
         title={isEn ? 'Search (Ctrl + K)' : 'Tìm kiếm (Ctrl + K)'}
-        className="flex h-9 w-9 cursor-pointer items-center justify-center rounded-full border border-gray-200 bg-white/90 text-gray-700 shadow-xs transition-colors hover:border-[#0F2942]/40 hover:bg-gray-50 hover:text-[#0F2942] sm:h-10 sm:w-10 dark:border-gray-700 dark:bg-[#0f1a26] dark:text-gray-200 dark:hover:border-[#c29b38]/50 dark:hover:bg-[#162436] dark:hover:text-[#f4d48b]"
+        className="flex h-[26px] w-[26px] cursor-pointer items-center justify-center rounded-[7px] text-[#334155] transition-colors hover:bg-[#e2e8f0] sm:h-9 sm:w-9 sm:rounded-[10px] dark:text-[#e2e8f0] dark:hover:bg-[#1c2a3a]"
       >
-        <Search className="h-4 w-4 sm:h-[18px] sm:w-[18px]" />
+        <Search className="h-[15px] w-[15px] sm:h-[18px] sm:w-[18px]" />
       </motion.button>
 
       {/* Lớp phủ hiển thị ở giữa bên trên màn hình */}

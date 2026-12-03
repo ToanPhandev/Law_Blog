@@ -139,19 +139,19 @@ const Header = ({ contactSettings, categories = [] }: HeaderProps) => {
         isVisible ? 'translate-y-0 opacity-100' : 'pointer-events-none -translate-y-full opacity-0'
       }`}
     >
-      {/* Main Header Capsule - Bo tròn mềm mại rounded-2xl sm:rounded-3xl */}
-      <header className="flex w-full items-center justify-between rounded-2xl border border-gray-200/80 bg-white/90 px-4 py-2.5 shadow-md shadow-gray-200/50 backdrop-blur-md transition-all sm:rounded-3xl sm:px-6 sm:py-3.5 dark:border-gray-800/80 dark:bg-[#0f1a26]/90 dark:shadow-gray-950/50">
+      {/* Main Header Capsule */}
+      <header className="flex w-full flex-nowrap items-center justify-between gap-1.5 rounded-[14px] border border-[#e2e8f0]/85 bg-white/92 px-2.5 py-2 shadow-[0_4px_16px_-2px_rgba(15,41,66,0.08),0_2px_6px_-1px_rgba(15,41,66,0.04)] backdrop-blur-md transition-all sm:gap-3 sm:rounded-3xl sm:px-6 sm:py-[13px] dark:border-[#1c2a3a]/88 dark:bg-[#0f1a26]/92 dark:shadow-[0_6px_24px_-2px_rgba(2,6,12,0.65)]">
         {/* Logo & Brand Name */}
-        <Link href="/" aria-label={siteMetadata.headerTitle} className="group">
-          <div className="flex items-center gap-3">
-            <div className="flex h-10 w-10 items-center justify-center rounded-xl border border-[#c29b38]/30 bg-[#f0f5fa] p-2 text-[#0f2942] shadow-xs transition-all group-hover:border-[#c29b38] sm:h-11 sm:w-11 dark:border-[#c29b38]/40 dark:bg-[#0f1a26] dark:text-[#c29b38]">
+        <Link href="/" aria-label={siteMetadata.headerTitle} className="group min-w-0 flex-1">
+          <div className="flex items-center gap-1.5 sm:gap-3">
+            <div className="flex h-[26px] w-[26px] shrink-0 items-center justify-center rounded-[7px] border border-[#c29b38]/35 bg-[#f0f5fa] p-1 text-[#0f2942] transition-all group-hover:border-[#c29b38] sm:h-11 sm:w-11 sm:rounded-xl sm:p-2 dark:border-[#c29b38]/42 dark:bg-[#0f1a26] dark:text-[#c29b38]">
               <Logo />
             </div>
-            <div className="flex flex-col">
-              <span className="font-serif text-xl font-bold tracking-tight text-[#0f2942] transition-colors group-hover:text-[#163a5c] sm:text-2xl dark:text-gray-100 dark:group-hover:text-[#c29b38]">
+            <div className="flex min-w-0 flex-col">
+              <span className="font-serif text-[clamp(12.5px,3.6vw,15px)] leading-[1.2] font-bold tracking-[-0.02em] whitespace-nowrap text-[#0f2942] transition-colors group-hover:text-[#163a5c] sm:truncate sm:text-[22px] dark:text-[#f8fafc] dark:group-hover:text-[#c29b38]">
                 {siteMetadata.headerTitle}
               </span>
-              <span className="hidden text-xs font-medium text-gray-500 sm:inline-block dark:text-gray-400">
+              <span className="mt-px hidden text-xs font-medium text-[#64748b] sm:inline-block dark:text-[#94a3b8]">
                 Góc nhìn Pháp lý Chuyên sâu
               </span>
             </div>
@@ -159,7 +159,7 @@ const Header = ({ contactSettings, categories = [] }: HeaderProps) => {
         </Link>
 
         {/* Navigation & Actions */}
-        <div className="flex items-center space-x-2 sm:space-x-4">
+        <div className="flex shrink-0 flex-nowrap items-center gap-0.5 sm:gap-2.5">
           <nav className="hidden items-center space-x-1 sm:flex">
             {/* Trang chủ */}
             <Link
@@ -362,8 +362,13 @@ const Header = ({ contactSettings, categories = [] }: HeaderProps) => {
             )}
           </div>
 
+          <span
+            className="mx-0.5 hidden h-5 w-px bg-[#e2e8f0] sm:inline-block dark:bg-[#1c2a3a]"
+            aria-hidden="true"
+          />
+
           <SearchButton categories={categories} />
-          <LanguageSelector className="hidden sm:inline-block" />
+          <LanguageSelector />
           <Theme />
           <MobileNav categories={categories} contactSettings={contactSettings} />
         </div>

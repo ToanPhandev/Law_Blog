@@ -1,6 +1,7 @@
 import { cookies } from 'next/headers'
 import { getPostsByTag, getAllTagsWithCount, getAllCategoriesWithCount } from '@/lib/posts'
 import ListLayoutWithTags from '@/layouts/ListLayoutWithTags'
+import { estimateReadingMinutes } from '@/lib/utils'
 import { genPageMetadata } from 'app/seo'
 import { Metadata } from 'next'
 
@@ -48,6 +49,10 @@ export default async function TagPage(props: {
     tags: p.tags.map((t) => t.name),
     coverImage: p.coverImage,
     categories: p.categories,
+    authorName: p.author?.name || '',
+    readingMinutes: estimateReadingMinutes(
+      locale === 'en' && p.contentEn ? p.contentEn : p.content
+    ),
   }))
 
   const pagination = {

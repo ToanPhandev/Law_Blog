@@ -96,14 +96,23 @@ export async function getRecentPosts(limit = 5, locale = 'vi'): Promise<PostWith
 }
 
 /**
- * Lấy danh sách bài viết phân trang cho Trang Blog (/blog)
+ * Lấy danh sách bài viết phân trang cho Trang chủ / Trang Blog (/blog)
  */
-export async function getPaginatedPosts(page = 1, perPage = 5, locale = 'vi') {
+export async function getPaginatedPosts(
+  page = 1,
+  perPage = 5,
+  locale = 'vi',
+  categorySlug?: string
+) {
   try {
-    const where =
+    const where: Record<string, unknown> =
       locale === 'en'
         ? { published: true, AND: [{ titleEn: { not: null } }, { titleEn: { not: '' } }] }
         : { published: true }
+
+    if (categorySlug) {
+      where.categories = { some: { slug: categorySlug } }
+    }
 
     const totalPosts = await prisma.post.count({ where })
 
@@ -234,8 +243,8 @@ export const getAllTagsWithCount = cache(async () => {
   try {
     const tags = await prisma.tag.findMany({
       include: {
-        _count: {
-          select: { posts: { where: { published: true } } },
+        posts: {
+          select: { published: true },
         },
       },
       orderBy: { name: 'asc' },
@@ -243,7 +252,7 @@ export const getAllTagsWithCount = cache(async () => {
 
     const tagCounts: Record<string, number> = {}
     tags.forEach((tag) => {
-      tagCounts[tag.name] = tag._count.posts
+      tagCounts[tag.name] = tag.posts.filter((p) => p.published).length
     })
 
     return tagCounts
@@ -366,8 +375,8 @@ const getCachedCategoriesWithCount = unstable_cache(
   async () => {
     const categories = await prisma.category.findMany({
       include: {
-        _count: {
-          select: { posts: { where: { published: true } } },
+        posts: {
+          select: { published: true },
         },
       },
       orderBy: { name: 'asc' },
@@ -378,7 +387,7 @@ const getCachedCategoriesWithCount = unstable_cache(
       name: cat.name,
       nameEn: cat.nameEn,
       slug: cat.slug,
-      count: cat._count.posts,
+      count: cat.posts.filter((p) => p.published).length,
     }))
   },
   ['all-categories-with-count'],

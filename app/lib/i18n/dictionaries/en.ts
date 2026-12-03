@@ -34,6 +34,10 @@ export const en: Dictionary = {
     allArticles: 'All Articles',
     searchPlaceholder: 'Search articles...',
     tagCounts: 'Topic Tags',
+    all: 'All',
+    filter: 'Filter',
+    minRead: 'min read',
+    legalCategories: 'Legal Categories',
   },
 
   // Detail post

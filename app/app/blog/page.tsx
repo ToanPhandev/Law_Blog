@@ -2,6 +2,7 @@ import { cookies } from 'next/headers'
 import { getPaginatedPosts, getAllTagsWithCount, getAllCategoriesWithCount } from '@/lib/posts'
 import { genPageMetadata } from 'app/seo'
 import ListLayoutWithTags from '@/layouts/ListLayoutWithTags'
+import { estimateReadingMinutes } from '@/lib/utils'
 
 const POSTS_PER_PAGE = 5
 
@@ -36,6 +37,10 @@ export default async function BlogPage(props: { searchParams?: Promise<{ page?: 
     tags: p.tags.map((t) => t.name),
     coverImage: p.coverImage,
     categories: p.categories,
+    authorName: p.author?.name || '',
+    readingMinutes: estimateReadingMinutes(
+      locale === 'en' && p.contentEn ? p.contentEn : p.content
+    ),
   }))
 
   const pagination = {

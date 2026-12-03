@@ -10,6 +10,7 @@ export interface PaginationProps {
   totalPages: number
   currentPage: number
   basePath?: string
+  categorySlug?: string | null
 }
 
 function getPaginationRange(currentPage: number, totalPages: number): (number | string)[] {
@@ -33,7 +34,12 @@ function getPaginationRange(currentPage: number, totalPages: number): (number | 
   return [1, '...', currentPage, '...', totalPages]
 }
 
-export default function Pagination({ totalPages, currentPage, basePath }: PaginationProps) {
+export default function Pagination({
+  totalPages,
+  currentPage,
+  basePath,
+  categorySlug,
+}: PaginationProps) {
   const { t, locale } = useLanguage()
   const pathname = usePathname() || '/'
   const router = useRouter()
@@ -50,7 +56,15 @@ export default function Pagination({ totalPages, currentPage, basePath }: Pagina
 
   const getPageUrl = (pageNumber: number) => {
     const base = !pathWithoutPage ? '/' : `/${pathWithoutPage}/`
-    return pageNumber === 1 ? base : `${base}?page=${pageNumber}`
+    const params = new URLSearchParams()
+    if (categorySlug && !pathWithoutPage) {
+      params.set('category', categorySlug)
+    }
+    if (pageNumber > 1) {
+      params.set('page', String(pageNumber))
+    }
+    const qs = params.toString()
+    return qs ? `${base}?${qs}` : base
   }
 
   const prevPage = currentPage - 1 > 0

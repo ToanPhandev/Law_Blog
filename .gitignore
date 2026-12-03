@@ -57,3 +57,5 @@ yarn-error.log*
 # Local AI agent configuration
 .antigravitycli/
 AGENTS.md
+
+Image

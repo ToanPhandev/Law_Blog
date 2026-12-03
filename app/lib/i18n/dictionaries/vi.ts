@@ -32,6 +32,10 @@ export const vi = {
     allArticles: 'Tất cả bài viết',
     searchPlaceholder: 'Tìm kiếm bài viết...',
     tagCounts: 'Thẻ bài viết',
+    all: 'Tất cả',
+    filter: 'Lọc',
+    minRead: 'phút đọc',
+    legalCategories: 'Chuyên mục pháp lý',
   },
 
   // Detail post

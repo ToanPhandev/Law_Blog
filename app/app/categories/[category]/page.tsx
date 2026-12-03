@@ -1,6 +1,7 @@
 import { cookies } from 'next/headers'
 import { getPostsByCategory, getAllCategoriesWithCount, getAllCategorySlugs } from '@/lib/posts'
 import ListLayoutWithTags from '@/layouts/ListLayoutWithTags'
+import { estimateReadingMinutes } from '@/lib/utils'
 import { genPageMetadata } from 'app/seo'
 import { notFound } from 'next/navigation'
 import { Metadata } from 'next'
@@ -70,6 +71,10 @@ export default async function CategoryPage(props: {
     tags: p.tags.map((t) => t.name),
     coverImage: p.coverImage,
     categories: p.categories,
+    authorName: p.author?.name || '',
+    readingMinutes: estimateReadingMinutes(
+      locale === 'en' && p.contentEn ? p.contentEn : p.content
+    ),
   }))
 
   const pagination = {
