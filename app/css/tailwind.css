@@ -396,6 +396,23 @@ input:-webkit-autofill:focus {
 /* ==========================================================================
    ĐỒNG BỘ HIỂN THỊ BẢNG & TRƯỢT NGANG CHO ĐỘC GIẢ (WEB & MOBILE)
    ========================================================================== */
+.prose {
+  overflow-wrap: break-word;
+  word-break: break-word;
+}
+
+.prose img,
+.prose video,
+.prose iframe,
+.prose svg {
+  max-width: 100%;
+  height: auto;
+}
+
+.prose img {
+  margin-inline: auto;
+}
+
 .prose pre,
 .prose .tableWrapper {
   max-width: 100%;

@@ -34,7 +34,7 @@ export const LanguageSelector = ({ className }: LanguageSelectorProps) => {
       aria-label={labelText}
       title={labelText}
       className={cn(
-        'inline-flex h-[26px] min-w-[28px] cursor-pointer items-center justify-center gap-1 rounded-[7px] border border-[#e2e8f0] bg-white/80 px-1.5 text-[10.5px] font-bold text-[#334155] transition-colors hover:bg-[#e2e8f0] sm:h-9 sm:min-w-[36px] sm:gap-[5px] sm:rounded-[10px] sm:px-2.5 sm:text-xs dark:border-[#1c2a3a] dark:bg-[#0f1a26]/85 dark:text-[#e2e8f0] dark:hover:bg-[#1c2a3a]',
+        'inline-flex h-[30px] min-w-[32px] cursor-pointer items-center justify-center gap-1 rounded-lg border border-[#e2e8f0] bg-white/80 px-1.5 text-[11px] font-bold text-[#334155] transition-colors hover:bg-[#e2e8f0] sm:h-9 sm:min-w-[36px] sm:gap-[5px] sm:rounded-[10px] sm:px-2.5 sm:text-xs dark:border-[#1c2a3a] dark:bg-[#0f1a26]/85 dark:text-[#e2e8f0] dark:hover:bg-[#1c2a3a]',
         className
       )}
     >

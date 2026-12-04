@@ -50,8 +50,6 @@ export const en: Dictionary = {
     nextArticle: 'Next Article',
     share: 'Share Article',
     tableOfContents: 'Table of Contents',
-    readInEnglish: 'Read this article in English 🇬🇧',
-    readInVietnamese: 'Đọc bài viết bằng Tiếng Việt 🇻🇳',
     notTranslatedNotice:
       'An English translation is not yet available for this article. Showing the original Vietnamese version.',
   },

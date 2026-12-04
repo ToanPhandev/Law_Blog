@@ -48,8 +48,6 @@ export const vi = {
     nextArticle: 'Bài viết kế tiếp',
     share: 'Chia sẻ bài viết',
     tableOfContents: 'Mục lục bài viết',
-    readInEnglish: 'Read this article in English 🇬🇧',
-    readInVietnamese: 'Đọc bài viết bằng Tiếng Việt 🇻🇳',
     notTranslatedNotice:
       'Bài viết này hiện chưa có bản dịch tiếng Anh. Đang hiển thị bản gốc tiếng Việt.',
   },

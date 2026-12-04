@@ -52,10 +52,13 @@ interface LayoutProps {
 }
 
 function wrapTablesForScroll(html: string): string {
-  if (!html || !html.includes('<table') || html.includes('tableWrapper')) {
+  if (!html || !html.includes('<table')) {
     return html
   }
-  return html.replace(/<table\b[\s\S]*?<\/table>/gi, '<div class="tableWrapper">$&</div>')
+  return html.replace(
+    /<div[^>]*class=["'][^"']*tableWrapper[^"']*["'][^>]*>[\s\S]*?<\/table>\s*<\/div>|<table\b[\s\S]*?<\/table>/gi,
+    (match) => (/^<div/i.test(match) ? match : `<div class="tableWrapper">${match}</div>`)
+  )
 }
 
 function getInitials(name: string): string {
@@ -66,7 +69,7 @@ function getInitials(name: string): string {
 }
 
 export default function PostLayout({ content, authorDetails, next, prev, children }: LayoutProps) {
-  const { t, locale, setLocale } = useLanguage()
+  const { t, locale } = useLanguage()
   const {
     slug,
     date,
@@ -115,57 +118,37 @@ export default function PostLayout({ content, authorDetails, next, prev, childre
   return (
     <>
       <ScrollTopAndComment />
-      <article className="mx-auto max-w-[760px] pb-10 sm:pb-14">
+      <article className="mx-auto w-full max-w-[760px] min-w-0 pb-10 sm:pb-14">
         {/* Phần đầu bài viết căn giữa trục đọc */}
         <header>
-          {/* Dòng trên cùng: Chuyên mục bên trái & Nút chuyển ngôn ngữ bên phải */}
-          <div className="mb-3.5 flex flex-wrap items-center justify-between gap-3">
-            {categories && categories.length > 0 ? (
-              <div className="flex flex-wrap items-center gap-2">
-                {categories.map((cat, idx) => {
-                  const isObj = typeof cat === 'object'
-                  const label = isObj
-                    ? locale === 'en' && cat.nameEn
-                      ? cat.nameEn
-                      : cat.name
-                    : cat
-                  const href = isObj && cat.slug ? `/categories/${cat.slug}` : null
-                  const key = isObj ? cat.id || cat.slug || idx : cat
+          {/* Dòng trên cùng: Chuyên mục */}
+          {categories && categories.length > 0 && (
+            <div className="mb-3.5 flex flex-wrap items-center gap-2">
+              {categories.map((cat, idx) => {
+                const isObj = typeof cat === 'object'
+                const label = isObj ? (locale === 'en' && cat.nameEn ? cat.nameEn : cat.name) : cat
+                const href = isObj && cat.slug ? `/categories/${cat.slug}` : null
+                const key = isObj ? cat.id || cat.slug || idx : cat
 
-                  return href ? (
-                    <Link
-                      key={key}
-                      href={href}
-                      className="text-xs font-bold tracking-[0.06em] text-[#85631e] uppercase transition-colors hover:underline dark:text-[#f4d48b]"
-                    >
-                      {label}
-                    </Link>
-                  ) : (
-                    <span
-                      key={key}
-                      className="text-xs font-bold tracking-[0.06em] text-[#85631e] uppercase dark:text-[#f4d48b]"
-                    >
-                      {label}
-                    </span>
-                  )
-                })}
-              </div>
-            ) : (
-              <span />
-            )}
-
-            {hasEnglishVersion && (
-              <button
-                type="button"
-                onClick={() => setLocale(locale === 'en' ? 'vi' : 'en')}
-                className="inline-flex cursor-pointer items-center gap-1.5 rounded-full border border-[#c29b38]/35 bg-[#c29b38]/8 px-3 py-1 text-xs font-semibold text-[#85631e] transition-colors hover:bg-[#c29b38]/16 dark:text-[#f4d48b]"
-              >
-                <span>
-                  {locale === 'en' ? t('post.readInVietnamese') : t('post.readInEnglish')}
-                </span>
-              </button>
-            )}
-          </div>
+                return href ? (
+                  <Link
+                    key={key}
+                    href={href}
+                    className="text-xs font-bold tracking-[0.06em] text-[#85631e] uppercase transition-colors hover:underline dark:text-[#f4d48b]"
+                  >
+                    {label}
+                  </Link>
+                ) : (
+                  <span
+                    key={key}
+                    className="text-xs font-bold tracking-[0.06em] text-[#85631e] uppercase dark:text-[#f4d48b]"
+                  >
+                    {label}
+                  </span>
+                )
+              })}
+            </div>
+          )}
 
           {locale === 'en' && !hasEnglishVersion && (
             <div className="mb-4 rounded-xl border border-amber-200 bg-amber-50/80 px-4 py-2.5 text-xs text-amber-800 dark:border-amber-900/60 dark:bg-amber-950/40 dark:text-amber-300">
@@ -232,9 +215,12 @@ export default function PostLayout({ content, authorDetails, next, prev, childre
         )}
 
         {/* Nội dung bài viết */}
-        <div className="prose dark:prose-invert max-w-none min-w-0 text-[15.5px] leading-[1.75] break-words sm:text-[17.5px] sm:leading-[1.8]">
+        <div className="prose dark:prose-invert w-full max-w-none min-w-0 overflow-x-hidden text-[15.5px] leading-[1.75] break-words sm:text-[17.5px] sm:leading-[1.8]">
           {currentHtmlContent ? (
-            <div dangerouslySetInnerHTML={{ __html: wrapTablesForScroll(currentHtmlContent) }} />
+            <div
+              className="w-full max-w-full min-w-0"
+              dangerouslySetInnerHTML={{ __html: wrapTablesForScroll(currentHtmlContent) }}
+            />
           ) : (
             children
           )}
@@ -251,7 +237,7 @@ export default function PostLayout({ content, authorDetails, next, prev, childre
               {legalDocs.map((doc) => (
                 <div
                   key={doc.id}
-                  className="flex items-center justify-between gap-3 rounded-lg border border-[#e2e8f0] bg-[#f8fafc] px-3 py-2.5 dark:border-[#1c2a3a] dark:bg-[#080e15]"
+                  className="flex min-w-0 items-center justify-between gap-3 rounded-lg border border-[#e2e8f0] bg-[#f8fafc] px-3 py-2.5 dark:border-[#1c2a3a] dark:bg-[#080e15]"
                 >
                   <div className="min-w-0 flex-1">
                     <p className="line-clamp-2 text-[13px] leading-[1.35] font-semibold text-[#0f2942] dark:text-[#f8fafc]">
@@ -302,7 +288,7 @@ export default function PostLayout({ content, authorDetails, next, prev, childre
             aria-label={locale === 'en' ? 'Article navigation' : 'Điều hướng bài viết'}
             className="mt-6 grid grid-cols-1 gap-4 border-y border-[#e2e8f0] py-5 sm:grid-cols-2 sm:gap-5 dark:border-[#1c2a3a]"
           >
-            <div>
+            <div className="min-w-0">
               {prev && prev.path && (
                 <>
                   <div className="mb-1 text-[11px] font-bold tracking-[0.06em] text-[#64748b] uppercase dark:text-[#94a3b8]">
@@ -318,7 +304,7 @@ export default function PostLayout({ content, authorDetails, next, prev, childre
               )}
             </div>
 
-            <div className="sm:text-right">
+            <div className="min-w-0 sm:text-right">
               {next && next.path && (
                 <>
                   <div className="mb-1 text-[11px] font-bold tracking-[0.06em] text-[#64748b] uppercase dark:text-[#94a3b8]">
@@ -338,8 +324,8 @@ export default function PostLayout({ content, authorDetails, next, prev, childre
 
         <div className="pt-5">
           <Link
-            href="/blog"
-            className="inline-flex items-center gap-1.5 text-sm font-semibold text-[#0f2942] transition-colors hover:text-[#85631e] dark:text-[#f8fafc] dark:hover:text-[#f4d48b]"
+            href="/"
+            className="inline-flex items-center gap-1.5 text-sm font-semibold text-[#0f2942] transition-colors hover:text-[#85631e] dark:text-[#f4d48b] dark:hover:text-[#fde68a]"
             aria-label={t('post.backToBlog')}
           >
             {t('post.backToBlog')}

@@ -77,11 +77,11 @@ export function Theme({
     return (
       <div
         className={cn(
-          'inline-flex items-center justify-center rounded-[7px] border border-transparent sm:rounded-[10px]',
+          'inline-flex items-center justify-center rounded-lg border border-transparent sm:rounded-[10px]',
           size === 'sm'
             ? 'h-8 w-8'
             : size === 'md'
-              ? 'h-[26px] w-[26px] sm:h-9 sm:w-9'
+              ? 'h-[30px] w-[30px] sm:h-9 sm:w-9'
               : 'h-10 w-10',
           className
         )}
@@ -107,7 +107,7 @@ export function Theme({
         }
         title={isLight ? 'Chuyển sang chế độ Tối' : 'Chuyển sang chế độ Sáng'}
         className={cn(
-          'inline-flex cursor-pointer items-center justify-center gap-2 rounded-[7px] transition-colors duration-200 sm:rounded-[10px]',
+          'inline-flex cursor-pointer items-center justify-center gap-2 rounded-lg transition-colors duration-200 sm:rounded-[10px]',
           'bg-transparent text-[#334155] hover:bg-[#e2e8f0]',
           'dark:text-[#e2e8f0] dark:hover:bg-[#1c2a3a]',
           'active:scale-95',
@@ -116,7 +116,7 @@ export function Theme({
             : size === 'sm'
               ? 'h-8 w-8'
               : size === 'md'
-                ? 'h-[26px] w-[26px] sm:h-9 sm:w-9'
+                ? 'h-[30px] w-[30px] sm:h-9 sm:w-9'
                 : 'h-10 w-10',
           className
         )}
@@ -133,14 +133,14 @@ export function Theme({
           {isLight ? (
             <Sun
               className={cn(
-                size === 'sm' ? 'h-4 w-4' : 'h-[15px] w-[15px] sm:h-[18px] sm:w-[18px]',
+                size === 'sm' ? 'h-4 w-4' : 'h-[16.5px] w-[16.5px] sm:h-[18px] sm:w-[18px]',
                 'text-[#334155]'
               )}
             />
           ) : (
             <Moon
               className={cn(
-                size === 'sm' ? 'h-4 w-4' : 'h-[15px] w-[15px] sm:h-[18px] sm:w-[18px]',
+                size === 'sm' ? 'h-4 w-4' : 'h-[16.5px] w-[16.5px] sm:h-[18px] sm:w-[18px]',
                 'text-[#e2e8f0]'
               )}
             />
