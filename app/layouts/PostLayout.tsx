@@ -1,6 +1,6 @@
 'use client'
 
-import { ReactNode, useEffect } from 'react'
+import { ReactNode, useEffect, useMemo } from 'react'
 import Link from '@/components/Link'
 import Image from '@/components/Image'
 import ScrollTopAndComment from '@/components/ScrollTopAndComment'
@@ -51,14 +51,34 @@ interface LayoutProps {
   children?: ReactNode
 }
 
-function wrapTablesForScroll(html: string): string {
-  if (!html || !html.includes('<table')) {
-    return html
+function normalizeArticleHtml(html: string): string {
+  if (!html) return ''
+
+  let normalized = html
+  if (normalized.includes('<table')) {
+    normalized = normalized.replace(
+      /<div[^>]*class=["'][^"']*tableWrapper[^"']*["'][^>]*>[\s\S]*?<\/table>\s*<\/div>|<table\b[\s\S]*?<\/table>/gi,
+      (match) => (/^<div/i.test(match) ? match : `<div class="tableWrapper">${match}</div>`)
+    )
   }
-  return html.replace(
-    /<div[^>]*class=["'][^"']*tableWrapper[^"']*["'][^>]*>[\s\S]*?<\/table>\s*<\/div>|<table\b[\s\S]*?<\/table>/gi,
-    (match) => (/^<div/i.test(match) ? match : `<div class="tableWrapper">${match}</div>`)
-  )
+
+  if (normalized.includes('<img')) {
+    normalized = normalized.replace(
+      /<img\b([^>]*?)(\/?)>/gi,
+      (_full, attrs: string, selfClose: string) => {
+        let nextAttrs = attrs
+        if (!/\bloading\s*=/i.test(nextAttrs)) {
+          nextAttrs += ' loading="lazy"'
+        }
+        if (!/\bdecoding\s*=/i.test(nextAttrs)) {
+          nextAttrs += ' decoding="async"'
+        }
+        return `<img${nextAttrs}${selfClose}>`
+      }
+    )
+  }
+
+  return normalized
 }
 
 function getInitials(name: string): string {
@@ -89,7 +109,14 @@ export default function PostLayout({ content, authorDetails, next, prev, childre
   const isEnglish = locale === 'en' && Boolean(hasEnglishVersion)
   const currentTitle = isEnglish && titleEn ? titleEn : title
   const currentHtmlContent = isEnglish && contentEn ? contentEn : defaultContent || ''
-  const readingMinutes = estimateReadingMinutes(currentHtmlContent)
+  const readingMinutes = useMemo(
+    () => estimateReadingMinutes(currentHtmlContent),
+    [currentHtmlContent]
+  )
+  const normalizedHtmlContent = useMemo(
+    () => normalizeArticleHtml(currentHtmlContent),
+    [currentHtmlContent]
+  )
 
   const primaryAuthor = authorDetails[0] || { name: t('post.publishedBy') }
   const dateLocale = locale === 'en' ? 'en-US' : 'vi-VN'
@@ -202,7 +229,7 @@ export default function PostLayout({ content, authorDetails, next, prev, childre
 
         {/* Ảnh bìa bài viết nếu có */}
         {coverImage && (
-          <div className="relative mb-6 aspect-video w-full overflow-hidden rounded-[10px] border border-[#e2e8f0] bg-[#0f2942] sm:mb-7 sm:rounded-xl dark:border-[#1c2a3a]">
+          <div className="relative mb-6 aspect-video w-full overflow-hidden rounded-[10px] border border-[#e2e8f0] bg-[#eef2f6] sm:mb-7 sm:rounded-xl dark:border-[#1c2a3a] dark:bg-[#0f2942]">
             <Image
               src={coverImage}
               alt={currentTitle}
@@ -216,10 +243,10 @@ export default function PostLayout({ content, authorDetails, next, prev, childre
 
         {/* Nội dung bài viết */}
         <div className="prose dark:prose-invert w-full max-w-none min-w-0 overflow-x-hidden text-[15.5px] leading-[1.75] break-words sm:text-[17.5px] sm:leading-[1.8]">
-          {currentHtmlContent ? (
+          {normalizedHtmlContent ? (
             <div
               className="w-full max-w-full min-w-0"
-              dangerouslySetInnerHTML={{ __html: wrapTablesForScroll(currentHtmlContent) }}
+              dangerouslySetInnerHTML={{ __html: normalizedHtmlContent }}
             />
           ) : (
             children
@@ -295,7 +322,7 @@ export default function PostLayout({ content, authorDetails, next, prev, childre
                     {t('post.previousArticle')}
                   </div>
                   <Link
-                    href={`/${prev.path}`}
+                    href={`/${prev.path.replace(/^\/+|\/+$/g, '')}/`}
                     className="block font-serif text-[15px] leading-[1.4] font-semibold text-[#0f2942] transition-colors hover:text-[#85631e] dark:text-[#f8fafc] dark:hover:text-[#f4d48b]"
                   >
                     {locale === 'en' && prev.titleEn ? prev.titleEn : prev.title}
@@ -311,7 +338,7 @@ export default function PostLayout({ content, authorDetails, next, prev, childre
                     {t('post.nextArticle')}
                   </div>
                   <Link
-                    href={`/${next.path}`}
+                    href={`/${next.path.replace(/^\/+|\/+$/g, '')}/`}
                     className="block font-serif text-[15px] leading-[1.4] font-semibold text-[#0f2942] transition-colors hover:text-[#85631e] dark:text-[#f8fafc] dark:hover:text-[#f4d48b]"
                   >
                     {locale === 'en' && next.titleEn ? next.titleEn : next.title}

@@ -117,7 +117,7 @@ export default function ListLayoutWithTags({
 
                 <h2 className="mb-3.5 font-serif text-[20px] leading-[1.32] font-bold tracking-[-0.015em] text-[#0f2942] sm:mb-4 sm:text-[28px] sm:leading-[1.3] dark:text-[#f8fafc]">
                   <Link
-                    href={`/${featuredPost.path}`}
+                    href={`/${featuredPost.path.replace(/^\/+|\/+$/g, '')}/`}
                     className="transition-colors hover:text-[#85631e] dark:hover:text-[#f4d48b]"
                   >
                     {featuredPost.title}
@@ -126,7 +126,7 @@ export default function ListLayoutWithTags({
 
                 <div className="grid grid-cols-1 items-start gap-3.5 md:grid-cols-[420px_1fr] md:gap-7">
                   <Link
-                    href={`/${featuredPost.path}`}
+                    href={`/${featuredPost.path.replace(/^\/+|\/+$/g, '')}/`}
                     aria-label={featuredPost.title}
                     className="group relative block aspect-video w-full overflow-hidden rounded-xl border border-[#e2e8f0] bg-[#eef2f6] dark:border-[#1c2a3a] dark:bg-[#0f2942]"
                   >
@@ -202,7 +202,7 @@ export default function ListLayoutWithTags({
 
                         <h2 className="mb-3 font-serif text-[15.5px] leading-[1.35] font-bold tracking-[-0.01em] text-[#0f2942] sm:text-[18.5px] dark:text-[#f8fafc]">
                           <Link
-                            href={`/${path}`}
+                            href={`/${path.replace(/^\/+|\/+$/g, '')}/`}
                             className="transition-colors hover:text-[#85631e] dark:hover:text-[#f4d48b]"
                           >
                             {postTitle}
@@ -211,7 +211,7 @@ export default function ListLayoutWithTags({
 
                         <div className="flex items-start gap-3.5 sm:gap-5">
                           <Link
-                            href={`/${path}`}
+                            href={`/${path.replace(/^\/+|\/+$/g, '')}/`}
                             aria-label={postTitle}
                             className="group relative block aspect-[16/10] w-[108px] shrink-0 overflow-hidden rounded-[8px] border border-[#e2e8f0] bg-[#eef2f6] sm:w-[176px] sm:rounded-[10px] dark:border-[#1c2a3a] dark:bg-[#0f2942]"
                           >

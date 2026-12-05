@@ -1,6 +1,7 @@
 import { cache } from 'react'
 import { unstable_cache } from 'next/cache'
 import { prisma } from '@law-blog/database'
+import { estimateReadingMinutes } from '@/lib/utils'
 
 async function withRetry<T>(fn: () => Promise<T>, retries = 2, delayMs = 300): Promise<T> {
   let lastError: unknown
@@ -15,6 +16,15 @@ async function withRetry<T>(fn: () => Promise<T>, retries = 2, delayMs = 300): P
     }
   }
   throw lastError
+}
+
+function rehydrateDate(value: Date | string): Date {
+  return value instanceof Date ? value : new Date(value)
+}
+
+function rehydrateNullableDate(value: Date | string | null | undefined): Date | null {
+  if (!value) return null
+  return value instanceof Date ? value : new Date(value)
 }
 
 export interface PostWithRelations {
@@ -66,6 +76,83 @@ export interface PostWithRelations {
   }[]
 }
 
+export interface PostListItem extends Omit<
+  PostWithRelations,
+  'content' | 'contentEn' | 'legalDocs'
+> {
+  readingMinutes: number
+  readingMinutesEn: number
+}
+
+const listPostSelect = {
+  id: true,
+  title: true,
+  slug: true,
+  excerpt: true,
+  content: true,
+  coverImage: true,
+  published: true,
+  viewCount: true,
+  seoTitle: true,
+  seoDescription: true,
+  titleEn: true,
+  excerptEn: true,
+  contentEn: true,
+  seoTitleEn: true,
+  seoDescriptionEn: true,
+  createdAt: true,
+  updatedAt: true,
+  author: {
+    select: { id: true, name: true, email: true, avatar: true, bio: true, linkedIn: true },
+  },
+  categories: {
+    select: { id: true, name: true, nameEn: true, slug: true },
+  },
+  tags: {
+    select: { id: true, name: true, slug: true },
+  },
+} as const
+
+type RawListPost = {
+  id: string
+  title: string
+  slug: string
+  excerpt: string | null
+  content: string
+  coverImage: string | null
+  published: boolean
+  viewCount: number
+  seoTitle: string | null
+  seoDescription: string | null
+  titleEn: string | null
+  excerptEn: string | null
+  contentEn: string | null
+  seoTitleEn: string | null
+  seoDescriptionEn: string | null
+  createdAt: Date
+  updatedAt: Date
+  author: PostListItem['author']
+  categories: PostListItem['categories']
+  tags: PostListItem['tags']
+}
+
+function toPostListItem(post: RawListPost): PostListItem {
+  const { content, contentEn, ...rest } = post
+  return {
+    ...rest,
+    readingMinutes: estimateReadingMinutes(content),
+    readingMinutesEn: estimateReadingMinutes(contentEn || content),
+  }
+}
+
+function rehydrateListPost(post: PostListItem): PostListItem {
+  return {
+    ...post,
+    createdAt: rehydrateDate(post.createdAt),
+    updatedAt: rehydrateDate(post.updatedAt),
+  }
+}
+
 /**
  * Lấy danh sách bài viết mới nhất cho Trang chủ
  */
@@ -95,6 +182,56 @@ export async function getRecentPosts(limit = 5, locale = 'vi'): Promise<PostWith
   }
 }
 
+const getCachedPaginatedPosts = unstable_cache(
+  async (page: number, perPage: number, locale: string, categorySlug?: string) => {
+    const where: Record<string, unknown> =
+      locale === 'en'
+        ? { published: true, AND: [{ titleEn: { not: null } }, { titleEn: { not: '' } }] }
+        : { published: true }
+
+    if (categorySlug) {
+      where.categories = { some: { slug: categorySlug } }
+    }
+
+    const requestedPage = Math.max(1, page)
+    const initialSkip = (requestedPage - 1) * perPage
+
+    const [totalPosts, initialPosts] = await Promise.all([
+      prisma.post.count({ where }),
+      prisma.post.findMany({
+        where,
+        orderBy: { createdAt: 'desc' },
+        skip: initialSkip,
+        take: perPage,
+        select: listPostSelect,
+      }),
+    ])
+
+    const totalPages = Math.ceil(totalPosts / perPage) || 1
+    const currentPage = Math.max(1, Math.min(requestedPage, totalPages))
+
+    const posts =
+      currentPage !== requestedPage && totalPosts > 0
+        ? await prisma.post.findMany({
+            where,
+            orderBy: { createdAt: 'desc' },
+            skip: (currentPage - 1) * perPage,
+            take: perPage,
+            select: listPostSelect,
+          })
+        : initialPosts
+
+    return {
+      posts: posts.map(toPostListItem),
+      totalPosts,
+      totalPages,
+      currentPage,
+    }
+  },
+  ['paginated-posts'],
+  { revalidate: 3600, tags: ['posts'] }
+)
+
 /**
  * Lấy danh sách bài viết phân trang cho Trang chủ / Trang Blog (/blog)
  */
@@ -105,45 +242,15 @@ export async function getPaginatedPosts(
   categorySlug?: string
 ) {
   try {
-    const where: Record<string, unknown> =
-      locale === 'en'
-        ? { published: true, AND: [{ titleEn: { not: null } }, { titleEn: { not: '' } }] }
-        : { published: true }
-
-    if (categorySlug) {
-      where.categories = { some: { slug: categorySlug } }
-    }
-
-    const totalPosts = await prisma.post.count({ where })
-
-    const totalPages = Math.ceil(totalPosts / perPage) || 1
-    const currentPage = Math.max(1, Math.min(page, totalPages))
-    const skip = (currentPage - 1) * perPage
-
-    const posts = await prisma.post.findMany({
-      where,
-      orderBy: { createdAt: 'desc' },
-      skip,
-      take: perPage,
-      include: {
-        author: {
-          select: { id: true, name: true, email: true, avatar: true, bio: true, linkedIn: true },
-        },
-        categories: true,
-        tags: true,
-      },
-    })
-
+    const data = await getCachedPaginatedPosts(page, perPage, locale, categorySlug)
     return {
-      posts: posts as unknown as PostWithRelations[],
-      totalPosts,
-      totalPages,
-      currentPage,
+      ...data,
+      posts: data.posts.map(rehydrateListPost),
     }
   } catch (error) {
     console.error('Lỗi khi phân trang bài viết:', error)
     return {
-      posts: [],
+      posts: [] as PostListItem[],
       totalPosts: 0,
       totalPages: 1,
       currentPage: 1,
@@ -151,11 +258,8 @@ export async function getPaginatedPosts(
   }
 }
 
-/**
- * Lấy chi tiết một bài viết theo slug
- */
-export const getPostBySlug = cache(async (slug: string) => {
-  try {
+const getCachedPostBySlug = unstable_cache(
+  async (slug: string) => {
     const post = await withRetry(() =>
       prisma.post.findUnique({
         where: { slug },
@@ -192,6 +296,31 @@ export const getPostBySlug = cache(async (slug: string) => {
       post: post as unknown as PostWithRelations,
       prevPost,
       nextPost,
+    }
+  },
+  ['post-by-slug'],
+  { revalidate: 86400, tags: ['posts'] }
+)
+
+/**
+ * Lấy chi tiết một bài viết theo slug
+ */
+export const getPostBySlug = cache(async (slug: string) => {
+  try {
+    const result = await getCachedPostBySlug(slug)
+    if (!result) return null
+
+    return {
+      ...result,
+      post: {
+        ...result.post,
+        createdAt: rehydrateDate(result.post.createdAt),
+        updatedAt: rehydrateDate(result.post.updatedAt),
+        legalDocs: result.post.legalDocs?.map((doc) => ({
+          ...doc,
+          effectiveDate: rehydrateNullableDate(doc.effectiveDate),
+        })),
+      },
     }
   } catch (error) {
     console.error('Lỗi khi lấy chi tiết bài viết:', error)
@@ -262,11 +391,8 @@ export const getAllTagsWithCount = cache(async () => {
   }
 })
 
-/**
- * Lấy danh sách bài viết theo thẻ Tag
- */
-export async function getPostsByTag(tagSlug: string, page = 1, perPage = 5, locale = 'vi') {
-  try {
+const getCachedPostsByTag = unstable_cache(
+  async (tagSlug: string, page: number, perPage: number, locale: string) => {
     const where =
       locale === 'en'
         ? {
@@ -279,36 +405,59 @@ export async function getPostsByTag(tagSlug: string, page = 1, perPage = 5, loca
             tags: { some: { slug: tagSlug } },
           }
 
-    const totalPosts = await prisma.post.count({ where })
+    const requestedPage = Math.max(1, page)
+    const initialSkip = (requestedPage - 1) * perPage
+
+    const [totalPosts, initialPosts] = await Promise.all([
+      prisma.post.count({ where }),
+      prisma.post.findMany({
+        where,
+        orderBy: { createdAt: 'desc' },
+        skip: initialSkip,
+        take: perPage,
+        select: listPostSelect,
+      }),
+    ])
 
     const totalPages = Math.ceil(totalPosts / perPage) || 1
-    const currentPage = Math.max(1, Math.min(page, totalPages))
-    const skip = (currentPage - 1) * perPage
+    const currentPage = Math.max(1, Math.min(requestedPage, totalPages))
 
-    const posts = await prisma.post.findMany({
-      where,
-      orderBy: { createdAt: 'desc' },
-      skip,
-      take: perPage,
-      include: {
-        author: {
-          select: { id: true, name: true, email: true, avatar: true, bio: true, linkedIn: true },
-        },
-        categories: true,
-        tags: true,
-      },
-    })
+    const posts =
+      currentPage !== requestedPage && totalPosts > 0
+        ? await prisma.post.findMany({
+            where,
+            orderBy: { createdAt: 'desc' },
+            skip: (currentPage - 1) * perPage,
+            take: perPage,
+            select: listPostSelect,
+          })
+        : initialPosts
 
     return {
-      posts: posts as unknown as PostWithRelations[],
+      posts: posts.map(toPostListItem),
       totalPosts,
       totalPages,
       currentPage,
     }
+  },
+  ['posts-by-tag'],
+  { revalidate: 3600, tags: ['posts'] }
+)
+
+/**
+ * Lấy danh sách bài viết theo thẻ Tag
+ */
+export async function getPostsByTag(tagSlug: string, page = 1, perPage = 5, locale = 'vi') {
+  try {
+    const data = await getCachedPostsByTag(tagSlug, page, perPage, locale)
+    return {
+      ...data,
+      posts: data.posts.map(rehydrateListPost),
+    }
   } catch (error) {
     console.error('Lỗi khi lấy bài viết theo tag:', error)
     return {
-      posts: [],
+      posts: [] as PostListItem[],
       totalPosts: 0,
       totalPages: 1,
       currentPage: 1,
@@ -391,7 +540,7 @@ const getCachedCategoriesWithCount = unstable_cache(
     }))
   },
   ['all-categories-with-count'],
-  { revalidate: 60 }
+  { revalidate: 3600, tags: ['categories', 'posts'] }
 )
 
 /**
@@ -406,31 +555,8 @@ export const getAllCategoriesWithCount = cache(async () => {
   }
 })
 
-/**
- * Lấy danh sách bài viết theo Chuyên mục (hỗ trợ phân trang)
- */
-export async function getPostsByCategory(
-  categorySlug: string,
-  page = 1,
-  perPage = 5,
-  locale = 'vi'
-) {
-  try {
-    const category = await prisma.category.findUnique({
-      where: { slug: categorySlug },
-      select: { id: true, name: true, nameEn: true, slug: true },
-    })
-
-    if (!category) {
-      return {
-        category: null,
-        posts: [],
-        totalPosts: 0,
-        totalPages: 1,
-        currentPage: 1,
-      }
-    }
-
+const getCachedPostsByCategory = unstable_cache(
+  async (categorySlug: string, page: number, perPage: number, locale: string) => {
     const where =
       locale === 'en'
         ? {
@@ -443,38 +569,80 @@ export async function getPostsByCategory(
             categories: { some: { slug: categorySlug } },
           }
 
-    const totalPosts = await prisma.post.count({ where })
+    const requestedPage = Math.max(1, page)
+    const initialSkip = (requestedPage - 1) * perPage
+
+    const [category, totalPosts, initialPosts] = await Promise.all([
+      prisma.category.findUnique({
+        where: { slug: categorySlug },
+        select: { id: true, name: true, nameEn: true, slug: true },
+      }),
+      prisma.post.count({ where }),
+      prisma.post.findMany({
+        where,
+        orderBy: { createdAt: 'desc' },
+        skip: initialSkip,
+        take: perPage,
+        select: listPostSelect,
+      }),
+    ])
+
+    if (!category) {
+      return {
+        category: null,
+        posts: [] as PostListItem[],
+        totalPosts: 0,
+        totalPages: 1,
+        currentPage: 1,
+      }
+    }
 
     const totalPages = Math.ceil(totalPosts / perPage) || 1
-    const currentPage = Math.max(1, Math.min(page, totalPages))
-    const skip = (currentPage - 1) * perPage
+    const currentPage = Math.max(1, Math.min(requestedPage, totalPages))
 
-    const posts = await prisma.post.findMany({
-      where,
-      orderBy: { createdAt: 'desc' },
-      skip,
-      take: perPage,
-      include: {
-        author: {
-          select: { id: true, name: true, email: true, avatar: true, bio: true, linkedIn: true },
-        },
-        categories: true,
-        tags: true,
-      },
-    })
+    const posts =
+      currentPage !== requestedPage && totalPosts > 0
+        ? await prisma.post.findMany({
+            where,
+            orderBy: { createdAt: 'desc' },
+            skip: (currentPage - 1) * perPage,
+            take: perPage,
+            select: listPostSelect,
+          })
+        : initialPosts
 
     return {
       category,
-      posts: posts as unknown as PostWithRelations[],
+      posts: posts.map(toPostListItem),
       totalPosts,
       totalPages,
       currentPage,
+    }
+  },
+  ['posts-by-category'],
+  { revalidate: 3600, tags: ['posts', 'categories'] }
+)
+
+/**
+ * Lấy danh sách bài viết theo Chuyên mục (hỗ trợ phân trang)
+ */
+export async function getPostsByCategory(
+  categorySlug: string,
+  page = 1,
+  perPage = 5,
+  locale = 'vi'
+) {
+  try {
+    const data = await getCachedPostsByCategory(categorySlug, page, perPage, locale)
+    return {
+      ...data,
+      posts: data.posts.map(rehydrateListPost),
     }
   } catch (error) {
     console.error('Lỗi khi lấy bài viết theo chuyên mục:', error)
     return {
       category: null,
-      posts: [],
+      posts: [] as PostListItem[],
       totalPosts: 0,
       totalPages: 1,
       currentPage: 1,

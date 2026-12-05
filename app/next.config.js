@@ -83,6 +83,8 @@ module.exports = () => {
     },
     pageExtensions: ['ts', 'tsx', 'js', 'jsx'],
     images: {
+      formats: ['image/webp'],
+      minimumCacheTTL: 2592000,
       remotePatterns: [
         {
           protocol: 'https',

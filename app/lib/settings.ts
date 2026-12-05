@@ -41,7 +41,7 @@ const getCachedSiteSetting = unstable_cache(
     })
   },
   ['site-contact-settings'],
-  { revalidate: 60 }
+  { revalidate: 3600, tags: ['settings'] }
 )
 
 /**

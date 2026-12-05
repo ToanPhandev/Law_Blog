@@ -1,13 +1,12 @@
 import { cookies } from 'next/headers'
 import { getPostsByCategory, getAllCategoriesWithCount, getAllCategorySlugs } from '@/lib/posts'
 import ListLayoutWithTags from '@/layouts/ListLayoutWithTags'
-import { estimateReadingMinutes } from '@/lib/utils'
 import { genPageMetadata } from 'app/seo'
 import { notFound } from 'next/navigation'
 import { Metadata } from 'next'
 
 const POSTS_PER_PAGE = 5
-export const revalidate = 30
+export const revalidate = 3600
 
 export async function generateStaticParams() {
   const slugs = await getAllCategorySlugs()
@@ -65,16 +64,14 @@ export default async function CategoryPage(props: {
   const formattedPosts = posts.map((p) => ({
     slug: p.slug,
     path: `blog/${p.slug}`,
-    date: p.createdAt.toISOString(),
+    date: new Date(p.createdAt).toISOString(),
     title: locale === 'en' && p.titleEn ? p.titleEn : p.title,
     summary: (locale === 'en' && p.excerptEn ? p.excerptEn : p.excerpt) || '',
     tags: p.tags.map((t) => t.name),
     coverImage: p.coverImage,
     categories: p.categories,
     authorName: p.author?.name || '',
-    readingMinutes: estimateReadingMinutes(
-      locale === 'en' && p.contentEn ? p.contentEn : p.content
-    ),
+    readingMinutes: locale === 'en' && p.titleEn ? p.readingMinutesEn : p.readingMinutes,
   }))
 
   const pagination = {

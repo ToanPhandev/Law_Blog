@@ -1,82 +1,80 @@
 'use client'
 
 /* eslint-disable jsx-a11y/anchor-has-content */
-import { useEffect, useRef } from 'react'
 import Link from 'next/link'
 import type { LinkProps } from 'next/link'
 import { AnchorHTMLAttributes } from 'react'
-import { useRouter, usePathname } from 'next/navigation'
+import { useRouter } from 'next/navigation'
+
+const prefetchedRoutes = new Set<string>()
+
+function normalizeInternalHref(href: string): string {
+  const hashIndex = href.indexOf('#')
+  const hash = hashIndex >= 0 ? href.slice(hashIndex) : ''
+  const withoutHash = hashIndex >= 0 ? href.slice(0, hashIndex) : href
+
+  const queryIndex = withoutHash.indexOf('?')
+  const query = queryIndex >= 0 ? withoutHash.slice(queryIndex) : ''
+  const pathname = queryIndex >= 0 ? withoutHash.slice(0, queryIndex) : withoutHash
+
+  if (pathname === '/' || pathname.endsWith('/') || /\.[a-z0-9]{1,8}$/i.test(pathname)) {
+    return `${pathname}${query}${hash}`
+  }
+
+  return `${pathname}/${query}${hash}`
+}
 
 const CustomLink = ({
   href,
   prefetch,
   onClick,
+  onMouseEnter,
+  onTouchStart,
   ...rest
 }: LinkProps & AnchorHTMLAttributes<HTMLAnchorElement>) => {
   const router = useRouter()
-  const pathname = usePathname()
-  const navigateTimerRef = useRef<NodeJS.Timeout | null>(null)
-
   const isInternalLink = typeof href === 'string' && href.startsWith('/')
   const isAnchorLink = typeof href === 'string' && href.startsWith('#')
 
-  // Hủy hẹn giờ khi đã điều hướng trang thành công
-  useEffect(() => {
-    if (navigateTimerRef.current) {
-      clearTimeout(navigateTimerRef.current)
-      navigateTimerRef.current = null
-    }
-  }, [pathname])
-
-  // Điều hướng thông minh: Tải nhanh (< 180ms) thì chuyển trang tức thì bằng client-side router,
-  // tải lâu (> 180ms do server/mạng) thì kích hoạt trạng thái loading mặc định của tab trình duyệt
-  const handleSmartNavigate = (e: React.MouseEvent<HTMLAnchorElement>) => {
-    if (onClick) {
-      onClick(e)
-    }
-
-    // Nếu người dùng nhấn tổ hợp phím (Ctrl/Cmd/Shift/Alt) hoặc chuột giữa để mở tab mới -> giữ nguyên mặc định
-    if (e.defaultPrevented || e.button !== 0 || e.metaKey || e.ctrlKey || e.altKey || e.shiftKey) {
-      return
-    }
-
-    if (!isInternalLink) return
-
-    const targetUrl = href as string
-    const currentFullUrl = `${window.location.pathname}${window.location.search}`
-    if (currentFullUrl === targetUrl) {
-      e.preventDefault()
-      return
-    }
-
-    e.preventDefault()
-
-    if (navigateTimerRef.current) {
-      clearTimeout(navigateTimerRef.current)
-    }
-
-    // Ngưỡng 180ms: Nếu sau 180ms chưa chuyển xong, chuyển hướng qua trình duyệt để tab hiện spinner tải
-    navigateTimerRef.current = setTimeout(() => {
-      window.location.assign(targetUrl)
-    }, 180)
-
-    router.push(targetUrl)
-  }
-
   if (isInternalLink) {
+    const normalizedHref = normalizeInternalHref(href)
+
+    const handleWarmPrefetch = () => {
+      if (prefetch === false || prefetchedRoutes.has(normalizedHref)) return
+      prefetchedRoutes.add(normalizedHref)
+      router.prefetch(normalizedHref)
+    }
+
     return (
       <Link
         className="break-words"
-        href={href}
+        href={normalizedHref}
         prefetch={prefetch ?? true}
-        onClick={handleSmartNavigate}
+        onClick={onClick}
+        onMouseEnter={(e) => {
+          handleWarmPrefetch()
+          onMouseEnter?.(e)
+        }}
+        onTouchStart={(e) => {
+          handleWarmPrefetch()
+          onTouchStart?.(e)
+        }}
         {...rest}
       />
     )
   }
 
   if (isAnchorLink) {
-    return <a className="break-words" href={href} onClick={onClick} {...rest} />
+    return (
+      <a
+        className="break-words"
+        href={href}
+        onClick={onClick}
+        onMouseEnter={onMouseEnter}
+        onTouchStart={onTouchStart}
+        {...rest}
+      />
+    )
   }
 
   return (
@@ -86,6 +84,8 @@ const CustomLink = ({
       rel="noopener noreferrer"
       href={href}
       onClick={onClick}
+      onMouseEnter={onMouseEnter}
+      onTouchStart={onTouchStart}
       {...rest}
     />
   )

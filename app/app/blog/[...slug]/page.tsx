@@ -2,9 +2,19 @@ import { Metadata } from 'next'
 import { notFound } from 'next/navigation'
 import siteMetadata from '@/data/siteMetadata'
 import PostLayout from '@/layouts/PostLayout'
-import { getPostBySlug } from '@/lib/posts'
+import { getPostBySlug, getAllPostSlugs } from '@/lib/posts'
 
-export const revalidate = 60
+export const revalidate = 86400
+export const dynamicParams = true
+
+export async function generateStaticParams() {
+  const slugs = await getAllPostSlugs()
+  return slugs
+    .map((item) => ({
+      slug: item.slug.split('/').filter(Boolean),
+    }))
+    .filter((item) => item.slug.length > 0)
+}
 
 function extractPlainTextExcerpt(html: string, maxLength = 160): string {
   if (!html) return ''
@@ -149,7 +159,7 @@ export default async function Page(props: { params: Promise<{ slug: string[] }> 
 
   const mainContent = {
     slug: post.slug,
-    date: post.createdAt.toISOString(),
+    date: new Date(post.createdAt).toISOString(),
     title: post.title,
     titleEn: post.titleEn,
     content: post.content,

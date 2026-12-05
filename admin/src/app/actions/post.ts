@@ -5,6 +5,7 @@ import { auth } from "@/auth";
 import { revalidatePath } from "next/cache";
 import { generateSlug } from "@/lib/slug";
 import { parsePdfBufferToArticle } from "@/lib/pdfParser";
+import { triggerSiteRevalidate } from "@/lib/revalidate";
 
 export interface PostInputData {
   title: string;
@@ -130,6 +131,13 @@ export async function createPostAction(data: PostInputData) {
     revalidatePath("/dashboard/posts");
     revalidatePath("/");
 
+    if (newPost.published) {
+      await triggerSiteRevalidate({
+        tags: ["posts", "categories"],
+        paths: ["/", "/blog/", `/blog/${newPost.slug}/`, "/categories/"],
+      });
+    }
+
     return { success: true, post: newPost };
   } catch (error: any) {
     console.error("Lỗi khi tạo bài viết:", error);
@@ -231,6 +239,20 @@ export async function updatePostAction(id: string, data: PostInputData) {
     revalidatePath("/dashboard/posts");
     revalidatePath(`/dashboard/posts/${id}/edit`);
 
+    const revalidatePaths = Array.from(
+      new Set([
+        "/",
+        "/blog/",
+        `/blog/${finalSlug}/`,
+        `/blog/${existingPost.slug}/`,
+        "/categories/",
+      ])
+    );
+    await triggerSiteRevalidate({
+      tags: ["posts", "categories"],
+      paths: revalidatePaths,
+    });
+
     return { success: true, post: updatedPost };
   } catch (error: any) {
     console.error("Lỗi khi cập nhật bài viết:", error);
@@ -261,6 +283,10 @@ export async function deletePostAction(id: string) {
     await prisma.post.delete({ where: { id } });
 
     revalidatePath("/dashboard/posts");
+    await triggerSiteRevalidate({
+      tags: ["posts", "categories"],
+      paths: ["/", "/blog/", `/blog/${post.slug}/`, "/categories/"],
+    });
     return { success: true };
   } catch (error: any) {
     return { error: `Không thể xóa bài viết: ${error.message}` };
@@ -293,6 +319,10 @@ export async function togglePublishAction(id: string) {
     });
 
     revalidatePath("/dashboard/posts");
+    await triggerSiteRevalidate({
+      tags: ["posts", "categories"],
+      paths: ["/", "/blog/", `/blog/${post.slug}/`, "/categories/"],
+    });
     return { success: true, published: updated.published };
   } catch (error: any) {
     return { error: `Không thể cập nhật: ${error.message}` };
@@ -407,6 +437,12 @@ export async function autoSavePostAction(data: PostInputData & { id?: string | n
       });
 
       revalidatePath("/dashboard/posts");
+      if (existingPost.published) {
+        await triggerSiteRevalidate({
+          tags: ["posts", "categories"],
+          paths: ["/", "/blog/", `/blog/${finalSlug}/`, "/categories/"],
+        });
+      }
       return { success: true, id: updated.id, updatedAt: updated.updatedAt };
     }
 

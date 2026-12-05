@@ -1,6 +1,7 @@
 'use client'
 
-import { useState, useEffect, useRef } from 'react'
+import { Fragment, useState, useEffect, useRef } from 'react'
+import { Transition } from '@headlessui/react'
 import siteMetadata from '@/data/siteMetadata'
 import Logo from '@/data/logo.svg'
 import Link from './Link'
@@ -194,8 +195,17 @@ const Header = ({ contactSettings, categories = [] }: HeaderProps) => {
               </button>
 
               {/* Popup danh sách chuyên mục sổ xuống */}
-              {isCategoryOpen && (
-                <div className="absolute top-full left-0 z-50 mt-2 w-80 rounded-2xl border border-gray-200/90 bg-white/95 p-3 shadow-xl backdrop-blur-md transition-all dark:border-gray-800/90 dark:bg-[#0f1a26]/95 dark:shadow-black/60">
+              <Transition
+                show={isCategoryOpen}
+                as={Fragment}
+                enter="transition duration-200 ease-[cubic-bezier(0.22,1,0.36,1)]"
+                enterFrom="opacity-0 scale-95 -translate-y-1"
+                enterTo="opacity-100 scale-100 translate-y-0"
+                leave="transition duration-150 ease-in"
+                leaveFrom="opacity-100 scale-100 translate-y-0"
+                leaveTo="opacity-0 scale-95 -translate-y-1"
+              >
+                <div className="absolute top-full left-0 z-50 mt-2 w-80 origin-top-left rounded-2xl border border-gray-200/90 bg-white/95 p-3 shadow-xl backdrop-blur-md dark:border-gray-800/90 dark:bg-[#0f1a26]/95 dark:shadow-black/60">
                   <div className="border-b border-gray-100 px-3 pb-2 dark:border-gray-800/80">
                     <span className="text-[11px] font-bold tracking-wider text-gray-400 uppercase dark:text-gray-500">
                       {t('contact.legalTopics')}
@@ -245,7 +255,7 @@ const Header = ({ contactSettings, categories = [] }: HeaderProps) => {
                     </Link>
                   </div>
                 </div>
-              )}
+              </Transition>
             </div>
           </nav>
 
@@ -271,8 +281,17 @@ const Header = ({ contactSettings, categories = [] }: HeaderProps) => {
             </button>
 
             {/* Popup chi tiết thông tin liên hệ */}
-            {isContactOpen && (
-              <div className="absolute top-full right-0 z-50 mt-2 w-80 rounded-2xl border border-gray-200/90 bg-white/95 p-4 shadow-xl backdrop-blur-md transition-all dark:border-gray-800/90 dark:bg-[#0f1a26]/95 dark:shadow-black/60">
+            <Transition
+              show={isContactOpen}
+              as={Fragment}
+              enter="transition duration-200 ease-[cubic-bezier(0.22,1,0.36,1)]"
+              enterFrom="opacity-0 scale-95 -translate-y-1"
+              enterTo="opacity-100 scale-100 translate-y-0"
+              leave="transition duration-150 ease-in"
+              leaveFrom="opacity-100 scale-100 translate-y-0"
+              leaveTo="opacity-0 scale-95 -translate-y-1"
+            >
+              <div className="absolute top-full right-0 z-50 mt-2 w-80 origin-top-right rounded-2xl border border-gray-200/90 bg-white/95 p-4 shadow-xl backdrop-blur-md dark:border-gray-800/90 dark:bg-[#0f1a26]/95 dark:shadow-black/60">
                 {/* Tiêu đề & phương châm */}
                 <div className="border-b border-gray-100 pb-2.5 dark:border-gray-800/80">
                   <div className="flex items-center gap-1.5 text-xs font-bold text-[#0f2942] uppercase dark:text-[#f4d48b]">
@@ -359,7 +378,7 @@ const Header = ({ contactSettings, categories = [] }: HeaderProps) => {
                   &ldquo;Bảo vệ quyền lợi hợp pháp - Tận tâm & Khách quan&rdquo;
                 </div>
               </div>
-            )}
+            </Transition>
           </div>
 
           <span

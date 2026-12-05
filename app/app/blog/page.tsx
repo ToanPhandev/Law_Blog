@@ -2,7 +2,6 @@ import { cookies } from 'next/headers'
 import { getPaginatedPosts, getAllTagsWithCount, getAllCategoriesWithCount } from '@/lib/posts'
 import { genPageMetadata } from 'app/seo'
 import ListLayoutWithTags from '@/layouts/ListLayoutWithTags'
-import { estimateReadingMinutes } from '@/lib/utils'
 
 const POSTS_PER_PAGE = 5
 
@@ -12,7 +11,7 @@ export const metadata = genPageMetadata({
     'Tổng hợp các bài viết phân tích bản án, bình luận luật mới và tình huống pháp lý thực tiễn từ Công Nhân Pháp Lý.',
   canonicalPath: '/blog/',
 })
-export const revalidate = 30
+export const revalidate = 3600
 
 export default async function BlogPage(props: { searchParams?: Promise<{ page?: string }> }) {
   const searchParams = await props.searchParams
@@ -31,16 +30,14 @@ export default async function BlogPage(props: { searchParams?: Promise<{ page?: 
   const formattedPosts = posts.map((p) => ({
     slug: p.slug,
     path: `blog/${p.slug}`,
-    date: p.createdAt.toISOString(),
+    date: new Date(p.createdAt).toISOString(),
     title: locale === 'en' && p.titleEn ? p.titleEn : p.title,
     summary: (locale === 'en' && p.excerptEn ? p.excerptEn : p.excerpt) || '',
     tags: p.tags.map((t) => t.name),
     coverImage: p.coverImage,
     categories: p.categories,
     authorName: p.author?.name || '',
-    readingMinutes: estimateReadingMinutes(
-      locale === 'en' && p.contentEn ? p.contentEn : p.content
-    ),
+    readingMinutes: locale === 'en' && p.titleEn ? p.readingMinutesEn : p.readingMinutes,
   }))
 
   const pagination = {

@@ -9,6 +9,7 @@ export function ThemeProviders({ children }: { children: React.ReactNode }) {
       attribute="class"
       defaultTheme={siteMetadata.theme || 'light'}
       enableSystem={false}
+      disableTransitionOnChange
     >
       {children}
     </ThemeProvider>

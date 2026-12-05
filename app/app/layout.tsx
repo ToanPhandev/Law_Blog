@@ -24,6 +24,15 @@ const lora = Lora({
 
 const siteUrl = siteMetadata.siteUrl.replace(/\/+$/, '')
 const googleVerification = process.env.NEXT_PUBLIC_GOOGLE_SITE_VERIFICATION?.trim()
+let supabaseOrigin: string | null = null
+try {
+  const rawSupabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL?.trim()
+  if (rawSupabaseUrl) {
+    supabaseOrigin = new URL(rawSupabaseUrl).origin
+  }
+} catch {
+  supabaseOrigin = null
+}
 
 export const metadata: Metadata = {
   metadataBase: new URL(siteUrl),
@@ -86,7 +95,7 @@ import { LanguageProvider } from '@/lib/i18n/LanguageContext'
 import { getSiteContactSettings } from '@/lib/settings'
 import { getAllCategoriesWithCount } from '@/lib/posts'
 
-export const revalidate = 60
+export const revalidate = 3600
 
 export default async function RootLayout({ children }: { children: React.ReactNode }) {
   const basePath = process.env.BASE_PATH || ''
@@ -146,13 +155,19 @@ export default async function RootLayout({ children }: { children: React.ReactNo
   return (
     <html
       lang={siteMetadata.language}
-      className={`${inter.variable} ${lora.variable} scroll-smooth`}
+      className={`${inter.variable} ${lora.variable}`}
       suppressHydrationWarning
     >
       <meta name="msapplication-TileColor" content="#000000" />
       <meta name="theme-color" media="(prefers-color-scheme: light)" content="#f8fafc" />
       <meta name="theme-color" media="(prefers-color-scheme: dark)" content="#080e15" />
       <link rel="alternate" type="application/rss+xml" href={`${basePath}/feed.xml`} />
+      {supabaseOrigin && (
+        <>
+          <link rel="preconnect" href={supabaseOrigin} crossOrigin="anonymous" />
+          <link rel="dns-prefetch" href={supabaseOrigin} />
+        </>
+      )}
       <body className="overflow-x-clip bg-[#f8fafc] text-[#0f172a] antialiased selection:bg-[#c29b38]/25 selection:text-[#85631e] dark:bg-[#080e15] dark:text-[#e2e8f0] dark:selection:bg-[#c29b38]/30 dark:selection:text-[#f4d48b]">
         <script
           type="application/ld+json"
@@ -164,7 +179,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
             <SectionContainer>
               <Header contactSettings={settings} categories={categories} />
               <main className="mb-auto pt-5 sm:pt-7">{children}</main>
-              <Footer contactSettings={settings} />
+              <Footer contactSettings={settings} categories={categories} />
             </SectionContainer>
           </LanguageProvider>
         </ThemeProviders>

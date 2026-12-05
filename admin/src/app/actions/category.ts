@@ -4,6 +4,7 @@ import { prisma } from "@law-blog/database";
 import { auth } from "@/auth";
 import { revalidatePath } from "next/cache";
 import { generateSlug } from "@/lib/slug";
+import { triggerSiteRevalidate } from "@/lib/revalidate";
 
 export interface CategoryWithStats {
   id: string;
@@ -107,6 +108,11 @@ export async function createCategoryAction(name: string, nameEn?: string) {
     revalidatePath("/dashboard");
     revalidatePath("/dashboard/posts/new");
 
+    await triggerSiteRevalidate({
+      tags: ["categories", "posts"],
+      paths: ["/", "/categories/", `/categories/${newCat.slug}/`],
+    });
+
     return { success: true, category: newCat };
   } catch (error: any) {
     console.error("Lỗi tạo chuyên mục:", error);
@@ -167,6 +173,18 @@ export async function updateCategoryAction(id: string, name: string, nameEn?: st
     revalidatePath("/dashboard/categories");
     revalidatePath("/dashboard");
     revalidatePath("/dashboard/posts");
+
+    await triggerSiteRevalidate({
+      tags: ["categories", "posts"],
+      paths: Array.from(
+        new Set([
+          "/",
+          "/categories/",
+          `/categories/${existing.slug}/`,
+          `/categories/${updated.slug}/`,
+        ])
+      ),
+    });
 
     return { success: true, category: updated };
   } catch (error: any) {
@@ -252,6 +270,11 @@ export async function deleteCategoryAction(id: string) {
     revalidatePath("/dashboard");
     revalidatePath("/dashboard/posts");
     revalidatePath("/dashboard/posts/new");
+
+    await triggerSiteRevalidate({
+      tags: ["categories", "posts"],
+      paths: ["/", "/categories/", `/categories/${targetCategory.slug}/`],
+    });
 
     return { success: true };
   } catch (error: any) {

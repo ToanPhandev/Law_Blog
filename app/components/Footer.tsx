@@ -1,28 +1,41 @@
+'use client'
+
 import Link from './Link'
 import siteMetadata from '@/data/siteMetadata'
 import SocialIcon from '@/components/social-icons'
 import Logo from '@/data/logo.svg'
 import { Phone, Mail, MapPin, Clock, ShieldCheck } from 'lucide-react'
-import { getAllCategoriesWithCount } from '@/lib/posts'
-import { getSiteContactSettings, type ContactSettings } from '@/lib/settings'
-import { cookies } from 'next/headers'
-import { vi } from '@/lib/i18n/dictionaries/vi'
-import { en } from '@/lib/i18n/dictionaries/en'
+import { type ContactSettings } from '@/lib/settings'
+import { useLanguage } from '@/lib/i18n/LanguageContext'
 
-export default async function Footer({
+export interface FooterCategoryItem {
+  id?: string
+  name: string
+  nameEn?: string | null
+  slug: string
+  count?: number
+}
+
+export default function Footer({
   contactSettings,
+  categories = [],
 }: {
   contactSettings?: ContactSettings
+  categories?: FooterCategoryItem[]
 } = {}) {
-  const cookieStore = await cookies()
-  const locale = cookieStore.get('NEXT_LOCALE')?.value || 'vi'
-  const dict = locale === 'en' ? en : vi
+  const { locale, dict } = useLanguage()
 
-  const [categories, fetchedSettings] = await Promise.all([
-    getAllCategoriesWithCount(),
-    contactSettings ? Promise.resolve(contactSettings) : getSiteContactSettings(),
-  ])
-  const settings = contactSettings || fetchedSettings
+  const settings: ContactSettings = {
+    siteName: contactSettings?.siteName || siteMetadata.headerTitle,
+    description: contactSettings?.description || siteMetadata.description,
+    email: contactSettings?.email || '',
+    phone: contactSettings?.phone || '',
+    address: contactSettings?.address || '',
+    officeHours: contactSettings?.officeHours || '',
+    facebook: contactSettings?.facebook || '',
+    linkedin: contactSettings?.linkedin || '',
+    youtube: contactSettings?.youtube || '',
+  }
 
   const hasAnyContactInfo = Boolean(
     settings.address || settings.phone || settings.email || settings.officeHours

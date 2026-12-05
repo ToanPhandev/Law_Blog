@@ -3,6 +3,7 @@
 import { prisma } from "@law-blog/database";
 import { auth } from "@/auth";
 import { revalidatePath } from "next/cache";
+import { triggerSiteRevalidate } from "@/lib/revalidate";
 
 export interface SiteContactSettingsInput {
   siteName?: string | null;
@@ -87,6 +88,11 @@ export async function updateSiteContactSettings(data: SiteContactSettingsInput) 
 
     revalidatePath("/dashboard/settings");
     revalidatePath("/");
+
+    await triggerSiteRevalidate({
+      tags: ["settings"],
+      paths: ["/"],
+    });
 
     return { success: true, settings: updated };
   } catch (error: any) {

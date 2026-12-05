@@ -151,41 +151,56 @@ const MobileNav = ({ categories = [], contactSettings }: MobileNavProps) => {
                           <span>{t('nav.categories')}</span>
                         </span>
                         <ChevronDown
-                          className={`h-4 w-4 text-[#64748b] transition-transform duration-200 dark:text-[#94a3b8] ${
+                          className={`h-4 w-4 text-[#64748b] transition-transform duration-200 ease-[cubic-bezier(0.22,1,0.36,1)] dark:text-[#94a3b8] ${
                             isCategoriesOpen ? 'rotate-180 text-[#c29b38]' : ''
                           }`}
                         />
                       </button>
 
-                      {isCategoriesOpen && (
-                        <div className="mb-3 space-y-0.5 rounded-xl border border-[#e2e8f0] bg-white/90 p-2 dark:border-[#1c2a3a] dark:bg-[#0f1a26]/90">
-                          {categories.map((cat) => {
-                            const Icon = KNOWN_ICONS[cat.slug] || FolderTree
-                            const catDisplayName =
-                              cat.nameEn && locale === 'en' ? cat.nameEn : cat.name
-                            return (
+                      <div
+                        aria-hidden={!isCategoriesOpen}
+                        className={`grid transition-[grid-template-rows,opacity,margin] duration-200 ease-[cubic-bezier(0.22,1,0.36,1)] ${
+                          isCategoriesOpen
+                            ? 'mt-1 mb-3 grid-rows-[1fr] opacity-100'
+                            : 'pointer-events-none mt-0 mb-0 grid-rows-[0fr] opacity-0'
+                        }`}
+                      >
+                        <div className="overflow-hidden">
+                          <div
+                            className={`space-y-0.5 rounded-xl border border-[#e2e8f0] bg-white/90 p-2 transition-transform duration-200 ease-[cubic-bezier(0.22,1,0.36,1)] dark:border-[#1c2a3a] dark:bg-[#0f1a26]/90 ${
+                              isCategoriesOpen ? 'translate-y-0' : '-translate-y-1.5'
+                            }`}
+                          >
+                            {categories.map((cat) => {
+                              const Icon = KNOWN_ICONS[cat.slug] || FolderTree
+                              const catDisplayName =
+                                cat.nameEn && locale === 'en' ? cat.nameEn : cat.name
+                              return (
+                                <Link
+                                  key={cat.slug}
+                                  href={`/categories/${cat.slug}`}
+                                  onClick={closeNav}
+                                  tabIndex={isCategoriesOpen ? undefined : -1}
+                                  className="flex items-center gap-2.5 rounded-lg px-2.5 py-2 text-sm font-medium text-[#475569] transition-colors hover:bg-[#f0f5fa] hover:text-[#0f2942] dark:text-[#cbd5e1] dark:hover:bg-[#1c2a3a] dark:hover:text-[#f4d48b]"
+                                >
+                                  <Icon className="h-4 w-4 shrink-0 text-[#c29b38]" />
+                                  <span className="truncate">{catDisplayName}</span>
+                                </Link>
+                              )
+                            })}
+                            <div className="mt-1 border-t border-[#e2e8f0] pt-1.5 dark:border-[#1c2a3a]">
                               <Link
-                                key={cat.slug}
-                                href={`/categories/${cat.slug}`}
+                                href="/categories"
                                 onClick={closeNav}
-                                className="flex items-center gap-2.5 rounded-lg px-2.5 py-2 text-sm font-medium text-[#475569] transition-colors hover:bg-[#f0f5fa] hover:text-[#0f2942] dark:text-[#cbd5e1] dark:hover:bg-[#1c2a3a] dark:hover:text-[#f4d48b]"
+                                tabIndex={isCategoriesOpen ? undefined : -1}
+                                className="block rounded-lg px-2.5 py-1.5 text-[13px] font-semibold text-[#85631e] hover:underline dark:text-[#f4d48b]"
                               >
-                                <Icon className="h-4 w-4 shrink-0 text-[#c29b38]" />
-                                <span className="truncate">{catDisplayName}</span>
+                                {t('contact.viewAllCategories')} &rarr;
                               </Link>
-                            )
-                          })}
-                          <div className="mt-1 border-t border-[#e2e8f0] pt-1.5 dark:border-[#1c2a3a]">
-                            <Link
-                              href="/categories"
-                              onClick={closeNav}
-                              className="block rounded-lg px-2.5 py-1.5 text-[13px] font-semibold text-[#85631e] hover:underline dark:text-[#f4d48b]"
-                            >
-                              {t('contact.viewAllCategories')} &rarr;
-                            </Link>
+                            </div>
                           </div>
                         </div>
-                      )}
+                      </div>
                     </div>
                   </div>
 
@@ -202,95 +217,110 @@ const MobileNav = ({ categories = [], contactSettings }: MobileNavProps) => {
                         <span>{t('nav.contact')}</span>
                       </span>
                       <ChevronDown
-                        className={`h-4 w-4 transition-transform duration-200 ${
+                        className={`h-4 w-4 transition-transform duration-200 ease-[cubic-bezier(0.22,1,0.36,1)] ${
                           isContactOpen ? 'rotate-180' : ''
                         }`}
                       />
                     </button>
 
-                    {isContactOpen && (
-                      <div className="mt-3 w-full rounded-xl border border-[#e2e8f0] bg-white/95 p-3.5 shadow-xs dark:border-[#1c2a3a] dark:bg-[#0f1a26]/95">
-                        <div className="border-b border-[#e2e8f0] pb-2.5 dark:border-[#1c2a3a]">
-                          <div className="flex items-center gap-1.5 text-[11px] font-bold text-[#0f2942] uppercase dark:text-[#f4d48b]">
-                            <ShieldCheck className="h-4 w-4 text-[#c29b38]" />
-                            <span>{t('contact.title')}</span>
-                          </div>
-                          <p className="mt-0.5 text-[11px] text-[#64748b] dark:text-[#94a3b8]">
-                            {t('contact.certifiedQuality')}
-                          </p>
-                        </div>
-
-                        <div className="space-y-2 pt-2.5">
-                          {hasAnyContact ? (
-                            <>
-                              {phone && (
-                                <a
-                                  href={`tel:${phone.replace(/[^0-9]/g, '')}`}
-                                  className="group flex items-start gap-2.5 rounded-lg p-1.5 transition-colors hover:bg-[#f0f5fa] dark:hover:bg-[#1c2a3a]/60"
-                                >
-                                  <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-[#f0f5fa] text-[#0f2942] dark:bg-[#1c2a3a] dark:text-[#f4d48b]">
-                                    <Phone className="h-4 w-4" />
-                                  </div>
-                                  <div className="min-w-0 flex-1">
-                                    <div className="text-[11px] font-medium text-[#64748b] dark:text-[#94a3b8]">
-                                      {t('contact.phone')}:
-                                    </div>
-                                    <div className="text-[13px] font-bold text-[#0f2942] dark:text-[#f4d48b]">
-                                      {phone}
-                                    </div>
-                                  </div>
-                                </a>
-                              )}
-
-                              {email && (
-                                <a
-                                  href={`mailto:${email}`}
-                                  className="group flex items-start gap-2.5 rounded-lg p-1.5 transition-colors hover:bg-[#f0f5fa] dark:hover:bg-[#1c2a3a]/60"
-                                >
-                                  <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-[#f0f5fa] text-[#0f2942] dark:bg-[#1c2a3a] dark:text-[#f4d48b]">
-                                    <Mail className="h-4 w-4" />
-                                  </div>
-                                  <div className="min-w-0 flex-1">
-                                    <div className="text-[11px] font-medium text-[#64748b] dark:text-[#94a3b8]">
-                                      {t('contact.email')}:
-                                    </div>
-                                    <div className="truncate text-[13px] font-semibold text-[#334155] dark:text-[#e2e8f0]">
-                                      {email}
-                                    </div>
-                                  </div>
-                                </a>
-                              )}
-
-                              {officeHours && (
-                                <div className="flex items-start gap-2.5 rounded-lg p-1.5">
-                                  <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-[#f1f5f9] text-[#64748b] dark:bg-[#1c2a3a] dark:text-[#94a3b8]">
-                                    <Clock className="h-4 w-4" />
-                                  </div>
-                                  <div className="min-w-0 flex-1">
-                                    <div className="text-[11px] font-medium text-[#64748b] dark:text-[#94a3b8]">
-                                      {t('contact.officeHours')}:
-                                    </div>
-                                    <div className="text-[13px] font-medium text-[#334155] dark:text-[#cbd5e1]">
-                                      {officeHours}
-                                    </div>
-                                  </div>
-                                </div>
-                              )}
-                            </>
-                          ) : (
-                            <div className="py-2 text-center text-[11px] text-[#64748b] italic dark:text-[#94a3b8]">
-                              {locale === 'en'
-                                ? 'Contact details will be updated soon'
-                                : 'Thông tin liên hệ đang được cập nhật'}
+                    <div
+                      aria-hidden={!isContactOpen}
+                      className={`grid transition-[grid-template-rows,opacity,margin] duration-200 ease-[cubic-bezier(0.22,1,0.36,1)] ${
+                        isContactOpen
+                          ? 'mt-3 grid-rows-[1fr] opacity-100'
+                          : 'pointer-events-none mt-0 grid-rows-[0fr] opacity-0'
+                      }`}
+                    >
+                      <div className="overflow-hidden">
+                        <div
+                          className={`w-full rounded-xl border border-[#e2e8f0] bg-white/95 p-3.5 shadow-xs transition-transform duration-200 ease-[cubic-bezier(0.22,1,0.36,1)] dark:border-[#1c2a3a] dark:bg-[#0f1a26]/95 ${
+                            isContactOpen ? 'translate-y-0' : '-translate-y-1.5'
+                          }`}
+                        >
+                          <div className="border-b border-[#e2e8f0] pb-2.5 dark:border-[#1c2a3a]">
+                            <div className="flex items-center gap-1.5 text-[11px] font-bold text-[#0f2942] uppercase dark:text-[#f4d48b]">
+                              <ShieldCheck className="h-4 w-4 text-[#c29b38]" />
+                              <span>{t('contact.title')}</span>
                             </div>
-                          )}
-                        </div>
+                            <p className="mt-0.5 text-[11px] text-[#64748b] dark:text-[#94a3b8]">
+                              {t('contact.certifiedQuality')}
+                            </p>
+                          </div>
 
-                        <div className="mt-2.5 rounded-lg border border-[#c29b38]/20 bg-[#fdf4df]/60 px-3 py-2 text-center text-[11.5px] text-[#85631e] italic dark:border-[#c29b38]/25 dark:bg-[#c29b38]/10 dark:text-[#f4d48b]">
-                          &ldquo;Bảo vệ quyền lợi hợp pháp - Tận tâm & Khách quan&rdquo;
+                          <div className="space-y-2 pt-2.5">
+                            {hasAnyContact ? (
+                              <>
+                                {phone && (
+                                  <a
+                                    href={`tel:${phone.replace(/[^0-9]/g, '')}`}
+                                    tabIndex={isContactOpen ? undefined : -1}
+                                    className="group flex items-start gap-2.5 rounded-lg p-1.5 transition-colors hover:bg-[#f0f5fa] dark:hover:bg-[#1c2a3a]/60"
+                                  >
+                                    <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-[#f0f5fa] text-[#0f2942] dark:bg-[#1c2a3a] dark:text-[#f4d48b]">
+                                      <Phone className="h-4 w-4" />
+                                    </div>
+                                    <div className="min-w-0 flex-1">
+                                      <div className="text-[11px] font-medium text-[#64748b] dark:text-[#94a3b8]">
+                                        {t('contact.phone')}:
+                                      </div>
+                                      <div className="text-[13px] font-bold text-[#0f2942] dark:text-[#f4d48b]">
+                                        {phone}
+                                      </div>
+                                    </div>
+                                  </a>
+                                )}
+
+                                {email && (
+                                  <a
+                                    href={`mailto:${email}`}
+                                    tabIndex={isContactOpen ? undefined : -1}
+                                    className="group flex items-start gap-2.5 rounded-lg p-1.5 transition-colors hover:bg-[#f0f5fa] dark:hover:bg-[#1c2a3a]/60"
+                                  >
+                                    <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-[#f0f5fa] text-[#0f2942] dark:bg-[#1c2a3a] dark:text-[#f4d48b]">
+                                      <Mail className="h-4 w-4" />
+                                    </div>
+                                    <div className="min-w-0 flex-1">
+                                      <div className="text-[11px] font-medium text-[#64748b] dark:text-[#94a3b8]">
+                                        {t('contact.email')}:
+                                      </div>
+                                      <div className="truncate text-[13px] font-semibold text-[#334155] dark:text-[#e2e8f0]">
+                                        {email}
+                                      </div>
+                                    </div>
+                                  </a>
+                                )}
+
+                                {officeHours && (
+                                  <div className="flex items-start gap-2.5 rounded-lg p-1.5">
+                                    <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-[#f1f5f9] text-[#64748b] dark:bg-[#1c2a3a] dark:text-[#94a3b8]">
+                                      <Clock className="h-4 w-4" />
+                                    </div>
+                                    <div className="min-w-0 flex-1">
+                                      <div className="text-[11px] font-medium text-[#64748b] dark:text-[#94a3b8]">
+                                        {t('contact.officeHours')}:
+                                      </div>
+                                      <div className="text-[13px] font-medium text-[#334155] dark:text-[#cbd5e1]">
+                                        {officeHours}
+                                      </div>
+                                    </div>
+                                  </div>
+                                )}
+                              </>
+                            ) : (
+                              <div className="py-2 text-center text-[11px] text-[#64748b] italic dark:text-[#94a3b8]">
+                                {locale === 'en'
+                                  ? 'Contact details will be updated soon'
+                                  : 'Thông tin liên hệ đang được cập nhật'}
+                              </div>
+                            )}
+                          </div>
+
+                          <div className="mt-2.5 rounded-lg border border-[#c29b38]/20 bg-[#fdf4df]/60 px-3 py-2 text-center text-[11.5px] text-[#85631e] italic dark:border-[#c29b38]/25 dark:bg-[#c29b38]/10 dark:text-[#f4d48b]">
+                            &ldquo;Bảo vệ quyền lợi hợp pháp - Tận tâm & Khách quan&rdquo;
+                          </div>
                         </div>
                       </div>
-                    )}
+                    </div>
                   </div>
 
                   {/* Chọn ngôn ngữ */}
