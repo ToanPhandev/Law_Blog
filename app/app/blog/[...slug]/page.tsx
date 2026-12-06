@@ -51,6 +51,29 @@ function extractSlug(slugParams?: string[]): string {
   return cleanParts.join('/')
 }
 
+function inferOgImageType(imageUrl: string): string | undefined {
+  let pathname = ''
+  try {
+    pathname = new URL(imageUrl).pathname.toLowerCase()
+  } catch {
+    pathname = imageUrl.split('?')[0].split('#')[0].toLowerCase()
+  }
+
+  if (pathname.endsWith('.jpg') || pathname.endsWith('.jpeg')) return 'image/jpeg'
+  if (
+    pathname.endsWith('.png') ||
+    pathname.endsWith('/opengraph-image') ||
+    pathname.endsWith('/opengraph-image/') ||
+    pathname.endsWith('/twitter-image') ||
+    pathname.endsWith('/twitter-image/')
+  ) {
+    return 'image/png'
+  }
+  if (pathname.endsWith('.webp')) return 'image/webp'
+  if (pathname.endsWith('.gif')) return 'image/gif'
+  return undefined
+}
+
 export async function generateMetadata(props: {
   params: Promise<{ slug: string[] }>
 }): Promise<Metadata | undefined> {
@@ -97,12 +120,15 @@ export async function generateMetadata(props: {
     )
   )
 
+  const ogImageType = inferOgImageType(imageUrl)
+
   const ogImages = [
     {
       url: imageUrl,
       width: 1200,
       height: 630,
       alt: metaTitle,
+      ...(ogImageType ? { type: ogImageType } : {}),
     },
   ]
 

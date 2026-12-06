@@ -20,6 +20,12 @@ export interface UploadResult {
   error?: string;
 }
 
+export interface ImageUploadOptions {
+  format?: "webp" | "jpeg";
+  maxWidth?: number;
+  quality?: number;
+}
+
 async function loadImageDimensions(
   file: File
 ): Promise<{ width: number; height: number; draw: (ctx: CanvasRenderingContext2D, w: number, h: number) => void; cleanup: () => void }> {
@@ -55,10 +61,13 @@ async function loadImageDimensions(
 }
 
 /**
- * Thu gọn kích thước ảnh tối đa 1600px và nén sang WebP (84%) trên trình duyệt.
- * Giữ nguyên ảnh SVG, GIF hoặc trả về file gốc nếu trình duyệt không hỗ trợ / file nén không nhỏ hơn.
+ * Thu gọn kích thước ảnh và nén sang WebP (mặc định, 1600px, 84%) hoặc JPEG (cho ảnh bìa OG).
+ * Giữ nguyên ảnh SVG, GIF hoặc trả về file gốc nếu trình duyệt không hỗ trợ / không cần chuyển đổi.
  */
-async function compressImageFile(file: File): Promise<File> {
+async function compressImageFile(
+  file: File,
+  options?: ImageUploadOptions
+): Promise<File> {
   if (
     typeof window === "undefined" ||
     typeof document === "undefined" ||
@@ -68,16 +77,22 @@ async function compressImageFile(file: File): Promise<File> {
     return file;
   }
 
+  const targetFormat = options?.format ?? "webp";
+  const maxWidth = options?.maxWidth ?? MAX_IMAGE_WIDTH;
+  const quality = options?.quality ?? (targetFormat === "jpeg" ? 0.85 : WEBP_QUALITY);
+  const targetMime = targetFormat === "jpeg" ? "image/jpeg" : "image/webp";
+  const targetExt = targetFormat === "jpeg" ? "jpg" : "webp";
+
   let loaded: Awaited<ReturnType<typeof loadImageDimensions>> | null = null;
   try {
     loaded = await loadImageDimensions(file);
     const { width, height, draw } = loaded;
     if (!width || !height) return file;
 
-    const needsResize = width > MAX_IMAGE_WIDTH;
-    const targetWidth = needsResize ? MAX_IMAGE_WIDTH : width;
+    const needsResize = width > maxWidth;
+    const targetWidth = needsResize ? maxWidth : width;
     const targetHeight = needsResize
-      ? Math.max(1, Math.round((height * MAX_IMAGE_WIDTH) / width))
+      ? Math.max(1, Math.round((height * maxWidth) / width))
       : height;
 
     const canvas = document.createElement("canvas");
@@ -87,23 +102,28 @@ async function compressImageFile(file: File): Promise<File> {
     const ctx = canvas.getContext("2d");
     if (!ctx) return file;
 
+    if (targetFormat === "jpeg") {
+      ctx.fillStyle = "#ffffff";
+      ctx.fillRect(0, 0, targetWidth, targetHeight);
+    }
+
     draw(ctx, targetWidth, targetHeight);
 
     const blob = await new Promise<Blob | null>((resolve) => {
-      canvas.toBlob(resolve, "image/webp", WEBP_QUALITY);
+      canvas.toBlob(resolve, targetMime, quality);
     });
 
-    if (!blob || blob.type !== "image/webp") {
+    if (!blob || blob.type !== targetMime) {
       return file;
     }
 
-    if (blob.size >= file.size && !needsResize) {
+    if (blob.size >= file.size && !needsResize && file.type === targetMime) {
       return file;
     }
 
     const baseName = file.name.replace(/\.[^/.]+$/, "") || "image";
-    return new File([blob], `${baseName}.webp`, {
-      type: "image/webp",
+    return new File([blob], `${baseName}.${targetExt}`, {
+      type: targetMime,
       lastModified: Date.now(),
     });
   } catch {
@@ -116,9 +136,13 @@ async function compressImageFile(file: File): Promise<File> {
 /**
  * Tải ảnh trực tiếp từ trình duyệt lên Supabase Storage
  * @param file File ảnh được chọn hoặc kéo thả
+ * @param options Tùy chọn nén/định dạng (mặc định nén WebP tối đa 1600px)
  * @returns UploadResult chứa đường dẫn công khai (Public URL)
  */
-export async function uploadImageToStorage(file: File): Promise<UploadResult> {
+export async function uploadImageToStorage(
+  file: File,
+  options?: ImageUploadOptions
+): Promise<UploadResult> {
   // 1. Kiểm tra định dạng file
   if (!ALLOWED_IMAGE_TYPES.includes(file.type)) {
     return {
@@ -137,14 +161,15 @@ export async function uploadImageToStorage(file: File): Promise<UploadResult> {
   }
 
   try {
-    // 2.5. Tự động nén & resize sang WebP (trừ SVG/GIF)
-    const fileToUpload = await compressImageFile(file);
+    // 2.5. Tự động nén & resize (mặc định WebP, ảnh bìa có thể chọn JPEG)
+    const fileToUpload = await compressImageFile(file, options);
 
     // 3. Tạo đường dẫn lưu trữ thông minh chống trùng lặp: posts/năm/tháng/timestamp-random.ext
     const now = new Date();
     const year = now.getFullYear();
     const month = String(now.getMonth() + 1).padStart(2, "0");
-    const fileExt = fileToUpload.name.split(".").pop()?.toLowerCase() || "webp";
+    const fallbackExt = options?.format === "jpeg" ? "jpg" : "webp";
+    const fileExt = fileToUpload.name.split(".").pop()?.toLowerCase() || fallbackExt;
     const randomId = Math.random().toString(36).substring(2, 10);
     const uniqueFileName = `${Date.now()}-${randomId}.${fileExt}`;
     const filePath = `posts/${year}/${month}/${uniqueFileName}`;

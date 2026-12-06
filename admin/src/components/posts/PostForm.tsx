@@ -383,7 +383,11 @@ export function PostForm({ initialData, taxonomies }: PostFormProps) {
     setIsCoverUploading(true);
     const toastId = toast.loading("Đang tải ảnh bìa lên...");
     try {
-      const result = await uploadImageToStorage(file);
+      const result = await uploadImageToStorage(file, {
+        format: "jpeg",
+        maxWidth: 1200,
+        quality: 0.86,
+      });
       if (result.success && result.url) {
         setCoverImage(result.url);
         markDirty();

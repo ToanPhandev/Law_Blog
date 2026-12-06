@@ -45,7 +45,7 @@ const siteMetadata = {
   siteRepo: '',
   siteLogo: `${process.env.BASE_PATH || ''}/static/images/logo.png`,
   image: `${process.env.BASE_PATH || ''}/static/images/avatar.png`,
-  socialBanner: `${defaultSiteUrl}/opengraph-image`,
+  socialBanner: `${defaultSiteUrl}/opengraph-image/`,
   email: '',
   phone: '',
   address: '',
